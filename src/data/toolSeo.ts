@@ -1,3 +1,4 @@
+import { SITE } from './site.ts';
 import type { Family, FamilyId } from './families';
 import type { Tool } from './tools';
 
@@ -173,6 +174,48 @@ function sentenceList(values: string[]): string {
   return `${values.slice(0, -1).join(', ')}, and ${values.at(-1)}`;
 }
 
+const TITLE_ACRONYMS = new Set([
+  'ai', 'api', 'a2a', 'cdn', 'ci', 'cors', 'cpu', 'csp', 'css', 'csv', 'dns', 'dom',
+  'gpu', 'html', 'http', 'https', 'id', 'io', 'jpeg', 'json', 'jwt', 'llm', 'mcp',
+  'oauth', 'pdf', 'png', 'rag', 'rest', 'sbom', 'sdk', 'seo', 'sla', 'slo', 'sql',
+  'ssr', 'svg', 'tls', 'ttl', 'ui', 'url', 'ux', 'x402', 'xml', 'yaml',
+]);
+
+const TITLE_MINOR_WORDS = new Set([
+  'a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'vs', 'with',
+]);
+
+function titleCasePhrase(phrase: string): string {
+  return phrase
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word, index) => {
+      const lower = word.toLowerCase();
+      if (TITLE_ACRONYMS.has(lower)) return word.toUpperCase();
+      if (index > 0 && TITLE_MINOR_WORDS.has(lower)) return lower;
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    })
+    .join(' ');
+}
+
+/**
+ * Lead with the tool name, then the phrase a person would actually search.
+ * Keywords already contained in the name are skipped so a title never repeats
+ * itself, and the site name closes it so SEO.astro does not append a second one.
+ */
+function toolTitle(tool: Tool): string {
+  const name = tool.name.toLowerCase();
+  const distinct = tool.keywords.find((keyword) => {
+    const candidate = keyword.toLowerCase();
+    return !name.includes(candidate) && !candidate.includes(name);
+  });
+  const qualifier = distinct ? titleCasePhrase(distinct) : '';
+  const lead = qualifier && `${tool.name} — ${qualifier}`.length <= 48
+    ? `${tool.name} — ${qualifier}`
+    : tool.name;
+  return `${lead} | ${SITE.name}`;
+}
+
 export function getToolSeo(tool: Tool, family: Family): ToolSeoContent {
   const primaryProblem = tool.keywords[0] || tool.name;
   const relatedPhrases = tool.keywords.slice(1, 4);
@@ -180,7 +223,7 @@ export function getToolSeo(tool: Tool, family: Family): ToolSeoContent {
   const searchLanguage = [primaryProblem, ...relatedPhrases.slice(0, 2)];
 
   return {
-    title: `${tool.name} | Toolooo`,
+    title: toolTitle(tool),
     description: tool.seoDescription || tool.shortDescription,
     primaryProblem,
     relatedPhrases,

@@ -70,3 +70,9 @@ export function breadcrumbSchema(items: BreadcrumbItem[], context: SeoUrlContext
 export function pageId(path: string, context: SeoUrlContext): string {
   return `${absoluteUrl(path, context)}#webpage`;
 }
+
+export const organizationId = (context: SeoUrlContext): string => `${siteUrl(context)}#organization`;
+
+export function organizationReference(context: SeoUrlContext) {
+  return { '@id': organizationId(context) };
+}
