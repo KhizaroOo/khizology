@@ -1,4 +1,4 @@
-import { SITE } from './site';
+import { SITE } from './site.ts';
 import type { Family, FamilyId } from './families';
 import type { Tool } from './tools';
 
