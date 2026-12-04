@@ -37,6 +37,52 @@ Prefer extending existing systems over creating parallel ones.
 
 ---
 
+## Team Workflow
+
+Khizar is the product manager. He sets priorities, accepts outcomes, and approves
+releases and external actions. ChatGPT leads task planning and reviews evidence.
+Codex owns product development and all Git operations. Claude Code owns SEO,
+search analytics, conversion measurement, and approved distribution work.
+
+| Worktree folder | Branch | Working owner and purpose |
+| --- | --- | --- |
+| `khizology-claude` | `claude-dev` | Claude Code implements and tests SEO and growth tasks |
+| `khizology-codex` | `codex-dev` | Codex implements product, Infooo behavior, UX, performance, and tests |
+| `khizology-dev` | `dev-dev` | Codex integrates and verifies approved changes |
+| `khizology` | `main` | Codex promotes the verified release after Khizar approves it |
+
+Run `git worktree list --porcelain` and check the actual branch and status before
+working. The folder names are conventions. For separate clones, confirm paths
+with the handoff. Use [the project handoff](khizology-handoff.md) to find canonical
+data, modules, analytics, and release scripts.
+
+### Working together
+
+- Codex syncs `claude-dev` with the latest approved `dev-dev` before each Claude
+  batch and gives Claude the base SHA. Preserve local changes and unpublished commits.
+- Both agents may inspect the other's paths and provide read-only review. Each
+  active file has one writer. Codex sequences overlapping edits. Continue
+  independent tasks while a shared file is occupied.
+- Start each task with an owner, affected paths, and acceptance criteria. Hand
+  back the base SHA, exact files changed, tests, blockers, and next step. Use the
+  existing `claude-info/`, `codex-info/`, or `khizooo-info/` notes or share the
+  actual patch and new files when workspaces differ.
+
+### Daily release review
+
+During the growth plan, bring one small, useful release candidate to review each
+day. Tie it to a user need or a step toward qualified enquiries, paid Technical
+Clarity Reviews, or collected revenue. Use the approved growth plan to choose the
+next task. Track real enquiries, paid reviews, and collected revenue separately
+from traffic and CTA clicks. Record unavailable figures as unknown.
+
+Codex verifies the combined candidate on `dev-dev`, reports the SHA and checks,
+and promotes that SHA after Khizar approves it. Verify the deployment and smoke
+test the affected public pages. If a candidate is blocked, name the blocker and
+advance an independent task.
+
+---
+
 ## Scope
 
 Make the smallest high-quality change that completely solves the mission.
@@ -209,10 +255,11 @@ Prefer semantic HTML over unnecessary ARIA.
 
 SEO is a **completion requirement**, not an optional enhancement.
 
-Whenever creating or materially changing public Toolooo tools, Artooo artworks/pages,
-Infooo worlds/pages, landing pages, category/listing pages,
-or other indexable content, automatically inspect and implement all relevant SEO
-requirements without waiting for a separate request.
+For new or materially changed public pages, use the existing metadata contracts
+and verify their output. Claude Code owns SEO changes and verification across
+the site. Codex reports new SEO requirements or regressions with the affected
+path and evidence so Claude can implement the search-specific change. Both
+lanes complete the applicable SEO checks before release.
 
 For every new indexable page/content item, verify as applicable:
 
@@ -340,29 +387,17 @@ Never claim checks were run when they were not.
 
 ## Git Safety
 
-Do not:
+Codex manages fetches, syncs, commits, merges, pushes, and deployment verification
+across the four worktrees. Claude Code may inspect Git state and leaves its
+changes in the `claude-dev` worktree for Codex to review.
 
-- expose secrets
-- discard unrelated changes
-- modify unrelated user work
-- commit
-- push
-- deploy
-
-unless explicitly requested.
-
-Inspect Git state before risky operations.
-
-Use separate working folders for parallel work. Codex owns assigned MVP work on
-`codex-dev`; Claude owns approved Infooo work on `claude-dev`. Coordinate one
-integration turn through Khizooo for `dev-dev`. Khizooo controls promotion to
-`main` and pushing unless a specific mission explicitly authorizes those actions
-or a different working branch. Preserve other worktrees and unrelated changes.
+Use Khizar's explicit approvals for commits, merges, pushes, and deployments.
+Inspect state before each operation. Preserve unrelated work, worktrees, changes
+and stashes. Keep credentials private.
 
 Assistant progress notes belong in `codex-info/`, `claude-info/`, and
-`khizooo-info/`. Keep shared requirements authoritative in the existing project
-guides. Dated handoffs are historical evidence and grant no continuing permission.
-See `khizology-handoff.md` for current architecture and verification entry points.
+`khizooo-info/`. Dated handoffs record evidence. Use `khizology-handoff.md` for
+architecture and verification entry points.
 
 ---
 

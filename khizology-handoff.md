@@ -43,9 +43,9 @@ The footer's FoundrList image is a passive external request with no Referer, dis
 
 ## Working folders and integration
 
-Keep separate folders for parallel work. Codex owns assigned MVP repairs on `codex-dev`; Claude owns approved Infooo work on `claude-dev`. `dev-dev` is integration, and `main` is production. Inspect folder, branch and status before editing. A mission may explicitly authorize work in the existing integration folder, as MVP #6 did.
-
-Coordinate an integration turn through Khizooo before either assistant touches shared integration work. Khizooo controls promotion and pushing unless a specific mission authorizes those actions. Preserve other worktrees, changes and stashes. Notes belong in `codex-info/`, `claude-info/`, and `khizooo-info/`; shared requirements keep one source. The repository has no `CLAUDE.md`; its absence does not require a duplicate instruction file.
+Follow the [shared team workflow](AGENTS.md#team-workflow) for the folder map,
+task ownership, handoffs, Git operations, and release approvals. Claude Code
+imports the same instructions through `CLAUDE.md`.
 
 ## Verification and release
 
