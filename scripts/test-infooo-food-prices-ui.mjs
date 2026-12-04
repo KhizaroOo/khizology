@@ -25,6 +25,11 @@ for (const id of world.relatedWorlds) assert.ok(registry.exports.infoooWorlds.so
 assert.ok(!registry.exports.infoooWorlds.some(w => w.worldNumber > 17 || /^world-0(1[89]|2\d)$/.test(w.id)), 'planned worlds 018-027 must not exist yet');
 for (const k of ['fact', 'model', 'simulation', 'limitations', 'educationalContext', 'lastReviewed']) assert.ok(world.knowledge[k], `knowledge.${k}`);
 assert.equal(world.knowledge.sources.length, 6);
+assert.match(world.knowledge.fact, /Historical snapshot.*March 10, 2026.*November 17, 2026/);
+assert.match(world.knowledge.limitations, /historical inputs are not the latest estimates/);
+const truthCopy = fs.readFileSync('src/components/infooo/food-prices/FoodTruth.tsx', 'utf8');
+assert.match(truthCopy, /not the latest estimates/);
+assert.match(truthCopy, /Later revisions may change those figures/);
 for (const s of world.knowledge.sources) { assert.ok(s.label && /^https:\/\//.test(s.url), s.url); }
 assert.equal(new Set(world.knowledge.sources.map(s => s.url)).size, 6, 'sources are unique');
 for (const asset of [world.hero.asset, world.preview.asset]) assert.ok(fs.existsSync(path.join('public', asset)), `${asset} must exist`);
@@ -65,7 +70,7 @@ function fixture(reduced) {
         if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx };
         if (id.endsWith('.css')) return {};
         if (id.includes('InfoooWorldFoundation')) return { useInfoooReducedMotion: () => reduced, InfoooWorldShell: props => jsx('section', { children: [props.controls, props.stage, props.footer] }) };
-        if (id.includes('utils/analytics')) return Object.fromEntries(['trackInfoooWorldStart', 'trackInfoooGuideComplete', 'trackInfoooEntityView'].map(name => [name, (...args) => events.push([name, ...args])]));
+        if (id.includes('utils/analytics')) return Object.fromEntries(['trackInfoooWorldStart', 'trackInfoooGuideComplete', 'trackInfoooEntityView'].map(name => [name, (...args) => { if (name !== 'trackInfoooWorldStart' || !events.some(event => event[0] === name && event[1] === args[0])) events.push([name, ...args]); }]));
         const base = path.resolve(path.dirname(file), id); return load([base, `${base}.ts`, `${base}.tsx`].find(name => fs.existsSync(name) && fs.statSync(name).isFile()));
       },
     });
@@ -171,6 +176,7 @@ const ahaHidden = f => byId(f, 'fp-aha').props.hidden;
   f.click('Retail'); assert.equal(f.find('button', 'Retail').props['aria-pressed'], true); assert.equal(selects(f)[0].props.value, 'retail', 'a table row puts that cost on the stack');
   assert.ok(f.nodes().some(n => n.props?.className === 'fp-best'), 'the largest cost per food is flagged'); assert.ok(f.text().includes('(largest)'));
   f.click('Fuel spike: energy +50%'); assert.equal(pct(f), 50); assert.equal(selects(f)[0].props.value, 'energy'); assert.equal(f.find('button', 'Fuel spike: energy +50%').props['aria-pressed'], true); assert.equal(ahaHidden(f), false, 'a story that reaches 40% reveals the aha');
+  assert.ok(!f.events.some(e => e[0] === 'trackInfoooGuideComplete'), 'a preset may show the reveal without completing guided playback');
   f.click('Beef vs soft drinks'); assert.deepEqual([selects(f)[1].props.value, selects(f)[2].props.value], ['Xf1103', 'Xf1128']); assert.ok(f.nodes().some(n => n.type === 'th' && f.label(n) === 'Soft drinks & water'), 'table headers follow the foods');
   f.click('Wage rise: +10% in every link'); assert.equal(selects(f)[0].props.value, 'wages');
   f.click('Same foods, new shock: wages +10%'); assert.equal(pct(f), 10);
