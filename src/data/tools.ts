@@ -158,7 +158,7 @@ export const tools: Tool[] = [
     featureLevel: 2,
     privacySensitive: true,
     icon: '🕰️',
-    keywords: ['jwt decoder', 'token expiry', 'jwt debugger', 'auth token checker'],
+    keywords: ['jwt decoder', 'token expiry', 'expired JWT', 'jwt debugger', 'auth token checker'],
   },
   {
     id: 'cors-doctor',
@@ -357,7 +357,7 @@ export const tools: Tool[] = [
     status: 'active',
     featureLevel: 3,
     icon: '🌳',
-    keywords: ['fan-out latency', 'tail latency', 'parallel requests', 'p99 latency'],
+    keywords: ['fan-out latency', 'tail latency', 'parallel requests', 'slow API dependency', 'p99 latency'],
     lv3: {
       capabilities: { scenario: true, shareResults: true, myToolooo: true, smartNextMoves: true, toolChains: true },
       nextMoves: [
@@ -598,7 +598,7 @@ export const tools: Tool[] = [
     status: 'active',
     featureLevel: 3,
     icon: '⏱️',
-    keywords: ['timeout budget', 'service chain timeout', 'request timeout planning'],
+    keywords: ['timeout budget', 'service chain timeout', 'API timeout planning', 'request timeout planning'],
     lv3: {
       capabilities: { scenario: true, shareResults: true, myToolooo: true, smartNextMoves: true, toolChains: true },
       nextMoves: [
@@ -697,12 +697,13 @@ export const tools: Tool[] = [
   {
     id: 'bleed-safe-area-builder',
     relatedToolIds: ['frame-fit-finder', 'paper-nesting-planner'],
-    nextToolIds: ['perspective-grid-maker'],
+    nextToolIds: ['print-ready-doctor'],
+    nextToolReasons: { 'print-ready-doctor': 'With your printer’s dimensions confirmed, check image resolution and other print-preparation risks before delivery.' },
     growthPriority: true,
     name: 'Bleed & Safe Area Builder',
     slug: 'bleed-safe-area-builder',
     shortDescription: 'Generate a downloadable bleed and safe-area guide for any print size.', seoDescription: "Set print dimensions, bleed and safe margins, then preview trim and cut boundaries. Download an SVG or PNG guide to keep important artwork inside the safe area.",
-    longDescription: 'Set your print size and bleed amount and download a ready-to-use SVG/PNG guide overlay showing trim line, bleed, and safe area — so nothing important gets cut off at the printer.',
+    longDescription: 'Set your print size and bleed amount and download a ready-to-use SVG/PNG guide overlay showing trim line, bleed, and safe area — to plan background extension and important-content placement. Confirm the printer’s specification; a guide is not a print guarantee.',
     family: 'create',
     tags: ['Print', 'Design'],
     status: 'active',

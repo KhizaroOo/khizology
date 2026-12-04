@@ -1,42 +1,54 @@
 # Backlink tracker
 
-Checked **2026-10-23, Asia/Karachi**. An observed lower bound, not a backlink-index export. Unknown traffic is not zero. Link attributes and search-engine credit remain unverified.
+Checked **2026-11-24, Asia/Karachi**. [Execution evidence](../codex-info/BACKLINK-AUTHORITY-EXECUTION-2026-11-24.md) · [Current plan](BACKLINK-AUTHORITY-PLAN.md).
 
-Statuses: **PLANNED / SUBMITTED / LIVE / REJECTED / REMOVED / UNKNOWN**. Record a source URL only after it exists. Count registrable domains once; separate owner-controlled links from independent editorial links.
+Statuses: **PLANNED / PREPARED / SUBMITTED / LIVE / REJECTED / REMOVED / UNKNOWN**. Preparation and submission are never live links. LIVE requires inspection of the actual public source and destination. Classes: A independent authority; B legitimate submitted presence; C owner-controlled; D excluded. Count registrable domains once. Unknown totals are not zero.
 
-## Verified current references
+## Inspected references
 
-| Date | Domain | Source page | Target URL | Channel | Status | Link type | Traffic observed | Notes |
-|---|---|---|---|---|---|---|---|---|
-| 2026-10-23 | github.com | [Repository README](https://github.com/KhizaroOo/khizology) | https://khizooology.com/ | GitHub | LIVE | Owner-controlled direct link | Unknown | Relevant repository link verified; one domain, not independent endorsement. |
-| 2026-10-23 | linkedin.com | [Domain Arrivals post](https://www.linkedin.com/posts/domain-arrivals_a-record-press-with-a-04-mm-nozzle-activity-7503030401972613120-CQ_E) | https://khizooology.com/ | LinkedIn | LIVE | Third-party contextual mention/redirect | Unknown | Public text and redirect to HTTP homepage verified. Automated domain-discovery context; excluded from qualified earned tally pending editorial assessment. |
+| Date | Source | Actual target / anchor | Status / class | Evidence / limits |
+| --- | --- | --- | --- | --- |
+| 2026-11-24 | [GitHub repository](https://github.com/KhizaroOo/khizology) | https://khizooology.com/ — Explore the live site; canonical deep links also present | LIVE / C | Public README/About HTTP 200. Homepage anchors nofollow; About also noopener/noreferrer. One page/domain, not one per anchor. Owner-controlled. |
+| 2026-11-24 | [FoundrList product](https://foundrlist.com/product/khizooology) | https://khizooology.com/ — Visit; khizooology.com | LIVE public reference / B | Anonymous rendered page has both links, rel=noopener. Page robots **noindex, nofollow**. Product says **Launching soon / Not live yet**. Public reference exists; completed launch/ranking credit not claimed. www redirects to apex. |
+| 2026-11-24 | [LinkedIn Domain Arrivals post](https://www.linkedin.com/posts/domain-arrivals_a-record-press-with-a-04-mm-nozzle-activity-7503030401972613120-CQ_E) | khizooology.com anchor; LinkedIn redirect encodes http://khizooology.com/, not direct canonical HTTPS | LIVE reference / D, excluded | Public HTTP 200, rel=nofollow; domain roundup, not a technical recommendation. Final redirect click-through unverified. Stale artwork count not reused. |
 
-Observed: **two reference-bearing domains**, one relevant self-controlled direct link. **New qualified independent domains earned by this sprint: 0.** Bing/GSC backlink totals unknown. No submissions made.
+**Observed reference-bearing sources: 3 pages / 3 domains**, including excluded LinkedIn. **Direct canonical public references: 2 domains (B=1, C=1). A=0. D=1 excluded.** New placements made LIVE by this execution: **0**. FoundrList is a newly verified existing presence, not newly earned authority. The 5–10 independent-domain milestone is **not met**. This is not an exhaustive web inventory. Traffic for each source is not attributed.
 
-The [Domain Arrivals issue](https://domainarrivals.com/issues/2026-09-07/) is a new-domain catalogue. No direct Khizooology reference was found in the retrieved issue. Do not count it as another referring domain or high-quality endorsement.
+## Placement ledger
 
-## Planned opportunities
+“Not created” is the source URL for all rows below; forms/help pages are not backlink sources. Expected classification is conditional on eventual public inspection.
 
-Dates are planning dates. Source page is **not created**, except the existing GitHub README. Intended placement types below do not establish link attributes. All traffic unknown.
+| Date | Domain | Target | Status | Evidence / next action |
+| --- | --- | --- | --- | --- |
+| 2026-11-24 | toools.design | https://khizooology.com/toolbox/bleed-safe-area-builder/ | **SUBMITTED** | Free suggestion submitted once. Receipt confirms review may take several weeks. No public listing verified. B unless independent editorial context is later established. |
+| 2026-11-24 | devhunt.org | https://khizooology.com/toolbox/retry-storm-simulator/ | PREPARED | No duplicate observed in platform search. Free listing route reached; first-time Google authorization awaits owner. No submission. Free listing nofollow per FAQ; B if listed. |
+| 2026-11-24 | news.ycombinator.com | https://khizooology.com/toolbox/retry-storm-simulator/ | PREPARED | Factual owner brief only. Current rules prohibit automated posting and generated/AI-edited text. Owner independently writes/posts. Maker post is B, not A. |
+| 2026-11-24 | peerlist.io | https://khizooology.com/toolbox/ | PREPARED | One coherent suite project. Signed out; existing owner profile/project not established. Do not duplicate. B if published. |
+| 2026-11-24 | producthunt.com | https://khizooology.com/toolbox/ | PREPARED | Toolooo packet; no platform draft or launch saved. Maker account and actual gallery needed. B if published. |
+| 2026-11-24 | dev.to | https://khizooology.com/toolbox/retry-storm-simulator/ | PREPARED | Owner technical-writing worksheet, not AI promotional article. AI policy restricts business promotion/backlink-primary articles. No publication. |
+| 2026-11-24 | merlot.org | https://khizooology.com/infooo/human-atlas/ | PREPARED | Public service returned 503. Membership, form and rights metadata unresolved; no submission. No whole-site CC license inferred. |
+| 2026-11-24 | artconnect.com | https://khizooology.com/artworks/ | PREPARED | Free signup offered; real public artist profiles with outbound links inspected. No existing owner profile verified/account created. C personal profile, not A. |
+| 2026-11-24 | sreweekly.com | https://khizooology.com/toolbox/retry-storm-simulator/ | PREPARED | Editor requests human-written/human-sent submissions. Factual owner brief, no message sent. A only after genuine editorial selection and link inspection. |
+| 2026-11-24 | github.com/dastergon/awesome-sre | https://khizooology.com/toolbox/retry-storm-simulator/ | PREPARED | Contribution packet, no PR. Duplicate/category fit still requires review. Same github.com domain as owner repo; never double-count. |
+| 2026-11-24 | sidebar.io | https://khizooology.com/toolbox/perspective-grid-maker/ | PREPARED | Submit requires login; no submission. Recency/low-exposure eligibility still to confirm. A only after independent selection. |
+| 2026-11-24 | dbweekly.com | None | REJECTED | Official site says archives only/no longer published. |
+| 2026-11-24 | Paid ranking-link / mass-directory packages | None | REJECTED | No purchases, reciprocal badges, bulk submissions or vote services. |
 
-| Date | Domain | Source page | Target URL | Channel | Status | Link type | Traffic observed | Owner action |
-|---|---|---|---|---|---|---|---|---|
-| 2026-10-23 | devhunt.org | Not created | https://khizooology.com/toolbox/ | DevHunt | PLANNED | Listing | Unknown | Submit Toolooo manually. |
-| 2026-10-23 | peerlist.io | Not created | https://khizooology.com/toolbox/ | Peerlist | PLANNED | Project/launch | Unknown | Check eligibility; create project. |
-| 2026-10-23 | producthunt.com | Not created | https://khizooology.com/ | Product Hunt | PLANNED | Product listing | Unknown | Prepare gallery and maker comment. |
-| 2026-10-23 | github.com | Existing README above | https://khizooology.com/ | GitHub | PLANNED | About metadata | Unknown | Update description/homepage/topics; no new domain. |
-| 2026-10-23 | linkedin.com | Not created | https://khizooology.com/toolbox/retry-storm-simulator/ | LinkedIn | PLANNED | Owner post | Unknown | Review draft; no new observed domain. |
-| 2026-10-23 | news.ycombinator.com | Not created | https://khizooology.com/toolbox/retry-storm-simulator/ | Show HN | PLANNED | Project submission | Unknown | Personally test model and discuss decisions. |
-| 2026-10-23 | reddit.com | Not created | https://khizooology.com/toolbox/retry-storm-simulator/ | Reddit | PLANNED | Community post | Unknown | Check logged-in rules first. |
-| 2026-10-23 | dev.to | Not created | https://khizooology.com/toolbox/retry-storm-simulator/ | DEV | PLANNED | Technical article | Unknown | Write a standalone worked example. |
-| 2026-10-23 | hashnode.com | Not created | https://khizooology.com/toolbox/timeout-chain-planner/ | Hashnode | PLANNED | Technical article | Unknown | Record actual publication domain, including custom domain if used. |
-| 2026-10-23 | indiehackers.com | Not created | https://khizooology.com/ | Indie Hackers | PLANNED | Maker discussion/profile | Unknown | Verify current rules; share real decisions. |
-| 2026-10-23 | uneed.best | Not created | https://khizooology.com/toolbox/ | Uneed | PLANNED | Listing | Unknown | Review imported text; no link purchase. |
-| 2026-10-23 | alternativeto.net | Not created | https://khizooology.com/toolbox/perspective-grid-maker/ | AlternativeTo | PLANNED | Software listing | Unknown | Confirm functional fit and verified account. |
-| 2026-10-23 | saashub.com | Not created | https://khizooology.com/toolbox/ | SaaSHub | PLANNED | Software listing | Unknown | Ordinary product listing, not bulk submission service. |
-| 2026-10-23 | pinterest.com | Not created | https://khizooology.com/artworks/ | Pinterest | PLANNED | Original visual pin | Unknown | Use owned art; choose actual artwork canonical for each pin. |
-| 2026-10-23 | betalist.com | Not created | https://khizooology.com/ | BetaList | PLANNED | Conditional startup listing | Unknown | HOLD: paid submission/current maturity make this poor fit. |
+AlternativeTo remains PLANNED/HOLD for uncertain simple-tool eligibility. Historical Curated paid route and weak-fit directory recommendations are not revived. Domain Arrivals' separate website is not a verified source. Namesakes including polite-retry have no verified Khizooology link and are not counted.
 
-## Weekly record
+## Account evidence
 
-Append date range, account/property, actual source URLs, new live referring pages/domains, independent qualified domains, target pages, consented referral users/engagement/value events and evidence. Keep owner activity separate where known; never infer identity. Preserve report timezone. Record removals and rejections too. See [measurement limitations](BACKLINK-AUTHORITY-PLAN.md#measurement).
+| Source | Observation on Nov 24 | Limits |
+| --- | --- | --- |
+| GSC domain property, Links | **External links total 0**; top sites/pages/text no data | Native authenticated UI. Sampled/delayed, not proof of no web links. No export captured. |
+| Bing Webmaster, Backlinks | **No data available** | Correct selected-site native report. No referring domain/page/target/anchor totals exposed; unavailable, not fabricated zero. |
+| GA4 session source / medium | **2026-10-25–2026-11-23**: **56 sessions**; direct/none 44, google/organic 7, not set 5 | All three rows inspected. No identifiable referral row; consent/referrer loss/allowlist limit interpretation. Not zero external audience. |
+| GSC Wizard | payment_required / subscription_required | Used native reports instead; no subscription or settings change. |
+
+No platform views/clicks exposed, no attributable referral gain, ranking effect, inquiries or revenue inferred. FoundrList/TOOOLS are not covered by every current referral allowlist entry. Collection was not expanded.
+
+## History and updating
+
+Nov 19 evidence remains in Git history: two observed domains, FoundrList UNKNOWN, no submission **on that date**. Current verification supersedes those statuses, not the historical facts. Earlier October opportunity lists were preparation only. Current #11 permission allows selected free submissions within platform rules, not a general marketing campaign.
+
+Promote PREPARED to SUBMITTED only with a receipt, then LIVE only after public source/target inspection. Record anchor/rel/page directives, independence, traffic separately. Never store credentials, OAuth URLs or private payloads. Preserve rejected/removed history. Only independent class A counts toward the 5–10-domain milestone.

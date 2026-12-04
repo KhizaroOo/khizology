@@ -15,8 +15,8 @@ const related = infoooWorlds.filter(w => world.relatedWorlds?.includes(w.id) && 
   <MisinformationWorld client:load world={world}>
     <section class="mi-static">
       <h2>How does misinformation spread?</h2>
-      <p>Not because it is true. In this five-step simulation one false rumor dies out when a quiet person posts it, but reaches most of a town of 120 people when a hub posts it. Friends repeat it, and the truth, posted later and shared less often, reaches only a few.</p>
-      <p>Based on research about how false news travels online. A made-up town and rumor, computed in your browser. No account needed.</p>
+      <p>Not because it is true. In this simulation of a made-up town of 120 people, the same false rumor dies out when a person with few connections posts it, but reaches most of the town when a person with many connections posts it. Friends repeat it, and a correction posted later and shared less often reaches only a few.</p>
+      <p>The model tracks who sees a post and who passes it on, not what anyone believes or intends, so it shows misinformation (false information shared regardless of intent), not disinformation. It is built on research about how false news travels online. The town and rumor are made up, and everything is computed in your browser. No account needed. Assumptions, limits and sources are listed above.</p>
       <nav aria-label="Related knowledge worlds">{related.map(w => <a href={url(`/infooo/${w.slug}`)}>{w.title} →</a>)}<a href={url('/infooo')}>Explore all Infooo worlds →</a></nav>
     </section>
   </MisinformationWorld>

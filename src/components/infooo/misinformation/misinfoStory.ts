@@ -50,7 +50,7 @@ export function recap() {
   const q = story(QUIET), h = story(BUSY_HUB), c = story(BUSY_HUB, 'late');
   return [
     { title: 'Most posts die out', value: q.reached, note: 'people heard it' },
-    { title: 'Hubs spread it far', value: h.reached, note: 'people heard it' },
+    { title: 'A well-connected person spreads it far', value: h.reached, note: 'people heard it' },
     { title: 'Repeats make it stick', value: repeats(h, 2), note: 'heard it twice or more' },
     { title: 'The truth comes late', value: c.rumorNow, note: 'left with only the rumor' },
   ];
