@@ -11,7 +11,7 @@ import { getAvailableToolFamilies, getToolCountByFamily, activeTools as toolboxT
 import { infoooWorlds } from '../data/infooo';
 import { SITE } from '../data/site';
 import { url } from '../utils/url';
-import { personSchema, websiteSchema } from '../utils/schema';
+import { organizationSchema, personSchema, websiteSchema } from '../utils/schema';
 
 const families = getAvailableToolFamilies(allFamilies);
 const seoContext = { site: Astro.site!, base: import.meta.env.BASE_URL };
@@ -19,7 +19,7 @@ const activeToolCount = toolboxTools.length;
 const publishedInfoooCount = infoooWorlds.filter((world) => world.status === 'published' && world.visibility === 'public').length;
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@graph': [websiteSchema(seoContext), personSchema(seoContext)],
+  '@graph': [websiteSchema(seoContext), personSchema(seoContext), organizationSchema(seoContext)],
 };
 ---
 

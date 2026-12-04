@@ -313,7 +313,12 @@ const profilePerson = {
 };
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@graph': [...profilePage['@graph'], profilePerson],
+  // pageSchema now defines the Person entity; the richer profile version
+  // replaces it so the graph never carries the same @id twice.
+  '@graph': [
+    ...profilePage['@graph'].filter(node => node['@id'] !== profilePerson['@id']),
+    profilePerson,
+  ],
 };
 ---
 
