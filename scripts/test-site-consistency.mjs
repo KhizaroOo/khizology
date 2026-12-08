@@ -24,6 +24,9 @@ function registry(file, transform = source => source, cache = new Map()) {
   return exports;
 }
 const { families } = registry('src/data/families.ts');
+const { familyIds } = registry('src/data/familyIds.ts');
+assert.deepEqual(Array.from(families, family => family.id), Array.from(familyIds));
+assert.ok(families.some(family => family.id === 'calculators' && family.name === 'Calculators'));
 const tools = registry('src/data/tools.ts');
 const { infoooWorlds, infoooCategories } = registry('src/data/infooo.ts');
 const worlds = infoooWorlds.filter(world => world.status === 'published' && world.visibility === 'public');
@@ -42,6 +45,8 @@ for (const family of families) {
   assert.ok(tools.getToolsByFamily(family.id).every(tool => tool.status === 'active'));
 }
 // Exercise selectors with unavailable inventory without modifying real records.
+const calculatorFixture = registry('src/data/tools.ts', source => source.replace('export const activeTools:', "tools.find(tool => tool.status === 'active').family = 'calculators';\nexport const activeTools:"));
+assert.ok(calculatorFixture.getAvailableToolFamilies(families).some(family => family.id === 'calculators'));
 const inactiveFamily = families[0].id;
 for (const status of ['planned', 'experimental']) {
   const fixture = registry('src/data/tools.ts', source => source.replace('export const activeTools:', `tools.forEach(tool => { if (tool.family === '${inactiveFamily}') { tool.status = '${status}'; tool.tags = ['unavailable-only']; tool.featured = true; } });\nexport const activeTools:`));
@@ -63,8 +68,21 @@ assert.ok(infoooCategories.length >= choices.length - 1, 'Reserved taxonomy rema
 for (const tool of tools.activeTools) {
   assert.ok(fs.existsSync(new URL(`dist/toolbox/${tool.slug}/index.html`, root)), tool.slug);
 }
+const home = read('dist/index.html');
+const sitemap = read('dist/sitemap-0.xml');
+const discovery = read('dist/llms.txt');
+const nav = registry('src/data/navigation.ts').footerNav.flatMap(group => group.items);
 for (const family of families) {
-  const html = read(`dist/toolbox/family/${family.id}/index.html`);
+  const route = `/toolbox/family/${family.id}`;
+  const live = tools.getToolCountByFamily(family.id) > 0;
+  assert.equal(fs.existsSync(new URL(`dist${route}/index.html`, root)), live, route);
+  assert.equal(sitemap.includes(`${route}/</loc>`), live, route);
+  assert.equal(discovery.includes(route), live, route);
+  assert.equal(home.includes(route), live, route);
+  assert.equal(hub.includes(`data-family-filter="${family.id}"`), live, route);
+  assert.equal(nav.some(item => item.href === route), live, route);
+  if (!live) continue;
+  const html = read(`dist${route}/index.html`);
   const schemas = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(match => JSON.parse(match[1]));
   const lists = schemas.flat().flatMap(schema => schema['@graph'] || [schema]).filter(schema => [schema['@type']].flat().includes('CollectionPage'));
   assert.ok(lists.length > 0);

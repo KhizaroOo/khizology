@@ -166,7 +166,7 @@ const jsonLd = pageSchema({
   breadcrumbs: [
     { name: 'Home', path: '/' },
     { name: 'Toolooo', path: '/toolbox' },
-    { name: `${family.name} tools`, path: `/toolbox/family/${family.id}` },
+    { name: family.name, path: `/toolbox/family/${family.id}` },
     { name: tool.name, path: `/toolbox/${tool.slug}` },
   ],
 }, seoContext);

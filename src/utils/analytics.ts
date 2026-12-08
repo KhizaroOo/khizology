@@ -1,4 +1,6 @@
 // Only public product metadata crosses this boundary. Never pass input values here.
+import { familyIds } from '../data/familyIds';
+
 export type Consent = 'accepted' | 'declined';
 const consentKey = 'khizooology-analytics-consent';
 const measurementId = (import.meta.env.PUBLIC_GA_MEASUREMENT_ID || '').trim();
@@ -122,7 +124,7 @@ function toolMetadata() {
   const node = document.querySelector<HTMLElement>('[data-tool-slug]');
   if (!node || !/^[a-z0-9-]+$/.test(node.dataset.toolSlug || '')) return null;
   const family = node.dataset.toolFamily || '';
-  if (!['check', 'simulate', 'decide', 'plan', 'create'].includes(family)) return null;
+  if (!familyIds.some(id => id === family)) return null;
   return { tool_slug: node.dataset.toolSlug!, tool_family: family, feature_level: Number(node.dataset.featureLevel) || 2 };
 }
 function sourceMetadata() {
