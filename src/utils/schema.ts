@@ -54,6 +54,44 @@ export function websiteSchema(context: SeoUrlContext) {
   };
 }
 
+interface WorldSchemaInput {
+  slug: string;
+  title: string;
+  description: string;
+}
+
+/**
+ * Infooo worlds previously emitted a bare WebApplication plus breadcrumbs, with
+ * no WebPage, author or publisher. Routing them through the shared page graph
+ * gives every world the same entity relationships a tool page already has.
+ */
+export function worldSchema(world: WorldSchemaInput, context: SeoUrlContext) {
+  const path = `/infooo/${world.slug}`;
+  return pageSchema({
+    type: 'WebPage',
+    path,
+    name: world.title,
+    description: world.description,
+    extra: {
+      mainEntity: {
+        '@type': 'WebApplication',
+        '@id': `${absoluteUrl(path, context)}#application`,
+        name: world.title,
+        description: world.description,
+        url: absoluteUrl(path, context),
+        applicationCategory: 'EducationalApplication',
+        operatingSystem: 'Any',
+        isAccessibleForFree: true,
+      },
+    },
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Infooo', path: '/infooo' },
+      { name: world.title, path },
+    ],
+  }, context);
+}
+
 interface PageSchemaInput {
   type?: 'WebPage' | 'AboutPage' | 'ContactPage' | 'CollectionPage' | 'ProfilePage';
   path: string;
@@ -81,9 +119,11 @@ export function pageSchema(input: PageSchemaInput, context: SeoUrlContext) {
   };
 
   // Define the entities this page references, so every @id resolves on the
-  // page that uses it rather than only on the homepage.
+  // page that uses it rather than only on the homepage. isPartOf points at the
+  // WebSite node, so that node has to be defined here too.
   const graph: Record<string, unknown>[] = [
     page,
+    websiteSchema(context),
     personSchema(context),
     organizationSchema(context),
   ];
