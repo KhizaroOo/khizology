@@ -232,6 +232,7 @@ const toolTitleQualifiers: Partial<Record<string, string>> = {
   'browser-security-policy-doctor': 'Security Headers',
   'frontend-data-exposure-doctor': 'Storage Privacy',
   'distributed-systems-tax': 'Microservices Cost',
+  'value-study-maker': 'Tonal Value Tool',
 };
 
 /**

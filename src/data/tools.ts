@@ -150,7 +150,7 @@ export const tools: Tool[] = [
     id: 'jwt-time-machine',
     name: 'JWT Time Machine',
     slug: 'jwt-time-machine', nextToolIds: ["frontend-data-exposure-doctor"], nextToolReasons: {"frontend-data-exposure-doctor":"Review browser placement and retention of token-like values using harmless examples rather than real tokens."},
-    shortDescription: 'Decode a JWT and see its issued/valid/expiry claims plotted on an actual timeline.', seoDescription: "Decode JWT time claims and compare issued, not-before and expiry times on a timeline. Inspect timing locally; signatures and server acceptance are not verified.",
+    shortDescription: 'Decode a JWT and see its issued/valid/expiry claims plotted on an actual timeline.', seoDescription: "Convert JWT exp, iat and nbf Unix timestamps to dates and compare them on a timeline. Inspect timing locally; signatures and server acceptance are not verified.",
     longDescription: 'Paste a JWT and instead of a wall of decoded JSON, see iat, nbf, and exp laid out on a timeline against right now — was this token ever valid, is it valid now, and exactly when does it die.',
     family: 'check',
     tags: ['Engineering', 'Backend', 'Security', 'API'],
@@ -158,7 +158,7 @@ export const tools: Tool[] = [
     featureLevel: 2,
     privacySensitive: true,
     icon: '🕰️',
-    keywords: ['jwt decoder', 'token expiry', 'expired JWT', 'jwt debugger', 'auth token checker'],
+    keywords: ['jwt decoder', 'jwt unix timestamp', 'token expiry', 'expired JWT', 'jwt debugger', 'auth token checker'],
   },
   {
     id: 'cors-doctor',
