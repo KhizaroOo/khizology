@@ -1,3 +1,6 @@
+import { families } from './families';
+import { getAvailableToolFamilies } from './tools';
+
 export interface NavItem {
   label: string;
   href: string;
@@ -39,11 +42,7 @@ export const footerNav: NavGroup[] = [
     label: 'Toolbox',
     items: [
       { label: 'All Tools',       href: '/toolbox' },
-      { label: 'Check',           href: '/toolbox/family/check' },
-      { label: 'Simulate',        href: '/toolbox/family/simulate' },
-      { label: 'Decide',          href: '/toolbox/family/decide' },
-      { label: 'Plan',            href: '/toolbox/family/plan' },
-      { label: 'Create',          href: '/toolbox/family/create' },
+      ...getAvailableToolFamilies(families).map(({ id, name }) => ({ label: name, href: `/toolbox/family/${id}` })),
     ],
   },
 ];

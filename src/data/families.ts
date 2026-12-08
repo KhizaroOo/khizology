@@ -1,6 +1,7 @@
 import { monsters } from './monsters';
 
-export type FamilyId = 'check' | 'simulate' | 'decide' | 'plan' | 'create';
+import type { FamilyId } from './familyIds';
+export type { FamilyId } from './familyIds';
 
 export interface Family {
   id: FamilyId;
@@ -15,10 +16,7 @@ export interface Family {
   color: string;
 }
 
-// Rule: any page inside a monster's territory themes itself with that monster's
-// primary color, not a separate per-section palette — so every family here
-// inherits toolooo's color instead of getting its own hue. Distinguish families
-// by icon/name/copy, not by color.
+// The original five families share the Toolooo accent.
 const TOOLOOO_COLOR = monsters.find((m) => m.id === 'toolooo')!.color;
 
 export const families: Family[] = [
@@ -81,6 +79,18 @@ export const families: Family[] = [
     intro: 'Create tools produce practical visual guides from your image or dimensions. The source stays in the browser while you adjust the result and, where supported, export a usable asset.',
     howToUse: 'Choose or upload the source, match the settings to the destination, and inspect the preview before exporting. Recheck dimensions, color, crop, and compatibility in the final art or print workflow.',
     color: TOOLOOO_COLOR,
+  },
+  {
+    id: 'calculators',
+    name: 'Calculators',
+    icon: '🧮',
+    question: 'What do my numbers add up to?',
+    description: 'Enter your figures to calculate a result and see how it was worked out.',
+    seoTitle: 'Calculators | Toolooo',
+    seoDescription: 'Calculate results from your own figures in your browser. Check the units, formula, and assumptions to understand what each result means.',
+    intro: 'Calculators answer a numerical question using the values you enter. The units and assumptions help you decide whether the result applies to your situation.',
+    howToUse: 'Check the units, enter your values, and read the result alongside the formula. If a value is uncertain, try another estimate to see how much it matters.',
+    color: '#4D86B5',
   },
 ];
 

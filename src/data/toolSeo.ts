@@ -13,6 +13,7 @@ export interface ToolSeoContent {
 }
 
 const familyInterpretation: Record<FamilyId, string> = {
+  calculators: 'Read the result in its stated units and check how the formula uses each input.',
   check: 'Read each finding as a diagnostic signal, then confirm it against the contract, system, file, or production context you actually control.',
   simulate: 'Compare the shape and direction of different scenarios. The useful signal is how the result changes when an input changes, rather than one isolated number.',
   decide: 'Treat the leading option as the best fit for the priorities you selected. Review the score breakdown before acting because changing those priorities can change the result.',
@@ -21,6 +22,7 @@ const familyInterpretation: Record<FamilyId, string> = {
 };
 
 const familyLimitations: Record<FamilyId, string> = {
+  calculators: 'The calculation uses the values you supply. Rounding and estimated inputs can affect the result.',
   check: 'This browser-only check cannot observe your server, runtime, deployment, or external contract. It highlights issues in the information you provide and does not replace system-specific validation.',
   simulate: 'This is a simplified explanatory model, not a load test or production forecast. Real systems can include dependencies, distributions, failures, and feedback loops outside the selected inputs.',
   decide: 'The comparison uses transparent editorial scores and the priorities you choose. It supports a decision; it does not prove that one technology or approach is objectively best.',

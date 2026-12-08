@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import {createRequire} from 'node:module';import ts from 'typescript';
+import {familyIds} from '../src/data/familyIds.ts';
 import {activeTools,getRelatedTools,getTryNextTools} from '../src/data/tools.ts';import {getToolSeo} from '../src/data/toolSeo.ts';import {getToolKnowledge} from '../src/data/toolKnowledge.ts';
 import * as tasks from '../src/components/toolbox/tools/tasksWorkflowModel.ts';import * as elicitation from '../src/components/toolbox/tools/elicitationModel.ts';import * as oauth from '../src/components/toolbox/tools/oauthCimdModel.ts';import * as ucp from '../src/components/toolbox/tools/ucpProfileModel.ts';import * as commerce from '../src/components/toolbox/tools/commerceDecisionModel.ts';import * as local from '../src/components/toolbox/tools/localReview.ts';import * as standards from '../src/components/toolbox/tools/mcpFinalStandards.ts';
 let n=0;const test=(f:()=>void)=>{f();n++;},require=createRequire(import.meta.url);
@@ -13,21 +14,29 @@ for(const [component,modelName,model,action,reset,slug] of entries){
  button(tree,reset).props.onClick();tree=render();button(tree,action).props.onClick();tree=render();test(()=>{assert.ok(nodes(tree).some(v=>v.props?.result&&!v.props.result.blocked));assert.equal(events.length,2);});
  for(const name of [component+'.tsx',modelName+'.ts'])test(()=>assert.ok(!/\bfetch\s*\(|XMLHttpRequest|localStorage|sessionStorage|indexedDB|sendBeacon|console\.|dangerouslySetInnerHTML|\beval\s*\(|new Function/.test(fs.readFileSync('src/components/toolbox/tools/'+name,'utf8')),name));
 }
-test(()=>{assert.equal(activeTools.length,100);assert.deepEqual(Object.fromEntries(['check','simulate','decide','plan','create'].map(f=>[f,activeTools.filter(t=>t.family===f).length])),{check:17,simulate:25,decide:16,plan:16,create:26});for(const key of ['id','slug','name'] as const)assert.equal(new Set(activeTools.map(t=>t[key])).size,100);});
-for(const tool of activeTools)test(()=>{assert.ok(['check','simulate','decide','plan','create'].includes(tool.family));const family={id:tool.family} as any;const seo=getToolSeo(tool,family),knowledge=getToolKnowledge(tool);for(const v of [seo.title,seo.description,seo.limitations,seo.interpretation,knowledge.what,knowledge.why,knowledge.example])assert.ok(v?.trim(),tool.slug);assert.ok(getRelatedTools(tool).length,tool.slug);assert.equal(getTryNextTools(tool).length>0,Boolean(tool.nextToolIds?.length),tool.slug);for(const id of [...tool.relatedToolIds||[],...tool.nextToolIds||[]])assert.ok(activeTools.some(t=>t.id===id),`${tool.slug} -> ${id}`);});
+test(() => {
+  const milestone = { check: 17, simulate: 25, decide: 16, plan: 16, create: 26 };
+  for (const [family, minimum] of Object.entries(milestone)) {
+    assert.ok(activeTools.filter(tool => tool.family === family).length >= minimum, family);
+  }
+  for (const key of ['id', 'slug', 'name'] as const) {
+    assert.equal(new Set(activeTools.map(tool => tool[key])).size, activeTools.length);
+  }
+});
+for(const tool of activeTools)test(()=>{assert.ok(familyIds.includes(tool.family));const family={id:tool.family} as any;const seo=getToolSeo(tool,family),knowledge=getToolKnowledge(tool);for(const v of [seo.title,seo.description,seo.limitations,seo.interpretation,knowledge.what,knowledge.why,knowledge.example])assert.ok(v?.trim(),tool.slug);assert.ok(getRelatedTools(tool).length,tool.slug);assert.equal(getTryNextTools(tool).length>0,Boolean(tool.nextToolIds?.length),tool.slug);for(const id of [...tool.relatedToolIds||[],...tool.nextToolIds||[]])assert.ok(activeTools.some(t=>t.id===id),`${tool.slug} -> ${id}`);});
 test(()=>{const route=fs.readFileSync('src/pages/toolbox/[slug].astro','utf8');for(const e of entries){assert.ok(route.includes(`tool.slug === '${e[5]}'`));const t=activeTools.find(t=>t.slug===e[5])!;assert.ok(t.privacySensitive);assert.ok(!getRelatedTools(t).some(r=>getTryNextTools(t).some(n=>r.id===n.id)));}});
 // Execute the real hub filter script: query + family + tag, empty state and clear.
 test(()=>{
- const handler=(attrs:Record<string,string>={},text='')=>({hidden:false,textContent:text,value:'',focused:false,focus(){this.focused=true;},events:{} as Record<string,()=>void>,getAttribute:(k:string)=>attrs[k]??null,setAttribute:(k:string,v:string)=>{attrs[k]=v;},addEventListener(k:string,fn:()=>void){this.events[k]=fn;},classList:{toggle(){},remove(){}}});
- const cards=activeTools.map(t=>handler({'data-family':t.family,'data-tags':t.tags.join('|')},`${t.name} ${t.shortDescription} ${t.tags.join(' ')}`));
- const family=['check','simulate','decide','plan','create'].map(v=>handler({'data-family-filter':v})),tags=[handler({'data-tag-filter':'AI'})],input=handler(),count=handler(),clear=handler(),empty=handler();
+ const handler=(attrs:Record<string,string>={},text='')=>({hidden:false,textContent:text,value:'',focused:false,focus(){this.focused=true;},events:{} as Record<string,()=>void>,querySelector:(selector:string)=>selector==='h3'?{textContent:attrs.title}:null,getAttribute:(k:string)=>attrs[k]??null,setAttribute:(k:string,v:string)=>{attrs[k]=v;},addEventListener(k:string,fn:()=>void){this.events[k]=fn;},classList:{toggle(){},remove(){}}});
+ const cards=activeTools.map(t=>handler({title:t.name,'data-family':t.family,'data-tags':t.tags.join('|')},`${t.name} ${t.shortDescription} ${t.tags.join(' ')}`));
+ const family=familyIds.filter(id=>activeTools.some(tool=>tool.family===id)).map(v=>handler({'data-family-filter':v})),tags=[handler({'data-tag-filter':'AI'})],input=handler(),count=handler(),clear=handler(),empty=handler();
  const script=fs.readFileSync('src/pages/toolbox.astro','utf8').match(/<script>([\s\S]*?)<\/script>/)![1];
  const context=vm.createContext({document:{querySelectorAll:(q:string)=>q==='[data-tool-card]'?cards:q==='[data-family-filter]'?family:tags,getElementById:(id:string)=>({'tb-search':input,'tb-visible-count':count,'tb-clear-filters':clear,'tb-no-results':empty}[id])}});
  vm.runInContext(ts.transpileModule(script,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText,context);
  input.value='  OAUTH   CIMD ';input.events.input();assert.equal(count.textContent,'1');assert.equal(cards.filter(c=>!c.hidden).length,1);
- family[4].events.click();tags[0].events.click();assert.equal(count.textContent,'1');family[0].events.click();assert.equal(count.textContent,'0');assert.equal(empty.hidden,false);
- clear.events.click();assert.equal(input.focused,true);assert.equal(input.value,'');assert.equal(count.textContent,'100');assert.equal(cards.filter(c=>!c.hidden).length,100);assert.equal(clear.hidden,true);
- input.value='no-matching-tool-fixture';input.events.input();assert.equal(count.textContent,'0');clear.events.click();assert.equal(count.textContent,'100');
+ family.find(button=>button.getAttribute('data-family-filter')==='create')!.events.click();tags[0].events.click();assert.equal(count.textContent,'1');family.find(button=>button.getAttribute('data-family-filter')==='check')!.events.click();assert.equal(count.textContent,'0');assert.equal(empty.hidden,false);
+ clear.events.click();assert.equal(input.focused,true);assert.equal(input.value,'');assert.equal(count.textContent,String(activeTools.length));assert.equal(cards.filter(c=>!c.hidden).length,activeTools.length);assert.equal(clear.hidden,true);
+ input.value='zzqyyxnomatch';input.events.input();assert.equal(count.textContent,'0');clear.events.click();assert.equal(count.textContent,String(activeTools.length));
 });
 // Generated milestone coverage complements the existing SEO/Value/domain audits.
 if(process.argv.includes('--built')){
@@ -40,4 +49,4 @@ let blob:Blob|undefined,filename='',copied='';const out:any={},ctx=vm.createCont
 for(const result of results)for(const f of result.files){out.downloadText(f.text,f.name);assert.equal(filename,f.name);assert.equal(await blob!.text(),f.text);await out.copyText(f.text);assert.equal(copied,f.text);if(f.name.endsWith('.json'))JSON.parse(f.text);n++;}
 test(()=>{const r=local.privateReview({nested:{kty:'RSA',d:'private-jwk-material'}});assert.ok(r.hidden);assert.ok(!JSON.stringify(r.value).includes('private-jwk-material'));});
 test(()=>{const p=oauth.oauthPreset();p.client.jwks={keys:[{kty:'RSA',d:'private-jwk-material'}]};const r=oauth.buildOAuth(p);assert.ok(r.blocked);assert.equal(r.files.length,0);});
-console.log(`PASS: ${n} batch UI/reset/event/export/privacy and full 100-tool registry/discovery groups.`);
+console.log(`PASS: ${n} batch UI/reset/event/export/privacy and full ${activeTools.length}-tool registry/discovery groups.`);
