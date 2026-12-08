@@ -560,10 +560,10 @@ export const tools: Tool[] = [
   // ── PLAN ───────────────────────────────────────────
   {
     id: 'multi-format-campaign-planner', name: 'Multi-Format Campaign Planner', slug: 'multi-format-campaign-planner', nextToolIds: ["crop-guardian"], nextToolReasons: {"crop-guardian":"Check whether the selected reference image keeps its focal content across destination crops."},
-    shortDescription: 'Group campaign destinations into reusable master compositions and see the crop tradeoffs.', seoDescription: "Plan reusable master layouts for multiple campaign sizes. Adjust crop-loss limits, inspect retained frames and copy a plan with destination-specific checks.",
+    shortDescription: 'Group campaign destinations into reusable master compositions and see the crop tradeoffs.', seoDescription: "Plan one design for Instagram, Stories, LinkedIn ads, Pinterest, YouTube and print. See which aspect ratios can share a master layout and what each crop loses.",
     longDescription: 'Choose destination canvases or add custom sizes, then explore how a chosen crop-loss limit changes the master layouts your campaign needs. Compare an existing ratio, inspect retained frames, and copy a production plan with destination-specific checks.',
     family: 'plan', tags: ['Creator', 'Design', 'Social Media', 'Campaign', 'Art', 'Content'], status: 'active', featureLevel: 2,
-    icon: '🖼️', keywords: ['campaign format planner', 'master compositions', 'aspect ratio groups', 'social media layouts'],
+    icon: '🖼️', keywords: ['social media image sizes', 'resize one design for multiple platforms', 'aspect ratio crop planner', 'campaign master layouts'],
   },
   {
     id: 'api-pagination-planner', name: 'API Pagination Planner', slug: 'api-pagination-planner', nextToolIds: ["api-chaos-payload-builder"], nextToolReasons: {"api-chaos-payload-builder":"Prepare negative-input cases for pagination boundaries before testing your real endpoint."},
