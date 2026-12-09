@@ -17,6 +17,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const artworkTitle = `Artooo — ${artworks.length} Original Artworks | Khizooology`;
 const artworkDescription = `Artooo: ${artworks.length} original artworks by Khizar Imtiaz (khizooo), from sticky-note sketches to digital paintings. Filter by subject and view each piece up close.`;
 const seoContext = { site: Astro.site!, base: import.meta.env.BASE_URL };
+// Social card: a 1200×630 crop of this artwork (public/images/site/artooo-social.png).
+const socialArtwork = artworks.find(artwork => artwork.filename === '1st-day-at-sea.jpg')!;
 const galleryTopics = [
   { tag: 'nature', label: 'Nature', context: 'Plants, landscapes and natural subjects.' },
   { tag: 'animals', label: 'Animals', context: 'Animal characters and creature studies.' },
@@ -60,6 +62,8 @@ const jsonLd = pageSchema({
 <BaseLayout
   title={artworkTitle}
   description={artworkDescription}
+  ogImage="/images/site/artooo-social.png"
+  ogImageAlt={`${socialArtwork.title} by khizooo: a person in a yellow hat rows a wooden boat with a pink cat across blue water`}
   accentColor={ACCENT}
   jsonLd={jsonLd}
 >
