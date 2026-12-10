@@ -71,7 +71,7 @@ function ArtworkModal({
         <div className="aw-modal-img-wrap">
           <img
             src={`${base}/images/artworks/${artwork.filename}`}
-            alt={artwork.title}
+            alt={artwork.alt}
             width={artwork.width}
             height={artwork.height}
             decoding="async"
@@ -207,7 +207,7 @@ export default function ArtworkGrid({ artworks, base, emptyStateText, subjects }
                 src={preview(`/images/artworks/${a.filename}`)}
                 srcSet={previewSrcset(`/images/artworks/${a.filename}`)}
                 sizes="(max-width: 600px) 50vw, (max-width: 1024px) 33vw, 320px"
-                alt={a.title}
+                alt={a.alt}
                 width={a.width}
                 height={a.height}
                 loading="lazy"
