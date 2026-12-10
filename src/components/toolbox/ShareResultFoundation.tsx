@@ -2,11 +2,13 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { trackShareAction } from '../../utils/analytics';
 
 interface Props { monster: 'toolooo' | 'artooo' | 'infooo'; contentType: 'tool' | 'artwork' | 'infooo_world'; slug: string; title: string; }
-export interface ResultShareAdapter { summary: string; }
+export interface ResultShareAdapter { summary: string; linkedTool?: boolean; }
 
 export default function ShareResultFoundation({ monster, contentType, slug, title, result }: Props & { result?: ResultShareAdapter }) {
   const canonical = typeof document === 'undefined' ? '' : document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href || '';
-  const publicUrl = canonical + (contentType === 'artwork' && /^[a-z0-9-]+$/.test(slug) ? `#art-${slug}` : '');
+  const publicUrl = canonical && result?.linkedTool && contentType === 'tool' && /^[a-z0-9-]+$/.test(slug)
+    ? new URL(`../${slug}/`, canonical).href
+    : canonical + (contentType === 'artwork' && /^[a-z0-9-]+$/.test(slug) ? `#art-${slug}` : '');
   const shareText = result ? `${title}\n${result.summary}\n${publicUrl}` : publicUrl;
   const payload = JSON.stringify([monster, contentType, slug, title, shareText]);
   const fieldId = useId();

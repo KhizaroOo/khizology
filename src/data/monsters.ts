@@ -36,7 +36,7 @@ export const monsters: Monster[] = [
     name: 'toolooo',
     module: 'Toolbox',
     description:
-      'Small browser tools that help you check, simulate, decide, plan, and create — turning invisible problems into visible ones.',
+      'Small browser tools that help you check, simulate, decide, plan, create, and calculate — turning invisible problems into visible ones.',
     color: '#F7933C',
     colorLight: '#FED7AA',
     textColor: '#2A3439',

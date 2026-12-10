@@ -1,0 +1,351 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import {
+  estimate,
+  factor,
+  wholePacks,
+  type Calculator,
+  type Values,
+} from '../src/components/toolbox/calculators/measurement.ts';
+import { activeTools } from '../src/data/tools.ts';
+import { plans, projectEstimate } from '../src/components/toolbox/calculators/plans.ts';
+import { connections } from '../src/components/toolbox/calculators/connections.ts';
+
+const cases = [
+  ['concrete', { length: 9, width: 9, depth: 4, waste: 0, yield: 0.6 }, [45, 1, 1, 0, 270]],
+  [
+    'roofing',
+    { length: 10, width: 12, overhang: 0, rise: 5, waste: 0, coverage: 10 },
+    [13, 120, 130, 130, 455],
+  ],
+  ['square-footage', { extra: 20, exclude: 5 }, [135, 120, 20, 5, 405]],
+  ['uk-vat', { amount: 19.99, rate: 20, gross: 1 }, [3.33, 16.66, 19.99, 20]],
+  [
+    'paint',
+    { length: 10, width: 10, height: 8, openings: 20, coats: 2, coverage: 300, tin: 1 },
+    [2, 300, 2, 0, 80],
+  ],
+  [
+    'solar-savings',
+    { generation: 5000, self: 50, importRate: 0.3, exportRate: 0.08, upkeep: 75, cost: 7000 },
+    [875, 750, 200, 75, 8],
+  ],
+  ['cubic-yard', { length: 18, width: 9, depth: 6, waste: 0, capacity: 2 }, [3, 3, 0, 2, 1, 135]],
+  [
+    'drywall',
+    { length: 12, width: 10, height: 8, ceiling: 0, openings: 32, waste: 0 },
+    [10, 320, 0, 320, 320, 150],
+  ],
+  ['electricity-cost', { watts: 1000, hours: 4, rate: 0.2, duty: 50, days: 30 }, [12, 2, 60, 0.4, 146]],
+  ['tile', { length: 10, width: 10, exclude: 10, waste: 10, box: 12, price: 20 }, [9, 90, 9, 9, 180]],
+] as const;
+const lookup = new Map<string, Calculator>();
+const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-8, `${a} should equal ${b}`);
+for (const [id, overrides, expected] of cases) {
+  const slug = id + '-calculator';
+  const { default: spec }: { default: Calculator } = await import(
+    '../src/components/toolbox/calculators/' + slug + '.ts'
+  );
+  lookup.set(id, spec);
+  const defaults = Object.fromEntries(spec.fields.map((f) => [f.key, f.initial]));
+  describe(slug, () => {
+    it('has one active canonical tool and a usable example', () => {
+      assert.equal(activeTools.filter((t) => t.slug === slug && t.family === 'calculators').length, 1);
+      assert.ok(estimate(spec, defaults).rows.length >= 2);
+    });
+    it('matches an independent hand calculation including the breakdown', () => {
+      const result = estimate(spec, { ...defaults, ...overrides });
+      const numbers = [result.headline, ...result.rows].map((row) => row[1]);
+      assert.equal(numbers.length, expected.length);
+      numbers.forEach((value, i) => close(value, expected[i]));
+    });
+    it('rejects blank, negative and nonfinite inputs without showing old output', () => {
+      for (const n of [NaN, -1, Infinity])
+        assert.throws(() => estimate(spec, { ...defaults, [spec.fields[0].key]: n }));
+    });
+  });
+}
+function run(id: string, patch: Values) {
+  const spec = lookup.get(id)!;
+  return estimate(spec, { ...Object.fromEntries(spec.fields.map((f) => [f.key, f.initial])), ...patch });
+}
+it('converts customary lengths, volume, coverage and unit prices without changing costs', () => {
+  close(factor('length', true), 0.3048);
+  close(factor('smallLength', true), 25.4);
+  close(factor('volume', true), 0.764554857984);
+  close(factor('bagYield', true), 28.316846592);
+  close(factor('liquid', true) * factor('coverage', true), factor('area', true));
+  close(factor('area', true) * factor('areaPrice', true), 1);
+  close(factor('volume', true) * factor('volumePrice', true), 1);
+  assert.equal(wholePacks(11.000000000000002), 11);
+  assert.equal(wholePacks(11.00001), 12);
+  assert.equal(wholePacks(0.00001), 1);
+});
+it('reconciles UK VAT in pence and rejects fractional pennies', () => {
+  assert.equal(run('uk-vat', { amount: 1.1, rate: 5, gross: 0 }).headline[1], 0.06);
+  assert.equal(run('uk-vat', { amount: 0.03, rate: 20, gross: 1 }).headline[1], 0.01);
+  assert.equal(run('uk-vat', { rate: 0 }).headline[1], 0);
+  assert.throws(() => run('uk-vat', { amount: 10.001 }));
+  assert.throws(() => run('uk-vat', { rate: 18 }));
+});
+it('handles zero use, no payback, impossible openings and zero surface', () => {
+  assert.equal(run('electricity-cost', { duty: 0 }).headline[1], 0);
+  assert.throws(() => run('electricity-cost', { hours: 25 }));
+  assert.throws(() => run('solar-savings', { self: 101 }));
+  const loss = run('solar-savings', { importRate: 0, exportRate: 0, upkeep: 90 });
+  assert.equal(loss.headline[1], -90);
+  assert.ok(!loss.rows.some(([label]) => label.includes('payback')));
+  assert.equal(run('tile', { exclude: 120 }).headline[1], 0);
+  assert.throws(() => run('paint', { openings: 1000 }));
+  assert.throws(() => run('drywall', { openings: 1000 }));
+  assert.throws(() => run('square-footage', { exclude: 121 }));
+  assert.throws(() => run('cubic-yard', { capacity: 0 }));
+});
+
+function project(id: string, changes: Values = {}) {
+  const spec = lookup.get(id)!;
+  const plan = plans[id + '-calculator'];
+  const initial = Object.fromEntries([...spec.fields, ...plan.fields].map((f) => [f.key, f.initial]));
+  return projectEstimate(spec, plan, { ...initial, ...changes });
+}
+const concreteRow = (result: ReturnType<typeof project>, label: string) => [result.headline, ...(result.summaryRows ?? []), ...result.rows].find((row) => row[0] === label)![1];
+
+it('compares two supplier quotes after rounding and fees', () => {
+  const r = project('concrete', {
+    length: 9, width: 9, depth: 4, long: 9, wide: 9, waste: 0,
+    minimum1: 2.1, step1: 0.25, delivery1: 25, mix1: 100, threshold1: 3, fee1: 100,
+    minimum2: 2.1, step2: 0.5, delivery2: 40, mix2: 110,
+  });
+  close(concreteRow(r, 'Required with allowance'), 2);
+  close(concreteRow(r, 'Supplier 1 / quantity to order'), 3);
+  close(concreteRow(r, 'Supplier 1 / savings by ordering more'), 25);
+  close(concreteRow(r, 'Supplier 2 / quantity to order'), 2.5);
+  close(concreteRow(r, 'Lowest delivered cost'), 315);
+  assert.match(r.action, /Recommended: Supplier 2/);
+  assert.throws(() => project('concrete', { long: 5 }));
+  assert.throws(() => project('concrete', { fee1: 50 }));
+  assert.throws(() => project('concrete', { altYield: 0.4 }));
+});
+
+it('finds the least-cost mixed bags and keeps the single-size alternative', () => {
+  const r = project('concrete', {
+    length: 2, width: 2, depth: 3, waste: 0, price: 6, yield: 0.6,
+    altPrice: 5, altYield: 0.4, bagDelivery: 3, mix1: 0,
+  });
+  assert.match(r.action, /Recommended: Mixed bags/);
+  close(concreteRow(r, 'Lowest delivered cost'), 14);
+  close(concreteRow(r, 'Mixed bags / first-size bags'), 1);
+  close(concreteRow(r, 'Mixed bags / second-size bags'), 1);
+  close(concreteRow(r, 'First size only / delivered total'), 15);
+});
+
+it('does not charge a short-load fee at the rounded threshold', () => {
+  const r = project('concrete', {
+    length: 9, width: 9, depth: 4, waste: 0, step1: 0.1, threshold1: 1, fee1: 100,
+  });
+  close(concreteRow(r, 'Supplier 1 / short-load fee'), 0);
+});
+it('gable rise and separate contractor quote', () => {
+  const r = project('roofing', {
+    length: 10,
+    width: 12,
+    overhang: 0,
+    rise: 5,
+    waste: 0,
+    coverage: 10,
+    quote: 500,
+  });
+  close(r.diagram!.height, 2.5);
+  close(r.rows.find(([label]) => label === 'Materials with extras')![1], 455);
+  close(r.rows.at(-1)![1], 500);
+  assert.ok(!r.rows.some(([label]) => label.includes('minus')));
+});
+it('perpendicular triangle plus room less exclusions', () =>
+  close(project('square-footage', { shape: 0.5, long: 5, wide: 8, exclude: 4 }).headline[1], 96));
+it('reconciles three gross VAT lines', () => {
+  const r = project('uk-vat', { amount: 120, amount2: 105, amount3: 10 });
+  close(r.headline[1], 235);
+  close(r.rows[1][1], 25);
+  assert.throws(() => project('uk-vat', { amount2: 0.001 }));
+});
+it('one combined tin purchase with separate ceiling and primer', () => {
+  const r = project('paint', {
+    length: 10,
+    width: 10,
+    height: 8,
+    coverage: 256,
+    coats: 1,
+    ceiling: 1,
+    primerCoverage: 500,
+  });
+  assert.deepEqual(
+    r.rows.slice(1, 5).map((row) => row[1]),
+    [1, 1, 1, 1],
+  );
+  close(r.headline[1], 134);
+});
+it('solar decline and year two replacement', () => {
+  const r = project('solar-savings', {
+    generation: 1000,
+    self: 100,
+    importRate: 1,
+    cost: 1500,
+    years: 2,
+    loss: 10,
+    year: 2,
+    replacement: 100,
+  });
+  assert.deepEqual(r.cash, [-500, 300]);
+  close(r.rows.find(([name]) => name === 'Break-even installation cost at entered self-use')![1], 1800);
+  assert.ok(r.rows.some(([label]) => label === 'Final balance at 90% self-use'));
+  assert.throws(() => project('solar-savings', { year: 0, replacement: 1 }));
+});
+it('payload binds even with volume available', () => {
+  const r = project('cubic-yard', {
+    length: 18,
+    width: 9,
+    depth: 6,
+    waste: 0,
+    density: 2000,
+    payload: 2000,
+    capacity: 4,
+  });
+  close(r.rows[2][1], 3);
+});
+it('four 8 by 8 walls need eight 4 by 8 sheets', () =>
+  close(project('drywall', { length: 8, width: 8, ceiling: 0, waste: 0 }).headline[1], 8));
+it('two active hours, standby, peak and second appliance', () => {
+  close(
+    project('electricity-cost', {
+      watts: 1000,
+      hours: 2,
+      peak: 1,
+      peakRate: 0.4,
+      rate: 0.2,
+      standby: 10,
+      days: 1,
+      second: 100,
+      secondHours: 2,
+    }).headline[1],
+    0.684,
+  );
+  assert.throws(() => project('electricity-cost', { peak: 3 }));
+});
+it('straight grid rotation and exact joint boundary', () => {
+  const r = project('tile', { length: 3, width: 2, x: 24, y: 12, grout: 0, waste: 0, pack: 3 });
+  assert.deepEqual(
+    r.rows.slice(0, 2).map((row) => row[1]),
+    [4, 3],
+  );
+  close(r.headline[1], 1);
+  close(
+    project('tile', { length: 25 / 12, width: 1, x: 12, y: 12, grout: 1, waste: 0, pack: 1 }).headline[1],
+    2,
+  );
+});
+it('transfers only compatible fields', () => {
+  const v = { length: 10, width: 9, depth: 3, rate: 0.2, waste: 10, extra: 40, shape: 0.5 };
+  assert.equal(connections('square-footage-calculator', v, true).length, 0);
+  for (const c of connections('square-footage-calculator', v, false))
+    assert.deepEqual(c.values, { length: 10, width: 9 });
+  assert.deepEqual(connections('cubic-yard-calculator', v, false)[0].values, {
+    length: 10,
+    width: 9,
+    depth: 3,
+  });
+  assert.deepEqual(connections('electricity-cost-calculator', v, true)[0].values, { importRate: 0.2 });
+});
+
+it('uses only compatible measured rooms in connected estimates', () => {
+  const v = { length: 10, width: 8, long: 6, wide: 5, shape: 1 };
+  const results = connections('square-footage-calculator', v, true);
+  assert.equal(results.length, 7);
+  assert.deepEqual(results[3].values, { length: 6, width: 5 });
+  assert.deepEqual(results[6].values, { length: 10, width: 8, long: 6, wide: 5 });
+  assert.deepEqual(results[6].required, ['height']);
+  assert.equal(connections('square-footage-calculator', { ...v, shape: 0.5 }, true).length, 3);
+});
+it('shows edge cuts and stops quote components exceeding the quote', () => {
+  const r = project('tile', { length: 2.5, width: 1, x: 12, y: 12, grout: 0, waste: 0, pack: 4 });
+  close(r.rows.find(([label]) => label === 'Last column cut width')![1], 6);
+  assert.throws(() => project('roofing', { quote: 500, labor: 400, disposal: 200 }));
+  close(project('roofing', { quote: 500, labor: 300, disposal: 50 }).rows.at(-2)![1], 150);
+});
+
+it('matches an independent exhaustive mixed-bag search', () => {
+  for (const inches of [3, 6, 9, 12, 15, 18]) {
+    for (const [price, altPrice] of [[6, 5], [4, 8], [9, 2], [5, 5]]) {
+      const r = project('concrete', {
+        length: 2, width: 2, depth: inches, waste: 0, yield: 0.625, altYield: 0.375,
+        price, altPrice, mix1: 0, bagDelivery: 4,
+      });
+      let cheapest = Infinity;
+      for (let a = 0; a <= 16; a++) {
+        for (let b = 0; b <= 16; b++) {
+          if (a * 0.625 + b * 0.375 >= inches / 3) cheapest = Math.min(cheapest, a * price + b * altPrice + 4);
+        }
+      }
+      close(concreteRow(r, 'Lowest delivered cost'), cheapest);
+    }
+  }
+});
+
+it('combines independent rectangle, circular and triangular section volumes', () => {
+  const measured = {
+    length: 9, width: 9, depth: 4, waste: 10,
+    sectionActive2: 1, sectionShape2: 2, long: 6, thickness: 4,
+    sectionActive3: 1, sectionShape3: 3, sectionLength3: 9, sectionWidth3: 6, sectionDepth3: 4,
+    mix3: 80, delivery3: 10, step3: 0.5,
+  };
+  const r = project('concrete', measured);
+  close(r.headline[1], 1.1 * (1 + Math.PI / 9 + 1 / 3));
+  close(concreteRow(r, 'Recommended order'), 2);
+  close(concreteRow(r, 'Lowest delivered cost'), 170);
+  assert.throws(() => project('concrete', { ...measured, sectionWidth3: 0 }));
+  close(project('concrete', { ...measured, sectionActive3: 0 }).headline[1], 1.1 * (1 + Math.PI / 9));
+});
+
+it('allocates proportionate VAT discount in whole pennies and reconciles invoice', () => {
+  const r = project('uk-vat', { amount: 120, amount2: 105, amount3: 10, discount: 23.5, invoiceGross: 211.5 });
+  close(r.headline[1], 211.5);
+  close(concreteRow(r, 'Line 1 allocated discount'), 12);
+  close(concreteRow(r, 'Line 2 allocated discount'), 10.5);
+  close(concreteRow(r, 'Line 3 allocated discount'), 1);
+  close(concreteRow(r, 'VAT'), 22.5);
+  close(concreteRow(r, 'Calculated less invoice gross'), 0);
+});
+it('only compares contractor totals after equivalent scope is confirmed', () => {
+  const v = { quote: 500, quote2: 400 };
+  assert.ok(!project('roofing', v).rows.some(([name]) => name.includes('costs less')));
+  close(concreteRow(project('roofing', { ...v, matched: 1 }), 'Second matched quote costs less by'), 100);
+});
+it('selects lower-cost mixed truck plan when it beats either fleet alone', () => {
+  const r = project('cubic-yard', { length: 27, width: 9, depth: 8, waste: 0,
+    density: 1000, capacity: 2, payload: 2000, trip: 45, alternate: 4, altWeight: 4000, altFee: 70, price: 0 });
+  close(concreteRow(r, 'Mixed delivered cost'), 115);
+});
+it('uses an independent replacement schedule for the operating cost', () => {
+  const r = project('electricity-cost', { watts: 1000, hours: 2, rate: .2, duty: 100, days: 1,
+    newPower: 500, newHours: 1, newDays: 7, newDuty: 100, replacementProfile: 1, purchase: 109.5 });
+  close(concreteRow(r, 'Replacement period cost'), .1);
+  close(concreteRow(r, 'Annual saving'), 109.5);
+  close(concreteRow(r, 'Simple payback'), 1);
+});
+
+it('matches an exhaustive trip search for both fee orderings', () => {
+  for (const order of [1, 3, 6, 7, 10, 11]) {
+    for (const [firstFee, secondFee] of [[45, 70], [70, 45], [10, 90], [60, 60]]) {
+      const r = project('cubic-yard', { length: order * 9, width: 9, depth: 4, waste: 0,
+        density: 1000, capacity: 2, payload: 2000, trip: firstFee,
+        alternate: 4, altWeight: 4000, altFee: secondFee, price: 0 });
+      let expected = Infinity;
+      for (let i = 0; i <= 11; i++) {
+        for (let j = 0; j <= 11; j++) {
+          if (2 * i + 4 * j >= order) expected = Math.min(expected, firstFee * i + secondFee * j);
+        }
+      }
+      const totals = r.rows.filter(([label]) => ['First delivered', 'Second delivered', 'Mixed delivered cost'].includes(label));
+      close(Math.min(...totals.map(([, value]) => value)), expected);
+    }
+  }
+});

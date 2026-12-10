@@ -271,7 +271,21 @@ for (const tool of toolRegistry.tools) {
 }
 const toolComponentsDirectory = path.join(root, 'src/components/toolbox/tools');
 const toolComponents = fs.readdirSync(toolComponentsDirectory).filter((file) => file.endsWith('.tsx') && file !== 'ApiPayloadContractDrift.tsx');
-assert.equal(toolComponents.length, toolRegistry.tools.length, 'Expected one source component per registered tool');
+const calculators = toolRegistry.tools.filter(tool => tool.family === 'calculators');
+const calculatorDir = path.join(root, 'src/components/toolbox/calculators');
+const calculatorModels = fs.readdirSync(calculatorDir).filter(file => file.endsWith('-calculator.ts'));
+assert.deepEqual(calculatorModels.sort(), calculators.map(tool => tool.slug + '.ts').sort(),
+  'Each calculator needs its own formula model in the shared workspace');
+assert.equal(toolComponents.length + calculators.length, toolRegistry.tools.length, 'Every tool needs an implementation');
+for (const tool of calculators) {
+  const { default: model } = await import(new URL('../src/components/toolbox/calculators/' + tool.slug + '.ts', import.meta.url));
+  const example = Object.fromEntries(model.fields.map(field => [field.key, field.initial]));
+  const result = model.calculate(example);
+  const built = fs.readFileSync(path.join(dist, 'toolbox', tool.slug, 'index.html'), 'utf8');
+  for (const value of [model.formula, model.limit, model.source[1], result.headline[0], result.action]) {
+    assert.ok(value && built.includes(value), tool.slug + ': missing calculated result, action or source in generated HTML');
+  }
+}
 for (const component of toolComponents) {
   const source = fs.readFileSync(path.join(toolComponentsDirectory, component), 'utf8');
   assert.ok(/ResultPanel|<Metric|DecisionLab|<Insight|Result/.test(source), `${component}: missing a local calculated result surface`);
@@ -308,5 +322,5 @@ assert.match(mysteryHtml, /name="robots" content="noindex,\s*follow"/, 'Mystery 
 assert.ok(!/devooo|freeooo|future-[0-9]/i.test(mysteryHtml), 'Mystery page must not leak historical names or internal IDs');
 assert.match(mysteryHtml, /A name comes after real value\.|Nothing is promised until the experience is genuinely ready\./, 'Mystery page must communicate the unlock gate without a launch promise');
 for (const match of html.matchAll(/data-related-content[^>]*data-related-slug=["']([^"']+)["']/g)) assert.ok(/^[a-z0-9-]+$/.test(match[1]), 'Invalid related content slug');
-console.log(`Knowledge audit passed: ${toolRegistry.tools.length}/${toolRegistry.tools.length} What and Why entries, ${toolComponents.length}/${toolComponents.length} result and action surfaces, ${lv3Tools.length} LV3 continuation systems, 0 invalid Next references, and 0 generic knowledge findings.`);
+console.log(`Knowledge audit passed: ${toolRegistry.tools.length}/${toolRegistry.tools.length} What and Why entries, ${toolComponents.length + calculatorModels.length}/${toolRegistry.tools.length} result and action surfaces, ${lv3Tools.length} LV3 continuation systems, 0 invalid Next references, and 0 generic knowledge findings.`);
 console.log(`Value audit passed: ${valueLaws.length} laws, hard gates, knowledge, relationships, privacy and manifest structure checked across ${pages.length} HTML pages.`);

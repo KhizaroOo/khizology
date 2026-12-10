@@ -31,6 +31,13 @@ The static build uses `https://khizooology.com` at base `/`. `SITE_URL` and `BAS
 
 Human Atlas is built from `vendor/human-atlas/`, with a lazy scene and geometry worker. Its learning, theme and attribution files live in `public/infooo/human-atlas-viewer/`; anatomy assets are self-hosted separately. Actual geometry readiness gates selection. The seven-step Follow the Blood guide, fixed controls, selected-structure framing and ghost context are implemented. See [Human Atlas](docs/HUMAN-ATLAS.md) and `vendor/human-atlas/SOURCE.md`. A validated same-origin bridge sends fixed public analytics actions to the parent.
 
+
+Batch 01 adds the first ten calculators. Each uses a local formula module and the shared calculator workspace. Run `node --test scripts/test-calculators.mts` for worked examples, edge cases and unit conversions. See [Batch 01 research](codex-info/CALCULATORS-BATCH-01.md) for demand evidence and scope.
+
+Current and future calculators require evidence for all five quality criteria (accuracy, UX, results, competitive value and growth value) alongside the seven-factor Calculator Value Gate and Value Laws. A missing criterion blocks a 5/5 rating. Keep project scenarios optional and local.
+
+Register future browser-only calculators in the existing tool registry with family ID `calculators` and a working tool page. Only families with an active tool appear in discovery, family routes and the sitemap. The original five families retain their tools.
+
 Toolooo shares presentation, export/share helpers and bounded local workspace behavior. Recents and favorites exist. Infooo keeps world intelligence local. Preserve state when toggling Explore more. Artooo derives discovery from canonical metadata.
 
 ## Analytics and privacy

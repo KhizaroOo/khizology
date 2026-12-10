@@ -12,4 +12,4 @@ for(const [slug,family,component,model] of additions){
 }
 const chaos=tools.find(t=>t.slug==='api-chaos-payload-builder')!;assert.ok(getRelatedTools(chaos,3).some(t=>t.id==='api-payload-doctor'));
 assert.ok(!fs.existsSync('src/pages/infooo/infrastructure-x-ray.astro'));assert.ok(!sitemap.includes('infrastructure-x-ray'));assert.ok(!llms.includes('infrastructure-x-ray'));
-console.log(`Expansion audit passed: 40 → ${tools.length}; ${JSON.stringify(Object.fromEntries(['check','simulate','decide','plan','create'].map(f=>[f,tools.filter(t=>t.family===f).length])))}; routes, sitemap, llms, Next, related doctor and local-only input sources.`);
+console.log(`Expansion audit passed: 40 → ${tools.length}; ${JSON.stringify(Object.fromEntries([...new Set(tools.map(tool => tool.family))].map(f=>[f,tools.filter(t=>t.family===f).length])))}; routes, sitemap, llms, Next, related doctor and local-only input sources.`);

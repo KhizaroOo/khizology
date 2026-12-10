@@ -1,0 +1,80 @@
+import type { Values } from './measurement.ts';
+export interface Transfer {
+  slug: string;
+  title: string;
+  values: Values;
+  required: string[];
+  reason: string;
+  action?: string;
+  extended?: boolean;
+}
+export function connections(slug: string, v: Values, extended: boolean): Transfer[] {
+  const dimensions = { length: v.length, width: v.width };
+  if (slug === 'square-footage-calculator') {
+    const first = !extended || v.shape === 1;
+    const second = extended && v.long > 0 && v.wide > 0;
+    const targets: Transfer[] = [
+      {
+        slug: 'paint-calculator',
+        title: 'Paint Calculator',
+        values: dimensions,
+        required: ['height'],
+        reason: 'Estimate wall paint from the first rectangle. Enter wall height.',
+      },
+      {
+        slug: 'drywall-calculator',
+        title: 'Drywall Calculator',
+        values: dimensions,
+        required: ['height'],
+        reason: 'Plan sheets for the first room. Enter wall height and check ceiling coverage.',
+      },
+      {
+        slug: 'tile-calculator',
+        title: 'Tile Calculator',
+        values: dimensions,
+        required: ['box'],
+        reason: 'Tile the first rectangle. Enter box coverage.',
+      },
+    ];
+    return [
+      ...(first ? targets.map((target) => ({ ...target, action: 'Use first rectangle in ' + target.title })) : []),
+      ...(second ? targets.map((target) => ({
+        ...target,
+        values: { length: v.long, width: v.wide },
+        action: 'Use second rectangle in ' + target.title,
+        reason: target.reason.replace('the first rectangle', 'the second rectangle').replace('the first room', 'the second room'),
+      })) : []),
+      ...(first && second ? [{
+        ...targets[0],
+        action: 'Use both rectangles in Paint Calculator',
+        values: { ...dimensions, long: v.long, wide: v.wide },
+        extended: true,
+        reason: 'Estimate both rectangular rooms with the same wall height. Enter that height and the combined openings.',
+      }] : []),
+    ];
+  }
+  if (slug === 'electricity-cost-calculator')
+    return [
+      {
+        slug: 'solar-savings-calculator',
+        title: 'Solar Savings Calculator',
+        action: 'Use base tariff in Solar Savings Calculator',
+        values: { importRate: v.rate },
+        required: ['generation', 'self', 'exportRate', 'cost'],
+        reason:
+          'Use only the base electricity rate. Enter annual output, self-use, export rate and installation cost. Check time-of-use differences separately.',
+      },
+    ];
+  if (slug === 'cubic-yard-calculator' && (!extended || v.shape === 1))
+    return [
+      {
+        slug: 'concrete-calculator',
+        title: 'Concrete Calculator',
+        action: 'Use raw pour dimensions in Concrete Calculator',
+        values: { ...dimensions, depth: v.depth },
+        required: ['yield', 'waste'],
+        reason: 'Size the first rectangular pour from raw dimensions. Confirm bag yield and a new allowance.',
+      },
+    ];
+  return [];
+}

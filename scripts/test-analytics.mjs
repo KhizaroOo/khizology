@@ -2,9 +2,15 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { stripTypeScriptTypes } from 'node:module';
+
 import ts from 'typescript';
 const source = fs.readFileSync(new URL('../src/utils/analytics.ts', import.meta.url), 'utf8');
+const familyModule = { exports: {} };
+vm.runInNewContext(ts.transpileModule(fs.readFileSync(new URL('../src/data/familyIds.ts', import.meta.url), 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText, { exports: familyModule.exports });
+const { familyIds } = familyModule.exports;
+
 function fixture(id = 'G-TESTONLY00', saved = null, brokenStorage = false, href = 'https://khizooology.com/?private=NEVER_SEND', canonical = 'https://khizooology.com/toolbox/schema-drift-doctor', referrer = '', dev = false) {
   const scripts = [], docListeners = {}, capturedListeners = {}, toolListeners = {}, winListeners = {};
   let reloads = 0, referrerReads = 0;
@@ -16,8 +22,10 @@ function fixture(id = 'G-TESTONLY00', saved = null, brokenStorage = false, href 
     getElementById: () => scripts[0], addEventListener: (name, fn, capture = false) => { if (capture) capturedListeners[name] = fn; const previous = docListeners[name]; docListeners[name] = event => { previous?.(event); fn(event); }; }, dispatchEvent() {} };
   const win = { location: { href, origin: new URL(href).origin, reload: () => reloads++ }, addEventListener(name, fn) { winListeners[name] = fn; } };
   Object.defineProperty(doc, 'referrer', { get: () => { referrerReads++; return referrer; } });
-  const context = vm.createContext({ window: win, document: doc, Element, URL, Event, localStorage: { getItem: () => { if (brokenStorage) throw Error(); return saved; }, setItem: (key, v) => { if (brokenStorage) throw Error(); storageWrites.push([key, v]); saved = v; } } });
-  vm.runInContext(stripTypeScriptTypes(source.replace('import.meta.env.PUBLIC_GA_MEASUREMENT_ID', JSON.stringify(id)).replace('import.meta.env.DEV', JSON.stringify(dev))).replace(/export /g, ''), context);
+  const context = vm.createContext({ exports: {}, require(id) { assert.equal(id, '../data/familyIds'); return { familyIds }; }, window: win, document: doc, Element, URL, Event, localStorage: { getItem: () => { if (brokenStorage) throw Error(); return saved; }, setItem: (key, v) => { if (brokenStorage) throw Error(); storageWrites.push([key, v]); saved = v; } } });
+  vm.runInContext(ts.transpileModule(source.replace('import.meta.env.PUBLIC_GA_MEASUREMENT_ID', JSON.stringify(id)).replace('import.meta.env.DEV', JSON.stringify(dev)), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText, context);
   const run = code => vm.runInContext(code, context);
   const events = () => (win.dataLayer || []).map(args => Array.from(args)).filter(args => args[0] === 'event');
   return { run, scripts, win, doc, winListeners, docListeners, capturedListeners, toolListeners, Element, events, storageWrites, referrerReads: () => referrerReads, reloads: () => reloads };
@@ -25,6 +33,14 @@ function fixture(id = 'G-TESTONLY00', saved = null, brokenStorage = false, href 
 for (const saved of [null, 'declined']) {
   const f = fixture('G-TESTONLY00', saved); f.run('initializeAnalytics(); trackToolStart(); trackArtworkView("public-art"); trackToolExport("json"); trackToolExport("csv")');
   assert.equal(f.scripts.length, 0); assert.equal(f.events().length, 0);
+}
+for (const family of [...familyIds, 'unknown-family']) {
+  const f = fixture('G-TESTONLY00', 'accepted');
+  f.doc.querySelector('[data-tool-slug]').dataset.toolFamily = family;
+  f.run('initializeAnalytics(); trackToolStart()');
+  const event = f.events().find(([, name]) => name === 'tool_start');
+  if (family === 'unknown-family') assert.equal(event, undefined);
+  else assert.equal(event[2].tool_family, family);
 }
 const missing = fixture('', 'accepted'); missing.run('initializeAnalytics(); trackToolStart()'); assert.equal(missing.scripts.length, 0);
 // F11: browser-local referral checks are not analytics transmission or storage.
