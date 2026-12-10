@@ -3,10 +3,13 @@ import BaseLayout from '../../components/layout/BaseLayout.astro';
 import Breadcrumb from '../../components/ui/Breadcrumb.astro';
 import RubiksCubeMotionGraph from '../../components/infooo/rubiks/RubiksCubeMotionGraph';
 import { infoooWorlds } from '../../data/infooo';
+import { worldSchema } from '../../utils/schema';
+import { absoluteUrl } from '../../utils/seo';
 import { url } from '../../utils/url';
 
 const world = infoooWorlds.find(item => item.id === 'world-002')!;
-const canonical = 'https://khizooology.com/infooo/rubiks-cube-motion-graph/';
+const context = { site: Astro.site!, base: import.meta.env.BASE_URL };
+const canonical = absoluteUrl(`/infooo/${world.slug}`, context);
 ---
 <BaseLayout
   title="Rubik’s Cube Motion Graph | Infooo · Khizooology"
@@ -18,14 +21,16 @@ const canonical = 'https://khizooology.com/infooo/rubiks-cube-motion-graph/';
   socialTitle="Rubik’s Cube Motion Graph | Infooo"
   socialDescription="Turn it. Trace it. Understand what moves in a Rubik’s Cube."
   ogImageAlt="Infooo Rubik’s Cube Motion Graph showing a Rubik’s Cube and its matching colored-piece motion graph"
-  jsonLd={[
-    { '@context': 'https://schema.org', '@type': 'WebApplication', name: world.title, applicationCategory: 'EducationalApplication', operatingSystem: 'Any', url: canonical, description: world.description, isAccessibleForFree: true },
-    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://khizooology.com/' }, { '@type': 'ListItem', position: 2, name: 'Infooo', item: 'https://khizooology.com/infooo/' }, { '@type': 'ListItem', position: 3, name: world.title, item: canonical }] },
-  ]}
+  jsonLd={worldSchema(world, context)}
 >
   <div class="rubik-page" data-infooo-world={world.slug}>
     <div class="rubik-breadcrumb k-container"><Breadcrumb crumbs={[{ label: 'Infooo', href: url('/infooo') }, { label: world.title }]} accentColor="#5CCFAF" /></div>
     <RubiksCubeMotionGraph client:load world={world} />
+    <section class="rubik-about k-container" aria-label="About this world">
+      <h2>What moves when you turn one face of a Rubik’s Cube?</h2>
+      <p>On a standard 3×3 Rubik’s Cube, turning one face moves four corner pieces and four edge pieces together, while that face’s center piece only turns in place. Corners always stay corners and edges always stay edges, so a turn moves a structured set of physical pieces, not just colored squares. A standard 3×3×3 cube has 8 corner pieces, 12 edge pieces, 6 fixed centers and 54 visible stickers.</p>
+      <p>The motion graph shows each corner and edge piece as one token, for the face turns U, D, L, R, F and B with their inverse and double turns. It does not teach a complete solving method.</p>
+    </section>
   </div>
 </BaseLayout>
-<style>.rubik-page{background:#f7fffc;min-height:100vh}.rubik-breadcrumb{padding-top:.85rem}.rubik-breadcrumb :global(.k-breadcrumb){margin:0}</style>
+<style>.rubik-page{background:#f7fffc;min-height:100vh}.rubik-breadcrumb{padding-top:.85rem}.rubik-breadcrumb :global(.k-breadcrumb){margin:0}.rubik-about{padding-block:1rem 3rem}.rubik-about h2{font:800 1.1rem Poppins,sans-serif}.rubik-about p{max-width:85ch;line-height:1.75;color:var(--k-text-muted)}</style>

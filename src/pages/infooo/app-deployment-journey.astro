@@ -3,19 +3,17 @@ import BaseLayout from '../../components/layout/BaseLayout.astro';
 import Breadcrumb from '../../components/ui/Breadcrumb.astro';
 import AppDeploymentJourney from '../../components/infooo/deployment/AppDeploymentJourney';
 import { infoooWorlds, infoooIdentity } from '../../data/infooo';
-import { absoluteUrl, breadcrumbSchema } from '../../utils/seo';
+import { worldSchema } from '../../utils/schema';
+import { absoluteUrl } from '../../utils/seo';
 import { url } from '../../utils/url';
 const world = infoooWorlds.find(item => item.id === 'world-003')!;
 const context = { site: Astro.site!, base: import.meta.env.BASE_URL };
 const canonical = absoluteUrl(`/infooo/${world.slug}`, context);
 const related = infoooWorlds.filter(item => world.relatedWorlds?.includes(item.id) && item.status === 'published' && item.visibility === 'public');
 ---
-<BaseLayout title={`${world.title} — Code to Production | Khizooology`} description={world.description} canonical={canonical} accentColor={infoooIdentity.color} accentColorLight={infoooIdentity.colorLight} ogImage={world.hero!.asset} ogImageAlt={world.preview!.alt} socialTitle={world.title} socialDescription={world.description} jsonLd={[
-  { '@context': 'https://schema.org', '@type': 'WebApplication', name: world.title, applicationCategory: 'EducationalApplication', operatingSystem: 'Any', url: canonical, description: world.description, isAccessibleForFree: true },
-  { '@context': 'https://schema.org', ...breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Infooo', path: '/infooo' }, { name: world.title, path: `/infooo/${world.slug}` }], context) },
-]}>
+<BaseLayout title={`${world.title} — Code to Production | Khizooology`} description={world.description} canonical={canonical} accentColor={infoooIdentity.color} accentColorLight={infoooIdentity.colorLight} ogImage={world.hero!.asset} ogImageAlt={world.preview!.alt} socialTitle={world.title} socialDescription={world.description} jsonLd={worldSchema(world, context)}>
   <div class="k-container deployment-breadcrumb"><Breadcrumb crumbs={[{ label: 'Infooo', href: url('/infooo') }, { label: world.title }]} accentColor={infoooIdentity.color} /></div>
   <AppDeploymentJourney client:load world={world} />
-  <section class="deployment-context k-container" aria-label="About this simulation"><p>This browser-only model represents a typical release, not a universal deployment order. Static hosting and managed platforms can work differently.</p><nav aria-label="Related knowledge worlds">{related.map(item => <a href={url(`/infooo/${item.slug}`)}>{item.title} →</a>)}<a href={url('/infooo')}>Explore all Infooo worlds →</a></nav></section>
+  <section class="deployment-context k-container" aria-label="About this simulation"><h2>The short answer</h2><p>Code becomes a live app in stages: it is built once into an artifact, deployed with its runtime configuration, checked for readiness and only then given user traffic. This journey follows version 2 along that path while version 1 stays live, and shows how a failed build or health check stops the release and keeps users on version 1. A running process, a healthy release and a reachable website are three different things.</p><p>This browser-only model represents a typical release, not a universal deployment order. Static hosting and managed platforms can work differently.</p><nav aria-label="Related knowledge worlds">{related.map(item => <a href={url(`/infooo/${item.slug}`)}>{item.title} →</a>)}<a href={url('/infooo')}>Explore all Infooo worlds →</a></nav></section>
 </BaseLayout>
 <style>.deployment-breadcrumb{padding-top:1.5rem;max-width:var(--k-container-wide)}.deployment-context{max-width:var(--k-container-wide);padding-bottom:3rem}.deployment-context h2{font:800 1.4rem Poppins,sans-serif}.deployment-context p{max-width:850px;line-height:1.75;color:var(--k-text-muted)}.deployment-context nav{display:flex;flex-wrap:wrap;gap:1.5rem;margin-top:1.5rem}.deployment-context a{color:var(--k-text);text-decoration:underline;text-underline-offset:4px}</style>

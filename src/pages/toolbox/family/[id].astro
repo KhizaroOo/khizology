@@ -10,7 +10,7 @@ import { absoluteUrl } from '../../../utils/seo';
 import { pageSchema } from '../../../utils/schema';
 
 export async function getStaticPaths() {
-  return families.map((family) => ({
+  return getAvailableToolFamilies(families).map((family) => ({
     params: { id: family.id },
     props: { family },
   }));
@@ -88,7 +88,7 @@ const jsonLd = pageSchema({
     <div class="k-container fp-guide-grid">
       <div>
         <span class="k-section-label" style={`color: var(--m-toolooo-text)`}>How this family helps</span>
-        <h2 id="family-guide-title">A clearer way to {family.name.toLowerCase()}</h2>
+        <h2 id="family-guide-title">Using {family.name}</h2>
         <p>{family.intro}</p>
       </div>
       <div class="fp-guide-card">
@@ -209,7 +209,7 @@ const jsonLd = pageSchema({
     font-size: 0.78rem; font-weight: 700; font-family: 'Poppins', sans-serif;
     transition: border-color 0.2s, color 0.2s;
   }
-  .fp-other-link:hover { border-color: var(--oc, var(--fc)); color: var(--oc, var(--fc)); }
+  .fp-other-link:hover { border-color: var(--oc, var(--fc)); color: color-mix(in srgb, var(--oc, var(--fc)) var(--k-identity-text-weight), var(--k-identity-text-base)); }
   .fp-other-link img { border-radius: 0.25rem; object-fit: contain; }
   .fp-other-icon { font-size: 1rem; }
   .fp-other-all { border-style: dashed; }

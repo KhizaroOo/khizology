@@ -14,6 +14,7 @@ export interface ToolSeoContent {
 }
 
 const familyInterpretation: Record<FamilyId, string> = {
+  calculators: 'Read the result in its stated units and check how the formula uses each input.',
   check: 'Read each finding as a diagnostic signal, then confirm it against the contract, system, file, or production context you actually control.',
   simulate: 'Compare the shape and direction of different scenarios. The useful signal is how the result changes when an input changes, rather than one isolated number.',
   decide: 'Treat the leading option as the best fit for the priorities you selected. Review the score breakdown before acting because changing those priorities can change the result.',
@@ -22,6 +23,7 @@ const familyInterpretation: Record<FamilyId, string> = {
 };
 
 const familyLimitations: Record<FamilyId, string> = {
+  calculators: 'The calculation uses the values you supply. Rounding and estimated inputs can affect the result.',
   check: 'This browser-only check cannot observe your server, runtime, deployment, or external contract. It highlights issues in the information you provide and does not replace system-specific validation.',
   simulate: 'This is a simplified explanatory model, not a load test or production forecast. Real systems can include dependencies, distributions, failures, and feedback loops outside the selected inputs.',
   decide: 'The comparison uses transparent editorial scores and the priorities you choose. It supports a decision; it does not prove that one technology or approach is objectively best.',
@@ -198,22 +200,75 @@ function titleCasePhrase(phrase: string): string {
     .join(' ');
 }
 
+/** Longest automatic title; audit-seo flags titles of 70+ characters for review. */
+const TOOL_TITLE_MAX = 65;
+const TOOL_TITLE_REVIEWED_MAX = 69;
+
+/**
+ * Reviewed search qualifiers, used verbatim where the first keyword that fits
+ * is weak or no keyword fits beside a long tool name.
+ */
+const toolTitleQualifiers: Partial<Record<string, string>> = {
+  'multi-format-campaign-planner': 'Ad & Social Image Sizes',
+  'ai-crawler-policy-builder': 'robots.txt Generator',
+  'coding-agent-instructions-builder': 'AGENTS.md Generator',
+  'prompt-cache-efficiency-simulator': 'Caching Calculator',
+  'cache-stampede-simulator': 'Thundering Herd',
+  'passkey-migration-planner': 'Passwordless Rollout',
+  'ai-prompt-injection-scanner': 'LLM Security Check',
+  'context-engineering-simulator': 'LLM Context Window',
+  'monolith-vs-microservices-lab': 'Architecture Decision',
+  'web-performance-budget-planner': 'Core Web Vitals',
+  'accessibility-remediation-planner': 'WCAG Fix Plan',
+  'local-ai-vs-cloud-ai-decision-lab': 'Local LLM vs Cloud',
+  'web-rendering-strategy-decision-lab': 'SSG vs SSR vs CSR',
+  'zero-downtime-schema-change-planner': 'Safe Migrations',
+  'ai-agent-cost-loop-simulator': 'Token Spend',
+  'real-time-transport-decision-lab': 'SSE vs WebSocket',
+  'agent-memory-architecture-planner': 'LLM Memory Design',
+  'llm-output-assurance-decision-lab': 'Validate AI Output',
+  'content-credentials-workflow-doctor': 'C2PA Check',
+  'ai-agent-sandbox-policy-builder': 'Agent Containment',
+  'data-contract-drift-doctor': 'Breaking Changes',
+  'async-messaging-decision-lab': 'Queue vs Pub/Sub',
+  'browser-security-policy-doctor': 'Security Headers',
+  'frontend-data-exposure-doctor': 'Storage Privacy',
+  'distributed-systems-tax': 'Microservices Cost',
+  'value-study-maker': 'Tonal Value Tool',
+  // Calculators batch 01 (Codex, pending merge): qualifiers from CALCULATORS-BATCH-01 queries.
+  'concrete-calculator': 'Yards & Bags',
+  'roofing-calculator': 'Roof Pitch & Shingle Bundles',
+  'square-footage-calculator': 'Room Area in ft² & m²',
+  'uk-vat-calculator': 'Add or Remove VAT',
+  'paint-calculator': 'Gallons or Litres for Walls',
+  'solar-savings-calculator': 'Payback & Export Tariff',
+  'cubic-yard-calculator': 'Gravel, Soil & Mulch',
+  'drywall-calculator': 'Sheets for Walls & Ceilings',
+  'electricity-cost-calculator': 'Appliance kWh Cost',
+  'tile-calculator': 'Tiles, Boxes & Waste',
+};
+
 /**
  * Lead with the tool name, then the phrase a person would actually search.
  * Keywords already contained in the name are skipped so a title never repeats
- * itself, and the site name closes it so SEO.astro does not append a second one.
+ * itself, the first keyword that fits wins, and the site name closes the title
+ * so SEO.astro does not append a second one.
  */
 function toolTitle(tool: Tool): string {
+  const suffix = ` | ${SITE.name}`;
+  const withQualifier = (qualifier: string) => `${tool.name} — ${qualifier}${suffix}`;
+  const reviewed = toolTitleQualifiers[tool.slug];
+  if (reviewed && withQualifier(reviewed).length <= TOOL_TITLE_REVIEWED_MAX) return withQualifier(reviewed);
+
   const name = tool.name.toLowerCase();
-  const distinct = tool.keywords.find((keyword) => {
-    const candidate = keyword.toLowerCase();
-    return !name.includes(candidate) && !candidate.includes(name);
-  });
-  const qualifier = distinct ? titleCasePhrase(distinct) : '';
-  const lead = qualifier && `${tool.name} — ${qualifier}`.length <= 48
-    ? `${tool.name} — ${qualifier}`
-    : tool.name;
-  return `${lead} | ${SITE.name}`;
+  const qualifier = tool.keywords
+    .filter((keyword) => {
+      const candidate = keyword.toLowerCase();
+      return !name.includes(candidate) && !candidate.includes(name);
+    })
+    .map(titleCasePhrase)
+    .find((candidate) => withQualifier(candidate).length <= TOOL_TITLE_MAX);
+  return qualifier ? withQualifier(qualifier) : `${tool.name}${suffix}`;
 }
 
 export function getToolSeo(tool: Tool, family: Family): ToolSeoContent {

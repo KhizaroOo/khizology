@@ -1,0 +1,121 @@
+// Store dimensions in US customary units; convert only at the display boundary.
+export const units = {
+  weight: ['lb', 'kg', 0.45359237],
+  density: ['lb/yd³', 'kg/m³', 0.45359237 / 0.9144 ** 3],
+  length: ['ft', 'm', 0.3048],
+  smallLength: ['in', 'mm', 25.4],
+  area: ['ft²', 'm²', 0.3048 ** 2],
+  volume: ['yd³', 'm³', 0.9144 ** 3],
+  bagYield: ['ft³/bag', 'L/bag', 0.3048 ** 3 * 1000],
+  liquid: ['US gal', 'L', 3.785411784],
+  coverage: ['ft²/US gal', 'm²/L', 0.3048 ** 2 / 3.785411784],
+  areaPrice: ['/ft²', '/m²', 1 / 0.3048 ** 2],
+  volumePrice: ['/yd³', '/m³', 1 / 0.9144 ** 3],
+} as const;
+
+export type Unit =
+  keyof typeof units | '%' | 'money' | 'kWh' | 'W' | 'h/day' | 'kWh/year' | '/kWh' | 'years' | '';
+export interface Field {
+  key: string;
+  label: string;
+  initial: number;
+  unit: Unit;
+  zero?: boolean;
+  integer?: boolean;
+  max?: number;
+  choices?: readonly (readonly [number, string])[];
+}
+export type Values = Record<string, number>;
+export type Row = [label: string, value: number, unit: Unit];
+export interface Estimate {
+  diagram?: { width: number; height: number; stepX?: number; stepY?: number; pitch?: number; label: string };
+  alternateDiagram?: Estimate['diagram'];
+  cash?: number[];
+  headline: Row;
+  rows: Row[];
+  summaryRows?: Row[];
+  action: string;
+  split?: { label: string; parts: Row[] };
+}
+export interface Calculator {
+  prompt: string;
+  fields: Field[];
+  core: number;
+  formula: string;
+  limit: string;
+  source: [string, string];
+  calculate: (v: Values) => Estimate;
+}
+export function field(
+  key: string,
+  label: string,
+  initial: number,
+  unit: Unit = '',
+  extra: Partial<Field> = {},
+): Field {
+  return { key, label, initial, unit, ...extra };
+}
+export const length = field('length', 'Length', 12, 'length');
+export const width = field('width', 'Width', 10, 'length');
+export const height = field('height', 'Wall height', 8, 'length');
+export const openings = field('openings', 'Door and window area to subtract', 0, 'area', { zero: true });
+export const allowance = field('waste', 'Extra material', 10, '%', { zero: true, max: 100 });
+export function price(label: string, initial: number, unit: Unit = 'money') {
+  return field('price', label, initial, unit, { zero: true });
+}
+export function scaled(unit: Unit) {
+  return Object.hasOwn(units, unit) ? units[unit as keyof typeof units] : undefined;
+}
+export function factor(unit: Unit, metric: boolean) {
+  return metric ? (scaled(unit)?.[2] ?? 1) : 1;
+}
+export function unitLabel(unit: Unit, metric: boolean, currency: string) {
+  if (unit === 'money') return currency;
+  const label = scaled(unit)?.[metric ? 1 : 0] ?? unit;
+  return label.startsWith('/') ? currency + label : label;
+}
+// Do not buy an extra pack for floating-point noise at a whole-pack boundary.
+export function wholePacks(amount: number) {
+  const nearest = Math.round(amount);
+  return nearest > 0 && Math.abs(amount - nearest) <= 8 * Number.EPSILON * amount
+    ? nearest
+    : Math.ceil(amount);
+}
+export function netArea(gross: number, excluded: number) {
+  if (excluded > gross)
+    throw new Error('The excluded area exceeds the measured area. Check both measurements.');
+  return gross - excluded;
+}
+export function estimate(spec: Calculator, values: Values): Estimate {
+  for (const f of spec.fields) {
+    const n = values[f.key];
+    if (
+      !Number.isFinite(n) ||
+      n < 0 ||
+      (!f.zero && n === 0) ||
+      n > (f.max ?? 1e9) ||
+      (f.integer && !Number.isInteger(n)) ||
+      (f.choices && !f.choices.some(([value]) => value === n))
+    ) {
+      throw new Error(
+        'Check “' +
+          f.label +
+          '” and enter a valid ' +
+          (f.integer ? 'whole ' : '') +
+          'number' +
+          (f.zero ? ' of zero or more' : ' above zero') +
+          (f.max ? ', up to ' + f.max : '') +
+          '.',
+      );
+    }
+  }
+  const result = spec.calculate(values);
+  if (
+    [result.headline, ...(result.summaryRows ?? []), ...result.rows].some(
+      ([, n]) => !Number.isFinite(n) || Math.abs(n) > Number.MAX_SAFE_INTEGER,
+    )
+  ) {
+    throw new Error('These values are too large for a reliable estimate. Check the input units.');
+  }
+  return result;
+}

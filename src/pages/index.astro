@@ -121,7 +121,7 @@ const jsonLd = {
               src={preview('/images/artworks/' + art.filename)}
               srcset={previewSrcset('/images/artworks/' + art.filename)}
               sizes="(max-width: 600px) 50vw, (max-width: 1024px) 25vw, 280px"
-              alt={art.title}
+              alt={art.alt}
               loading="lazy"
               width={art.width}
               height={art.height}
@@ -142,7 +142,7 @@ const jsonLd = {
       <SectionHeader
         label="toolooo — Toolbox"
         title="Turn Invisible Problems Into Visible Ones"
-        description={`${toolboxTools.length} small browser tools that help you check, simulate, decide, plan, and create. No signup, no backend, no bullshit.`}
+        description={`${toolboxTools.length} small browser tools that help you check, simulate, decide, plan, create, and calculate. No signup, no backend, no bullshit.`}
         accentColor="#F7933C"
         cta={{ label: 'Open Toolbox', href: url('/toolbox') }}
       />
@@ -417,7 +417,7 @@ const jsonLd = {
   .artwork-hover span { color:#fff; font-size:0.75rem; font-weight:600; }
   .artwork-thumb:hover .artwork-hover { opacity: 1; }
 
-  /* TOOLBOX - 5 families */
+  /* TOOLBOX — available families */
   .toolbox-section { background: var(--k-bg-card); }
   .toolbox-two-cats {
     display: grid;

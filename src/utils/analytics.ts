@@ -1,4 +1,6 @@
 // Only public product metadata crosses this boundary. Never pass input values here.
+import { familyIds } from '../data/familyIds';
+
 export type Consent = 'accepted' | 'declined';
 const consentKey = 'khizooology-analytics-consent';
 const measurementId = (import.meta.env.PUBLIC_GA_MEASUREMENT_ID || '').trim();
@@ -32,7 +34,7 @@ export function consent(): Consent | null {
   return choice;
 }
 // Only known public referral hosts; never forward private hosts, paths or URL state.
-const publicReferralHosts = new Set(['google.com', 'google.co.uk', 'google.com.pk', 'bing.com', 'duckduckgo.com', 'search.yahoo.com', 'github.com', 'linkedin.com', 'news.ycombinator.com', 'dev.to', 'peerlist.io', 'producthunt.com', 'medium.com', 'hashnode.com', 'threads.net', 'tiktok.com', 'discord.com', 'discordapp.com', 'm.facebook.com', 'l.facebook.com', 'lm.facebook.com', 'l.instagram.com', 'reddit.com', 'youtube.com', 'facebook.com', 'instagram.com', 'pinterest.com', 'x.com', 't.co', 'chatgpt.com', 'perplexity.ai', 'claude.ai', 'gemini.google.com', 'copilot.microsoft.com', 'copilot.com']);
+const publicReferralHosts = new Set(['google.com', 'google.co.uk', 'google.com.pk', 'bing.com', 'duckduckgo.com', 'search.yahoo.com', 'github.com', 'linkedin.com', 'news.ycombinator.com', 'dev.to', 'peerlist.io', 'producthunt.com', 'medium.com', 'hashnode.com', 'threads.net', 'tiktok.com', 'discord.com', 'discordapp.com', 'm.facebook.com', 'l.facebook.com', 'lm.facebook.com', 'l.instagram.com', 'reddit.com', 'youtube.com', 'facebook.com', 'instagram.com', 'pinterest.com', 'x.com', 't.co', 'chatgpt.com', 'perplexity.ai', 'claude.ai', 'gemini.google.com', 'copilot.microsoft.com', 'copilot.com', 'foundrlist.com', 'toools.design']);
 function safeReferrer() {
   try {
     const referrer = new URL(document.referrer);
@@ -141,7 +143,7 @@ function toolMetadata() {
   const node = document.querySelector<HTMLElement>('[data-tool-slug]');
   if (!node || !/^[a-z0-9-]+$/.test(node.dataset.toolSlug || '')) return null;
   const family = node.dataset.toolFamily || '';
-  if (!['check', 'simulate', 'decide', 'plan', 'create'].includes(family)) return null;
+  if (!familyIds.some(id => id === family)) return null;
   return { tool_slug: node.dataset.toolSlug!, tool_family: family, feature_level: Number(node.dataset.featureLevel) || 2 };
 }
 function sourceMetadata() {

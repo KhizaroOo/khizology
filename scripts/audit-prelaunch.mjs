@@ -179,7 +179,9 @@ const expectedSiteNoindexPages = 4 + Number(notesIndexIsNoindex);
 if (!htmlByRoute.has(embeddedViewerRoute)) errors.push('Missing self-hosted Human Atlas application document');
 if (htmlFiles.length !== expectedHtmlPages) errors.push(`Expected ${expectedHtmlPages} HTML pages, found ${htmlFiles.length}`);
 if (toolRoutes.length !== toolRegistry.tools.length) errors.push(`Expected ${toolRegistry.tools.length} tool routes, found ${toolRoutes.length}`);
-if (familyRoutes.length !== 5) errors.push(`Expected 5 family routes, found ${familyRoutes.length}`);
+const liveFamilyRoutes = new Set(toolRegistry.activeTools.map(tool => `/toolbox/family/${tool.family}/`));
+for (const route of liveFamilyRoutes) if (!htmlByRoute.has(route)) errors.push(`Missing live family route: ${route}`);
+for (const route of familyRoutes) if (!liveFamilyRoutes.has(route)) errors.push(`Unexpected empty family route: ${route}`);
 if (indexableRoutes.length !== expectedSitePages - expectedSiteNoindexPages) errors.push(`Expected ${expectedSitePages - expectedSiteNoindexPages} indexable pages, found ${indexableRoutes.length}`);
 if (noindexRoutes.length !== expectedSiteNoindexPages + 1) errors.push(`Expected ${expectedSiteNoindexPages + 1} noindex/redirect documents (including the embedded viewer), found ${noindexRoutes.length}`);
 

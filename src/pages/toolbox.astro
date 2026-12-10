@@ -21,7 +21,7 @@ const activeCount = tools.length;
 const activeLevels = toolFeatureLevels.filter(definition => getActiveToolCountByFeatureLevel(definition.level) > 0);
 const tooloooVoice = voiceForMonsterId('toolooo');
 const toolboxTitle = 'Toolooo — Free Visual Browser Tools | Khizooology';
-const toolboxDescription = `${activeCount} free visual tools to check, simulate, decide, plan, and create in your browser. No signup, no backend, and no uploads.`;
+const toolboxDescription = `${activeCount} free visual tools to check, simulate, decide, plan, create, and calculate in your browser. No signup, no backend, and no uploads.`;
 const seoContext = { site: Astro.site!, base: import.meta.env.BASE_URL };
 const toolClusters = [
   { tag: 'API', title: 'API contracts & integration', context: 'Inspect payloads, date contracts and consumer compatibility before a release.' },
@@ -73,7 +73,7 @@ const jsonLd = pageSchema({
           <span class="tb-hero-accent">into visible ones.</span>
         </h1>
         <p class="tb-hero-lead">
-          Small browser tools that help you check, simulate, decide, plan and create.
+          Small browser tools that help you check, simulate, decide, plan, create and calculate.
           Useful, fast, beautiful — no signup, no backend, no bullshit.
         </p>
         <p class="tb-hero-voice">{tooloooVoice.microcopy.intro}</p>
@@ -100,7 +100,7 @@ const jsonLd = pageSchema({
       </div>
 
       <label class="tb-search" for="tb-search">Search tools
-        <input id="tb-search" type="search" placeholder="Name, problem or topic — try queue" maxlength="200" autocomplete="off" aria-controls="tb-tool-results" />
+        <input id="tb-search" type="search" placeholder="Name, problem or topic" maxlength="200" autocomplete="off" aria-controls="tb-tool-results" />
       </label>
       <div class="tb-family-choices" role="group" aria-label="Choose a tool family">
         <button type="button" class="k-button k-button--secondary is-active" data-family-filter="all" aria-pressed="true">All <span>{tools.length}</span></button>

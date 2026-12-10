@@ -60,7 +60,7 @@ export const GET: APIRoute = async ({ site }) => {
     link('Drop a Vibe', '/drop-a-vibe', `Contact ${SITE.author}.`),
   );
   if (hub('toolooo')) lines.push(...families.filter((family) => publicTools.some((tool) => tool.family === family.id))
-    .map((family) => link(`${family.name} tools`, `/toolbox/family/${family.id}`, family.description)));
+    .map((family) => link(family.id === "calculators" ? family.name : `${family.name} tools`, `/toolbox/family/${family.id}`, family.description)));
   if (notes.length) lines.push(
     link('Notes', '/notes', `Published learning notes by ${SITE.author}.`),
     ...notes.map((note) => link(note.data.title, notePath(note.data.slug), note.data.description)),
