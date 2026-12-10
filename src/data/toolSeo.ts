@@ -233,6 +233,17 @@ const toolTitleQualifiers: Partial<Record<string, string>> = {
   'frontend-data-exposure-doctor': 'Storage Privacy',
   'distributed-systems-tax': 'Microservices Cost',
   'value-study-maker': 'Tonal Value Tool',
+  // Calculators batch 01 (Codex, pending merge): qualifiers from CALCULATORS-BATCH-01 queries.
+  'concrete-calculator': 'Yards & Bags',
+  'roofing-calculator': 'Roof Pitch & Shingle Bundles',
+  'square-footage-calculator': 'Room Area in ft² & m²',
+  'uk-vat-calculator': 'Add or Remove VAT',
+  'paint-calculator': 'Gallons or Litres for Walls',
+  'solar-savings-calculator': 'Payback & Export Tariff',
+  'cubic-yard-calculator': 'Gravel, Soil & Mulch',
+  'drywall-calculator': 'Sheets for Walls & Ceilings',
+  'electricity-cost-calculator': 'Appliance kWh Cost',
+  'tile-calculator': 'Tiles, Boxes & Waste',
 };
 
 /**
