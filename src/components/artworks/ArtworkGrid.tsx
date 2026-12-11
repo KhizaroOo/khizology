@@ -3,7 +3,7 @@ import type { Artwork } from '../../data/artworks';
 import { artworkRelationshipReason, rankRelatedArtworks } from '../../utils/artworkRelations';
 import { trackArtworkView } from '../../utils/analytics';
 import ShareResultFoundation from '../toolbox/ShareResultFoundation';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 
 interface Props {
   artworks: Artwork[];
@@ -106,14 +106,13 @@ export default function ArtworkGrid({ artworks, base, emptyStateText, subjects }
   const selectionRef = useRef(selected);
   selectionRef.current = selected;
 
-  const allTags = Array.from(new Set(artworks.flatMap(a => a.tags))).sort();
-
-  const filtered = artworks.filter(a => {
-    const matchQ = !query || a.title.toLowerCase().includes(query.toLowerCase()) ||
-      a.tags.some(t => t.toLowerCase().includes(query.toLowerCase()));
-    const matchT = !activeTag || a.tags.includes(activeTag);
-    return matchQ && matchT;
-  });
+  const allTags = useMemo(() => Array.from(new Set(artworks.flatMap(a => a.tags))).sort(), [artworks]);
+  const filtered = useMemo(() => {
+    const term = query.toLowerCase();
+    if (!term && !activeTag) return artworks;
+    return artworks.filter(a => (!term || a.title.toLowerCase().includes(term) ||
+      a.tags.some(t => t.toLowerCase().includes(term))) && (!activeTag || a.tags.includes(activeTag)));
+  }, [artworks, query, activeTag]);
 
   const filteredRef = useRef(filtered);
   filteredRef.current = filtered;
@@ -147,7 +146,40 @@ export default function ArtworkGrid({ artworks, base, emptyStateText, subjects }
   const changeTag = (value: string) => { setActiveTag(value); handleClose(); };
   const availableSubjects = subjects.filter(subject => allTags.includes(subject.tag));
   const secondaryTags = allTags.filter(tag => !availableSubjects.some(subject => subject.tag === tag));
-  const related = selected ? rankRelatedArtworks(selected, artworks) : [];
+  const related = useMemo(() => selected ? rankRelatedArtworks(selected, artworks) : [], [selected, artworks]);
+
+  const cards = useMemo(() => filtered.map(a => (
+            <button
+              key={a.id}
+              className="aw-card"
+              id={`art-${a.slug}`}
+              data-artwork-id={a.id}
+              data-artwork-slug={a.slug}
+              data-artwork-original={`${base}/images/artworks/${a.filename}`}
+              onClick={() => selectArtwork(a)}
+              aria-label={`View ${a.title}`}
+            >
+              <img
+                src={preview(`/images/artworks/${a.filename}`)}
+                srcSet={previewSrcset(`/images/artworks/${a.filename}`)}
+                sizes="(max-width: 600px) 50vw, (max-width: 1024px) 33vw, 320px"
+                alt={a.alt}
+                width={a.width}
+                height={a.height}
+                loading="lazy"
+                decoding="async"
+                className="aw-card-img"
+              />
+              <div className="aw-card-overlay">
+                <span className="aw-card-title">{a.title}</span>
+                <div className="aw-card-tags">
+                  {a.tags.map(t => (
+                    <span key={t} className="aw-tag sm">{t}</span>
+                  ))}
+                </div>
+              </div>
+            </button>
+          )), [filtered, base, selectArtwork]);
 
   return (
     <>
@@ -191,39 +223,7 @@ export default function ArtworkGrid({ artworks, base, emptyStateText, subjects }
         </div>
       ) : (
         <div className="aw-masonry">
-          {filtered.map((a, i) => (
-            <button
-              key={a.id}
-              className="aw-card"
-              id={`art-${a.slug}`}
-              data-artwork-id={a.id}
-              data-artwork-slug={a.slug}
-              data-artwork-original={`${base}/images/artworks/${a.filename}`}
-              onClick={() => selectArtwork(a)}
-              aria-label={`View ${a.title}`}
-              style={{ '--aw-delay': `${(i % 12) * 0.04}s` } as React.CSSProperties}
-            >
-              <img
-                src={preview(`/images/artworks/${a.filename}`)}
-                srcSet={previewSrcset(`/images/artworks/${a.filename}`)}
-                sizes="(max-width: 600px) 50vw, (max-width: 1024px) 33vw, 320px"
-                alt={a.alt}
-                width={a.width}
-                height={a.height}
-                loading="lazy"
-                decoding="async"
-                className="aw-card-img"
-              />
-              <div className="aw-card-overlay">
-                <span className="aw-card-title">{a.title}</span>
-                <div className="aw-card-tags">
-                  {a.tags.map(t => (
-                    <span key={t} className="aw-tag sm">{t}</span>
-                  ))}
-                </div>
-              </div>
-            </button>
-          ))}
+          {cards}
         </div>
       )}
 
@@ -272,8 +272,7 @@ export default function ArtworkGrid({ artworks, base, emptyStateText, subjects }
           scroll-margin-top:7rem; break-inside: avoid; display: block; width: 100%; padding: 0;
           border: none; background: none; cursor: pointer; margin-bottom: .75rem;
           border-radius: .75rem; overflow: hidden; position: relative;
-          transition: transform .2s; animation: fadeIn .35s ease both;
-          animation-delay: var(--aw-delay, 0s);
+          transition: transform .2s;
         }
         .aw-card:hover { transform: translateY(-3px); }
         .aw-card-img { width: 100%; display: block; border-radius: .75rem; }

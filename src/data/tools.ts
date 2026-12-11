@@ -272,6 +272,7 @@ export const tools: Tool[] = [
     id: 'cache-value-simulator',
     name: 'Cache Value Simulator',
     slug: 'cache-value-simulator', nextToolIds: ["cache-stampede-simulator"], nextToolReasons: {"cache-stampede-simulator":"Test cold-cache and hot-key bursts that an average hit-rate calculation can hide."},
+    seoDescription: "Simulate cache hit rate and entry age as you change TTL, capacity and traffic patterns. See cache evictions in your browser. Nothing is uploaded.",
     shortDescription: 'Simulate cache hit rate and staleness as you change TTL, eviction policy, and traffic pattern.',
     longDescription: 'Adjust TTL, eviction policy, and a simulated traffic pattern, and watch the hit rate and data-staleness tradeoff play out over simulated time — the tradeoff every caching decision actually hinges on.',
     family: 'simulate',
@@ -733,6 +734,7 @@ export const tools: Tool[] = [
     growthPriority: true,
     name: 'Perspective Grid Maker',
     slug: 'perspective-grid-maker',
+    seoDescription: "Generate and download a customizable 1, 2 or 3-point perspective grid for drawing practice. Free, runs in your browser, no sign-up.",
     shortDescription: 'Generate and download a customizable 1, 2, or 3-point perspective grid for drawing practice.',
     longDescription: 'Set vanishing points, horizon line, and grid density for 1, 2, or 3-point perspective, preview it live, and download it as an overlay to draw on top of.',
     family: 'create',
@@ -768,7 +770,7 @@ export const tools: Tool[] = [
     longDescription: "Start with length × width. Add other measured sections and subtract uncovered areas. Multiply the net area by your price per square unit.",
     tags: ["Flooring","Area","Materials"], keywords: ["square footage calculator","square feet calculator for flooring","room area in square metres"],
     nextToolIds: ['tile-calculator'], nextToolReasons: { 'tile-calculator': "Use the net surface area and your tile box coverage to plan a purchase." },
-    relatedToolIds: ['paint-calculator', 'drywall-calculator'],
+    relatedToolIds: ['paint-calculator', 'drywall-calculator', 'roofing-calculator'],
   },
   {
     id: 'uk-vat-calculator', slug: 'uk-vat-calculator', name: "UK VAT Calculator", icon: '£',
@@ -786,7 +788,7 @@ export const tools: Tool[] = [
     longDescription: "Wall area = 2 × (length + width) × height − openings. Multiply by coats, divide by label coverage and round the liquid volume up to whole tins.",
     tags: ["Painting","Decorating","Materials"], keywords: ["paint calculator","paint calculator for walls","paint coverage calculator","paint litres per room"],
     nextToolIds: ['square-footage-calculator'], nextToolReasons: { 'square-footage-calculator': "Measure any extra flat surfaces separately before combining their paint requirements." },
-    relatedToolIds: ['drywall-calculator'],
+    relatedToolIds: ['drywall-calculator', 'roofing-calculator'],
   },
   {
     id: 'solar-savings-calculator', slug: 'solar-savings-calculator', name: "Solar Savings Calculator", icon: '☀️',
@@ -814,7 +816,7 @@ export const tools: Tool[] = [
     longDescription: "Subtract openings from the four walls. Add the ceiling if selected, multiply by the material allowance and divide by one sheet’s area. Round up once at the end.",
     tags: ["Drywall","Construction","Materials"], keywords: ["drywall calculator","drywall sheets walls and ceiling","plasterboard sheet estimator"],
     nextToolIds: ['paint-calculator'], nextToolReasons: { 'paint-calculator': "Use the finished wall dimensions to estimate the paint needed after installation." },
-    relatedToolIds: ['square-footage-calculator'],
+    relatedToolIds: ['square-footage-calculator', 'roofing-calculator'],
   },
   {
     id: 'electricity-cost-calculator', slug: 'electricity-cost-calculator', name: "Electricity Cost Calculator", icon: '🔌',

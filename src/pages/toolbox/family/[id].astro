@@ -51,6 +51,8 @@ const jsonLd = pageSchema({
   title={family.seoTitle}
   description={family.seoDescription}
   accentColor={family.color}
+  ogImage={family.socialImage?.src}
+  ogImageAlt={family.socialImage?.alt}
   jsonLd={jsonLd}
 >
   <!-- Hero -->

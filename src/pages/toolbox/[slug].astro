@@ -1,4 +1,6 @@
 ---
+import DecorativeImage from '../../components/ui/DecorativeImage.astro';
+import { preview } from '../../utils/imagePreview';
 import BaseLayout from '../../components/layout/BaseLayout.astro';
 import { absoluteUrl } from '../../utils/seo';
 import Breadcrumb from '../../components/ui/Breadcrumb.astro';
@@ -177,6 +179,8 @@ const jsonLd = pageSchema({
   title={seo.title}
   description={seo.description}
   accentColor={family.color}
+  ogImage={family.socialImage?.src}
+  ogImageAlt={family.socialImage?.alt}
   jsonLd={jsonLd}
 >
   <section class="tp-hero" data-family={tool.family}>
@@ -267,7 +271,15 @@ const jsonLd = pageSchema({
               {tool.slug === 'ux-research-study-planner' && <UxResearchStudyPlanner client:load />}
               {tool.slug === 'cloud-cost-guardrail-builder' && <CloudCostGuardrailBuilder client:load />}
               {tool.slug === 'api-payload-doctor' && <ApiPayloadDoctor client:load />}
-              {tool.slug === 'retry-storm-simulator' && <RetryStormSimulator client:load />}
+              {tool.slug === 'retry-storm-simulator' && (
+                <>
+                  <section aria-labelledby="retry-storm-answer">
+                    <h2 id="retry-storm-answer">What is a retry storm?</h2>
+                    <p>A retry storm happens when many clients retry failed or slow requests at once, adding load to a service that is already struggling. In the simulator, compare how retry limits, backoff and jitter change that load.</p>
+                  </section>
+                  <RetryStormSimulator client:load />
+                </>
+              )}
               {tool.slug === 'database-decision-lab' && <DatabaseDecisionLab client:load />}
               {tool.slug === 'sticky-note-frame-planner' && <StickyNoteFramePlanner client:load />}
               {tool.slug === 'drawing-grid-maker' && <DrawingGridMaker client:load />}
@@ -405,7 +417,7 @@ const jsonLd = pageSchema({
             <div class="tp-monsters">
               {monsters.filter((m) => m.status === 'active' && m.id !== 'toolooo').map((m) => (
                 <a href={url(m.route)} class="tp-monster-link" style={`--mc: ${m.color}`}>
-                  <img src={`${base}${m.image}`} alt={m.name} width="22" height="22" />
+                  <DecorativeImage src={preview(m.image)} width="22" height="22" />
                   <span>{m.module}</span>
                 </a>
               ))}
@@ -466,5 +478,4 @@ const jsonLd = pageSchema({
   .tp-monsters { display: flex; flex-direction: column; gap: .375rem; }
   .tp-monster-link { display: flex; align-items: center; gap: .5rem; padding: .5rem .625rem; border-radius: .625rem; border: 1px solid var(--k-border); text-decoration: none; color: var(--k-text-muted); font-size: .8rem; font-weight: 600; transition: border-color .2s, color .2s; }
   .tp-monster-link:hover { border-color: var(--mc); color: color-mix(in srgb, var(--mc, var(--k-accent)) var(--k-identity-text-weight), var(--k-identity-text-base)); }
-  .tp-monster-link img { border-radius: .25rem; object-fit: contain; }
 </style>

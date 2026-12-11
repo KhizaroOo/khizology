@@ -14,6 +14,8 @@ export interface Family {
   intro: string;
   howToUse: string;
   color: string;
+  /** A 1200×630 social card for the family page and its tools; omit to use the site card. */
+  socialImage?: { src: string; alt: string };
 }
 
 // The original five families share the Toolooo accent.
@@ -91,6 +93,10 @@ export const families: Family[] = [
     intro: 'Calculators for home projects, energy bills and UK VAT answer a numerical question from the values you enter. Each one shows its formula, a worked example and its assumptions, works in US customary or metric units, and runs in your browser with no signup.',
     howToUse: 'Check the units, enter your values, and read the result alongside the formula. If a value is uncertain, try another estimate to see how much it matters.',
     color: '#4D86B5',
+    socialImage: {
+      src: '/images/site/calculators-social.png',
+      alt: 'Toolooo calculators for concrete, roofing, paint, drywall, tile, gravel, room area, UK VAT, electricity and solar, beside a calculator showing 12 ft × 10 ft × 4 in = 1.48 cubic yards',
+    },
   },
 ];
 

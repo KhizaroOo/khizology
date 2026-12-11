@@ -52,3 +52,7 @@ These measurements precede the final small error-boundary and disposal safeguard
 - Final production build; Astro (zero errors/warnings, eight existing hints plus one upstream unused-variable hint); SEO, Value, prelaunch, domain, search/privacy, analytics tests and diff check pass. No route, canonical, sitemap or structured-data change. 318 indexable/sitemap URLs retained.
 
 Use `npm run human-atlas:build` for a focused viewer rebuild; ordinary build/dev runs also rebuild it. Run `node --experimental-strip-types scripts/test-atlas-geometry.mts` and `npm run audit:human-atlas` for targeted verification. Final generated JavaScript is intentionally ignored by Git and created in the deployment build.
+
+### December 2026 release status
+
+The educational-use statement is in the local growth candidate and is pending a production release. Keep Human Atlas promotion paused until its performance release is verified on production. The experimental lighting change stays outside the integration because its desktop blocking and LCP results were inconsistent.
