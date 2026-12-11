@@ -30,7 +30,12 @@ function fixture(hash = '') {
   };
   const react = {
     useState(initial) { const i = cursor++; if (!(i in slots)) slots[i] = initial; return [slots[i], value => { if (slots[i] !== value) { slots[i] = value; dirty = true; } }]; },
-    useCallback(fn) { return fn; },
+    useMemo(fn, deps) {
+      const i = cursor++, old = slots[i];
+      if (!old || deps.some((value, index) => !Object.is(old.deps[index], value))) slots[i] = { deps, value: fn() };
+      return slots[i].value;
+    },
+    useCallback(fn, deps) { return react.useMemo(() => fn, deps); },
     useRef(initial) { const i = cursor++; if (!(i in slots)) slots[i] = { current: initial }; return slots[i]; },
     useEffect(fn, deps) { const i = cursor++, old = slots[i]; if (!old || deps.some((value, index) => old.deps[index] !== value)) effects.push(() => { old?.cleanup?.(); slots[i] = { deps, cleanup: fn() }; }); },
   };
