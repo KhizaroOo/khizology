@@ -13,7 +13,7 @@ Use this handoff for orientation, `AGENTS.md` for shared working rules, and the 
 | Area | Current behavior | Source |
 | --- | --- | --- |
 | Artooo | Original artworks, modal context, subject filtering and related art at `/artworks/` | `src/data/artworks.ts`, `artworkDimensions.ts`, `src/utils/artworkRelations.ts` |
-| Toolooo | Browser tools at `/toolbox/`, with Check, Simulate, Decide, Plan and Create families | `src/data/tools.ts`, `families.ts`, `featureLevels.ts`, `src/pages/toolbox/[slug].astro` |
+| Toolooo | Browser tools at `/toolbox/`, with Check, Simulate, Decide, Plan, Create and Calculators families | `src/data/tools.ts`, `families.ts`, `featureLevels.ts`, `src/pages/toolbox/[slug].astro` |
 | Infooo | Interactive worlds at `/infooo/`; Agent Systems Lab curates existing worlds | `src/data/infooo.ts`, local world components and models |
 | Monsters | Artooo, Toolooo and Infooo active; anonymous future monsters locked | `src/data/monsters.ts`, `monsterVoices.ts` |
 | Contact | WhatsApp, LinkedIn and email through `/drop-a-vibe/` | `CONTACT` in `src/data/site.ts` |
