@@ -1,9 +1,10 @@
 import { concreteQuoteGroups, extraConcreteSections } from './concrete-purchase.ts';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { plans, projectEstimate } from './plans';
 import Diagram from './Diagram';
 import { connections, type Transfer } from './connections';
 import ShareResultFoundation from '../ShareResultFoundation';
+import { trackToolResult } from '../../../utils/analytics';
 import {
   estimate,
   factor,
@@ -73,6 +74,9 @@ export default function CalculatorWorkspace({
   const [saved, setSaved] = useState<Estimate | null>(null);
   const [message, setMessage] = useState('');
   const [inputNotice, setInputNotice] = useState('');
+  // Count one result per page view, only after the visitor edits an input. Sends no inputs or results.
+  const edited = useRef(false);
+  const resultTracked = useRef(false);
   const values = Object.fromEntries(
     [...spec.fields, ...plan.fields].map((f) => {
       const entry = draft[f.key];
@@ -94,6 +98,13 @@ export default function CalculatorWorkspace({
     error = e instanceof Error ? e.message : 'Check the measurements.';
   }
 
+  const hasResult = !!result;
+  useEffect(() => {
+    if (!hasResult || !edited.current || resultTracked.current) return;
+    resultTracked.current = true;
+    trackToolResult();
+  });
+
   function renderField(f: Field) {
     const unit = f.choices ? '' : unitLabel(f.unit, metric, currency);
     const entry = draft[f.key];
@@ -102,6 +113,7 @@ export default function CalculatorWorkspace({
         ? entry.text
         : String(Number((values[f.key] * factor(f.unit, metric)).toPrecision(8)));
     const change = (text: string) => {
+      edited.current = true;
       setDraft({ ...draft, [f.key]: { text, metric } });
       setMessage('');
       setInputNotice('');
@@ -293,6 +305,7 @@ export default function CalculatorWorkspace({
             type="button"
             className="k-button k-button--secondary"
             onClick={() => {
+              edited.current = false;
               setDraft({});
               setExtended(false);
               setSaved(null);
