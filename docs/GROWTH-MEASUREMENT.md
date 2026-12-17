@@ -2,6 +2,12 @@
 
 Use the existing opt-in GA4 integration. No tag, page view or custom event is sent before acceptance or during local development and loopback previews. Initialization attaches listeners once. Advertising signals remain disabled. Collection/tag controls are public catalog metadata, never search text.
 
+## Calculator correction — 17 December 2026
+
+With consent, `result_generated` counts the first valid result after a user edits a field, once per calculator slug per page load. A connected calculator earns its own event under its own `tool_slug`. The page URL stays on the host calculator. Examples, transfers alone, invalid edits, resets, repeat edits and reopening a measured copy add no events. A reload starts a new counting window. Inputs, transfers and results stay in the browser.
+
+Separate data from release `2d47aba` through the hotfix deployment from later data. Connected results could inflate host counts in that window. Use the successful GitHub Pages deployment time as the cutoff and mark 17 December as mixed for daily reporting. Previously opened tabs may still run older code.
+
 ## Actual signals
 
 | Event | Evidence |

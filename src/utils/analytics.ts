@@ -164,9 +164,14 @@ export function trackToolExport(exportType: 'svg' | 'png' | 'json' | 'csv' | 'md
   const metadata = toolMetadata();
   if (metadata && ['svg', 'png', 'json', 'csv', 'md', 'txt'].includes(exportType)) emit('tool_export', { ...metadata, export_type: exportType });
 }
-export function trackToolResult() {
+export function trackToolResult(calculatorSlug?: string) {
   const metadata = toolMetadata();
-  if (metadata) emit('result_generated', metadata);
+  if (!metadata) return;
+  if (calculatorSlug !== undefined) {
+    if (metadata.tool_family !== 'calculators' || !/^[a-z0-9-]+-calculator$/.test(calculatorSlug)) return;
+    metadata.tool_slug = calculatorSlug;
+  }
+  return emit('result_generated', metadata);
 }
 type SharedFeatureMetadata = { monster: 'toolooo' | 'artooo' | 'infooo'; content_type: 'tool' | 'artwork' | 'infooo_world'; slug: string; action: string };
 function validSharedMetadata(metadata: SharedFeatureMetadata) {
