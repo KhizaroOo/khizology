@@ -369,6 +369,12 @@ const jsonLd = pageSchema({
                 <h3>Assumptions and limits</h3>
                 <p>{seo.limitations}</p>
               </section>
+              {seo.faq && (
+                <section>
+                  <h3>{seo.faq[0]}</h3>
+                  <p>{seo.faq[1]}</p>
+                </section>
+              )}
             </div>
             <p class="tp-guide-links">
               Toolooo is part of <a href={url('/behind-the-vibes')}>Khizooology</a>, created by{' '}

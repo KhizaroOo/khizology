@@ -51,7 +51,8 @@ export default function CalculatorWorkspace({
   const [link, setLink] = useState<Snapshot | null>(null);
   const spec = models['./' + slug + '.ts'];
   const isVat = slug === 'uk-vat-calculator';
-  const [currency, setCurrency] = useState(snapshot?.currency ?? (isVat ? 'GBP' : 'USD'));
+  const fixedCurrency = isVat ? 'GBP' : slug === 'canada-sales-tax-calculator' ? 'CAD' : undefined;
+  const [currency, setCurrency] = useState(snapshot?.currency ?? fixedCurrency ?? 'USD');
   const [metric, setMetric] = useState(snapshot?.metric ?? false);
   const [draft, setDraft] = useState<Record<string, Entry>>(() => {
     const fields: Record<string, Entry> = {};
@@ -78,7 +79,7 @@ export default function CalculatorWorkspace({
   const [inputNotice, setInputNotice] = useState('');
   const edited = useRef(false);
   const values = Object.fromEntries(
-    [...spec.fields, ...plan.fields].map((f) => {
+    [...spec.fields, ...(plan?.fields ?? [])].map((f) => {
       const entry = draft[f.key];
       return [
         f.key,
@@ -93,7 +94,7 @@ export default function CalculatorWorkspace({
   let result: Estimate | undefined;
   let error = '';
   try {
-    result = extended ? projectEstimate(spec, plan, values) : estimate(spec, values);
+    result = extended && plan ? projectEstimate(spec, plan, values) : estimate(spec, values);
   } catch (e) {
     error = e instanceof Error ? e.message : 'Check the measurements.';
   }
@@ -152,7 +153,7 @@ export default function CalculatorWorkspace({
   const previous = saved ? [saved.headline, ...(saved.summaryRows ?? []), ...saved.rows] : [];
   const comparisonRows = [...rows, ...previous.filter(([label]) => !rows.some((row) => row[0] === label))];
   const summary = [
-    extended ? plan.title : spec.prompt,
+    extended && plan ? plan.title : spec.prompt,
     ...rows.map((row) => row[0] + ': ' + display(row, metric, currency)),
     result?.action,
   ].join('\n');
@@ -215,7 +216,7 @@ export default function CalculatorWorkspace({
                 </select>
               </label>
             )}
-            {!isVat && (
+            {!fixedCurrency && [...spec.fields, ...(plan?.fields ?? [])].some(f => f.unit === 'money' || f.unit.startsWith('/')) && (
               <label>
                 Currency
                 <select
@@ -254,7 +255,7 @@ export default function CalculatorWorkspace({
               <div className="calc-fields">{spec.fields.slice(spec.core).map(renderField)}</div>
             </details>
           )}
-          <label className="calc-switch">
+          {plan && <label className="calc-switch">
             <input
               type="checkbox"
               checked={extended}
@@ -266,8 +267,8 @@ export default function CalculatorWorkspace({
               }}
             />{' '}
             {plan.title}
-          </label>
-          {extended && (
+          </label>}
+          {extended && plan && (
             <>
               <p className="calc-notes">{plan.notes}</p>
               {slug === 'concrete-calculator' ? (
@@ -311,7 +312,7 @@ export default function CalculatorWorkspace({
               setExtended(false);
               setSaved(null);
               setMetric(false);
-              setCurrency(isVat ? 'GBP' : 'USD');
+              setCurrency(fixedCurrency ?? 'USD');
               setMessage('');
               setInputNotice(saved ? 'Example restored. Comparison cleared.' : 'Example restored.');
             }}
@@ -400,6 +401,7 @@ export default function CalculatorWorkspace({
                 </details>
               ) : breakdown}
               {!purchase && <p>{result.action}</p>}
+              {!plan && <p>{spec.limit}</p>}
               <button
                 type="button"
                 className="k-button k-button--secondary"
@@ -419,14 +421,14 @@ export default function CalculatorWorkspace({
       </div>
       <details className="calc-settings">
         <summary>Formula, assumptions and source</summary>
-        {extended && (
+        {extended && plan && (
           <>
             <p>{plan.notes}</p>
             <strong>Basic estimate only</strong>
           </>
         )}
         <p>{spec.formula}</p>
-        <p>{spec.limit}</p>
+        {plan && <p>{spec.limit}</p>}
         {isVat && (
           <p>
             <a href="https://www.gov.uk/guidance/vat-guide-notice-700">
@@ -449,7 +451,7 @@ export default function CalculatorWorkspace({
               <p>
                 {Object.entries(option.values)
                   .map(([key, n]) => {
-                    const field = [...models['./' + option.slug + '.ts'].fields, ...plans[option.slug].fields]
+                    const field = [...models['./' + option.slug + '.ts'].fields, ...(plans[option.slug]?.fields ?? [])]
                       .find((f) => f.key === key)!;
                     return field.label + ' ' + display(['', n, field.unit], metric, currency);
                   })

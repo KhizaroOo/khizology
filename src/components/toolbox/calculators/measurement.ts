@@ -1,5 +1,6 @@
 // Store dimensions in US customary units; convert only at the display boundary.
 export const units = {
+  batchVolume: ['ft³', 'L', 0.3048 ** 3 * 1000],
   weight: ['lb', 'kg', 0.45359237],
   density: ['lb/yd³', 'kg/m³', 0.45359237 / 0.9144 ** 3],
   length: ['ft', 'm', 0.3048],
@@ -14,7 +15,7 @@ export const units = {
 } as const;
 
 export type Unit =
-  keyof typeof units | '%' | 'money' | 'kWh' | 'W' | 'h/day' | 'kWh/year' | '/kWh' | 'years' | '';
+  keyof typeof units | '%' | 'money' | 'kWh' | 'W' | 'h/day' | 'kWh/year' | '/kWh' | 'years' | 'BTU/h' | 'board ft' | '';
 export interface Field {
   key: string;
   label: string;

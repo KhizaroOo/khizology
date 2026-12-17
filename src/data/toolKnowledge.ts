@@ -10,6 +10,16 @@ export interface ToolKnowledge {
 
 // Curated use cases, not generated results or production guarantees.
 export const toolUseCases: Record<string, [string, string]> = {
+  'profit-margin-markup-calculator': ["Before quoting an item or accepting a marketplace fee.", "A cost of 60 and price of 100 give a 40% gross margin and a 66.67% markup before fees."],
+  'stair-calculator': ["When checking whether a proposed straight flight fits between floors.", "A 108-inch rise at a maximum of 7.75 inches needs 14 risers. The 13 treads use 130 inches at 10 inches each."],
+  'btu-ac-size-calculator': ["When comparing single-room units for an eight-foot ceiling.", "A 200 square foot room starts at 6,000 BTU/h. One extra person beyond two adds 600 BTU/h."],
+  'canada-sales-tax-calculator': ["When checking one standard taxable price against a Canadian receipt.", "In Ontario a CAD 113 total includes CAD 13 HST on a CAD 100 base at 13%."],
+  'board-foot-calculator': ["When comparing a lumberyard price list with a per-board offer.", "Six boards billed at 1 inch by 6 inches by 8 feet contain 24 board feet. At 5 per board foot that is 120."],
+  'brick-block-calculator': ["When ordering masonry for a single wall face.", "A 12 by 8 foot wall takes 108 nominal 16 by 8 inch blocks before waste and openings."],
+  'wallpaper-calculator': ["Before ordering a single dye lot for a continuous wall.", "A 12 foot wall requires seven 21 inch strips. Three complete drops per roll means buying three rolls."],
+  'rebar-calculator': ["When translating an approved reinforcement drawing into a preliminary cut list.", "A 10 foot centre span at a maximum of 12 inches has ten spaces and eleven bars."],
+  'fence-calculator': ["Before setting out post centres on a straight boundary.", "With 15 feet and 41 feet on either side of a gate, an 8 foot maximum requires two plus six panels."],
+  'site-mix-cement-calculator': ["When scaling a measured trial batch using an approved mix.", "One cubic yard is 27 cubic feet. At 3 cubic feet per batch and zero reserve you need nine batches."],
   'concrete-calculator': ["Before comparing a ready-mix quote with bags of concrete.","A 12 × 10 ft slab at 4 inches needs 40 ft³ before allowance. At 10% extra and 0.6 ft³ per bag, order 74 bags."],
   'roofing-calculator': ["When comparing shingle quantities for a simple roof using measured plans.","Keep the footprint unchanged, save the estimate, then increase rise from 6 to 9 per 12. Compare slope area and whole bundles."],
   'square-footage-calculator': ["When part of a room will use a different finish or a second section uses the same flooring.","A 12 × 10 ft room plus 20 ft² of hallway minus a 5 ft² gap gives 135 ft² of coverage."],
@@ -129,6 +139,16 @@ export const toolUseCases: Record<string, [string, string]> = {
  * result or recommendation system.
  */
 export const toolKnowledgeWhyBySlug: Record<string, string> = {
+  'profit-margin-markup-calculator': "A markup is based on cost. A margin is based on selling price. Dividing your fixed costs by the share of the price left after fees and target profit gives the price floor.",
+  'stair-calculator': "The rise limit sets the minimum number of equal intervals. When the floor is the landing, one fewer horizontal tread is needed. More risers can make the flight longer.",
+  'btu-ac-size-calculator': "Room size sets a starting cooling band. Sun and heat from people or cooking change the required cooling. Electrical consumption depends on the actual appliance efficiency.",
+  'canada-sales-tax-calculator': "An inclusive total contains tax on the original base. Reverse the combined rate first and then round each component separately. A cent difference can arise when you rebuild the receipt.",
+  'board-foot-calculator': "A board foot is a volume. A thicker piece contains more board feet even with the same face area. Compare quotes using the dimensions the sawmill actually charges for.",
+  'brick-block-calculator': "Mortar occupies part of the wall. Nominal modules already include that space. Subtract the openings once, then allow for waste before rounding up to supplier packs.",
+  'wallpaper-calculator': "A roll can contain enough area but too few continuous strips. Consecutive starts must align for a straight match. The last drop can end without another full repeat.",
+  'rebar-calculator': "Spacing limits apply to intervals between centres. Round up the number of intervals and add one for the far edge. Cut lengths depend on end setbacks, a separate measurement.",
+  'fence-calculator': "A gate divides the line into two independent panel runs. Rounding the entire length once can leave one side too long for the panels you bought.",
+  'site-mix-cement-calculator': "Cement is one ingredient in concrete. Trial yield measures finished volume. First round to batches that can actually be mixed, then buy enough whole bags for those batches.",
   'concrete-calculator': "Concrete volume is length × width × thickness in the same units, and 27 cubic feet make one cubic yard. The number of bags is that volume plus an allowance, divided by the yield printed on the bag and rounded up. A supplier sells a bag or a delivery, while a slab needs a volume. Keeping those quantities separate explains the difference between calculated fill and the purchase.",
   'roofing-calculator': "Roof area is the footprint, extended by the overhang on each side, multiplied by the pitch factor √(1 + (rise ÷ 12)²); a 5:12 pitch adds about 8.3%. Roofing covers a sloped surface. Two buildings with the same footprint can need different amounts of material because their pitches and overhangs differ.",
   'square-footage-calculator': "Square footage is length × width for each rectangular section, with other sections added and uncovered areas subtracted; one square metre is about 10.76 square feet. A bounding rectangle can include alcoves or omit an adjoining section. Showing both adjustments makes the area used for pricing easier to check.",
