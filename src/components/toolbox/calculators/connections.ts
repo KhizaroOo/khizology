@@ -53,6 +53,16 @@ export function connections(slug: string, v: Values, extended: boolean): Transfe
       }] : []),
     ];
   }
+  if (slug === 'rebar-calculator') {
+    return [{
+      slug: 'concrete-calculator',
+      title: 'Concrete Calculator',
+      action: 'Use slab dimensions in Concrete Calculator',
+      values: dimensions,
+      required: ['depth'],
+      reason: 'Only the outer rectangle transfers. Enter slab thickness from your design.',
+    }];
+  }
   if (slug === 'electricity-cost-calculator')
     return [
       {

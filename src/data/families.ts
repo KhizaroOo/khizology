@@ -88,9 +88,9 @@ export const families: Family[] = [
     icon: '🧮',
     question: 'What do my numbers add up to?',
     description: 'Enter your figures to calculate a result and see how it was worked out.',
-    seoTitle: 'Home Project, VAT & Energy Calculators | Toolooo',
-    seoDescription: 'Free calculators for concrete, roofing, flooring, paint, drywall, tile, gravel, UK VAT, electricity and solar. US or metric units, with formulas shown.',
-    intro: 'Calculators for home projects, energy bills and UK VAT answer a numerical question from the values you enter. Each one shows its formula, a worked example and its assumptions, works in US customary or metric units, and runs in your browser with no signup.',
+    seoTitle: 'Building, Pricing, Tax & Energy Calculators | Toolooo',
+    seoDescription: 'Calculate materials, room cooling, energy costs, margins, Canadian sales tax and UK VAT in your browser. Check the formulas and compare estimates before buying.',
+    intro: 'Estimate a project, check a price or work out tax. Each calculator shows its formula and assumptions. Switch between US and metric measurements where relevant. Your numbers stay in your browser.',
     howToUse: 'Check the units, enter your values, and read the result alongside the formula. If a value is uncertain, try another estimate to see how much it matters.',
     color: '#4D86B5',
     socialImage: {

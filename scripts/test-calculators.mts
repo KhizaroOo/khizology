@@ -349,3 +349,54 @@ it('matches an exhaustive trip search for both fee orderings', () => {
     }
   }
 });
+
+describe('Batch 02 purchase and pricing models', async () => {
+  const examples: [string, Values, number, Values][] = [
+    ['profit-margin-markup', { fee: 5, fixed: 5 }, 100, { target: 95, fee: 5 }],
+    ['stair', {}, 130 / 12, { maximum: 0 }],
+    ['btu-ac-size', { length: 20, people: 3, sun: 1.1, kitchen: 1 }, 11200, { length: 9 }],
+    ['canada-sales-tax', { province: 6 }, 114, { amount: 0.001 }],
+    ['board-foot', {}, 24, { count: 0.5 }],
+    ['brick-block', { waste: 0, pack: 1 }, 108, { openings: 97 }],
+    ['wallpaper', {}, 3, { roll: 7 }],
+    ['rebar', { edge: 0, end: 0 }, 262, { edge: 60 }],
+    ['fence', {}, 10, { offset: 57 }],
+    ['site-mix-cement', { reserve: 0 }, 5, { batch: 0 }],
+  ];
+  for (const [id, input, expected, invalid] of examples) {
+    const slug = id + '-calculator';
+    const spec: Calculator = (await import('../src/components/toolbox/calculators/' + slug + '.ts')).default;
+    const defaults = Object.fromEntries(spec.fields.map(f => [f.key, f.initial]));
+    const calc = (values: Values) => estimate(spec, { ...defaults, ...values });
+    it(id + ' matches an independent example and has a unique route', () => {
+      assert.equal(activeTools.filter(t => t.slug === slug && t.family === 'calculators').length, 1);
+      close(calc(input).headline[1], expected);
+    });
+    it(id + ' guards invalid and incomplete entries', () => {
+      assert.throws(() => calc(invalid));
+      for (const value of [NaN, Infinity, -1]) assert.throws(() => calc({ [spec.fields[0].key]: value }));
+    });
+    if (id === 'profit-margin-markup') it('keeps exact cents', () => close(calc({ cost: 0.07, target: 0 }).headline[1], 0.07));
+    if (id === 'canada-sales-tax') it('checks all thirteen general rates and reverse rounding', () => {
+      [105,112,112,115,115,105,114,105,113,115,114.98,111,105].forEach((amount, province) => {
+        close(calc({ province }).headline[1], amount);
+        close(calc({ province, included: 1, amount }).headline[1], 100);
+      });
+      close(calc({ province: 1, included: 1, amount: 0.05 }).headline[1], 0.05);
+      close(calc({ province: 8, included: 1, amount: 0.04 }).rows.at(-1)![1], -0.01);
+    });
+    if (id === 'rebar') it('does not quote unsupported splices or transfer bar spacing', () => {
+      assert.equal(calc({ stock: 8 }).rows.length, 4);
+      assert.deepEqual(connections(slug, defaults, false)[0].values, { length: 12, width: 10 });
+    });
+    if (id === 'wallpaper') it('allows the last cut to end before the repeat', () => {
+      close(calc({ roll: 18.5, repeat: 24 }).rows[1][1], 2);
+    });
+    if (id === 'btu-ac-size') it('handles chart boundaries and prevents extrapolation', () => {
+      close(calc({ length: 15 }).headline[1], 6000);
+      close(calc({ length: 250 }).headline[1], 34000);
+      assert.throws(() => calc({ length: 251 }));
+    });
+    if (id === 'fence') it('counts the last end once with no gate', () => close(calc({ gate: 0 }).headline[1], 9));
+  }
+});

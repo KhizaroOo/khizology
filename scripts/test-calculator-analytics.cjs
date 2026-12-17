@@ -10,6 +10,7 @@ const journeys = {
   'square-footage': ['paint', 'drywall', 'tile'],
   'electricity-cost': ['solar-savings'],
   'cubic-yard': ['concrete'],
+  rebar: ['concrete'],
 };
 
 async function check(page, source, accepted) {
@@ -40,10 +41,10 @@ async function check(page, source, accepted) {
   const reset = page.getByRole('button', { name: 'Reset example' }).first();
   await reset.click();
   await verify();
-  await input.fill('17');
+  await input.fill(source === 'fence-calculator' ? '57' : '17');
   expected.add(source);
   await verify();
-  await input.fill('18');
+  await input.fill(source === 'fence-calculator' ? '58' : '18');
   await verify();
 
   const targets = journeys[source.replace(/-calculator$/, '')] || [];
@@ -98,7 +99,7 @@ async function check(page, source, accepted) {
   const browser = await chromium.launch();
   try {
     const slugs = fs.readdirSync(path.join(dist, 'toolbox')).filter(name => name.endsWith('-calculator'));
-    assert.equal(slugs.length, 10);
+    assert.equal(slugs.length, 20);
     for (const accepted of [true, false]) {
       const page = await browser.newPage({ serviceWorkers: 'block' });
       page.setDefaultTimeout(15000);

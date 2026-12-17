@@ -11,6 +11,7 @@ export interface ToolSeoContent {
   whenToUse: string;
   interpretation: string;
   limitations: string;
+  faq?: readonly [string, string];
 }
 
 const familyInterpretation: Record<FamilyId, string> = {
@@ -204,6 +205,19 @@ function titleCasePhrase(phrase: string): string {
 const TOOL_TITLE_MAX = 65;
 const TOOL_TITLE_REVIEWED_MAX = 69;
 
+const toolQuestions: Partial<Record<string, readonly [string, string]>> = {
+  'profit-margin-markup-calculator': ["What price gives me a 30% margin?", "With a cost of 70 and no fees, charge 100. With a 5% selling fee, divide 70 by 0.65 and round up to 107.70. Include any fixed fee in the cost before dividing."],
+  'stair-calculator': ["Why is there one fewer tread than risers?", "The upper floor serves as the last landing. Divide the total rise by the maximum riser height and round up, then multiply one fewer than that count by the minimum tread depth. Check local rules separately."],
+  'btu-ac-size-calculator': ["How many BTU per square foot should I use?", "There is no single multiplier in this chart. A 200 ft² room starts at 6,000 BTU/h and a 500 ft² room at 12,000 BTU/h. The chart assumes an 8 ft ceiling."],
+  'canada-sales-tax-calculator': ["Why can reverse sales tax differ by a cent?", "A receipt may round each tax separately. This calculator checks the nearest pre-tax cent and, for two taxes, its neighbours. If the amounts still differ, compare the rounding on each invoice line."],
+  'board-foot-calculator': ["How many board feet are in a 2 × 4 × 8 board?", "If billed at 2 inches by 4 inches by 8 feet, the board contains 2 × 4 × 8 ÷ 12, or about 5.33 board feet. Use the dimensions on the quote, which may differ from the finished size."],
+  'brick-block-calculator': ["How many bricks do I need per square metre?", "For a 215 × 65 mm face with 10 mm joints, divide 1,000,000 mm² by 225 × 75 mm². That gives about 59.26 bricks per m². Round after calculating the full wall and adding waste."],
+  'wallpaper-calculator': ["Why can a pattern require another roll?", "Each straight-match drop must start at the same point in the pattern. For a 100-inch cut with a 24-inch repeat, start the next drop 120 inches later. The last drop needs only 100 inches."],
+  'rebar-calculator': ["Why is there no stock price for my grid?", "If any cut exceeds the stock length, the calculator stops at cut quantities. A longer bar or an approved splice detail is needed. The count assumes straight cuts in one layer."],
+  'fence-calculator': ["Can moving a gate change how many panels I need?", "Yes. With 8 ft panels, two 28 ft runs need four each. Moving the gate to leave 24 ft and 32 ft takes three and four. Enter the span between gate post centres."],
+  'site-mix-cement-calculator': ["Can I use a premixed concrete bag weight here?", "Use the cement weight in a tested batch and the fresh concrete volume it produced. Divide the required volume including reserve by that yield and round up to whole batches. For premixed bags, use the Concrete Calculator."],
+};
+
 /**
  * Reviewed search qualifiers, used verbatim where the first keyword that fits
  * is weak or no keyword fits beside a long tool name.
@@ -236,6 +250,16 @@ const toolTitleQualifiers: Partial<Record<string, string>> = {
   'distributed-systems-tax': 'Microservices Cost',
   'value-study-maker': 'Tonal Value Tool',
   // Calculators batch 01 (Codex, pending merge): qualifiers from CALCULATORS-BATCH-01 queries.
+  'profit-margin-markup-calculator': 'Price After Fees',
+  'stair-calculator': 'Rise, Run & Tread Depth',
+  'btu-ac-size-calculator': 'Room Cooling in BTU/h',
+  'canada-sales-tax-calculator': 'Add or Reverse Tax',
+  'board-foot-calculator': 'Compare Piece Prices',
+  'brick-block-calculator': 'Wall Area & Pack Cost',
+  'wallpaper-calculator': 'Rolls & Pattern Repeat',
+  'rebar-calculator': 'Slab Grid & Cut List',
+  'fence-calculator': 'Posts, Panels & Gate Spacing',
+  'site-mix-cement-calculator': 'Bags from Batch Yield',
   'concrete-calculator': 'Yards & Bags',
   'roofing-calculator': 'Roof Pitch & Shingle Bundles',
   'square-footage-calculator': 'Room Area in ft² & m²',
@@ -279,6 +303,7 @@ export function getToolSeo(tool: Tool, family: Family): ToolSeoContent {
 
   return {
     title: toolTitle(tool),
+    faq: toolQuestions[tool.slug],
     description: tool.seoDescription || tool.shortDescription,
     primaryProblem,
     relatedPhrases,
