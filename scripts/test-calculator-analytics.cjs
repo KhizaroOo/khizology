@@ -1,0 +1,122 @@
+// Run after a GA-configured production build. Set ATLAS_PW to the installed
+// Playwright package directory if Playwright is outside this checkout.
+const { chromium } = require(process.env.ATLAS_PW || 'playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const dist = path.resolve(__dirname, '../dist');
+const origin = 'https://khizooology.com';
+const journeys = {
+  'square-footage': ['paint', 'drywall', 'tile'],
+  'electricity-cost': ['solar-savings'],
+  'cubic-yard': ['concrete'],
+};
+
+async function check(page, source, accepted) {
+  const url = origin + '/toolbox/' + source + '/';
+  const input = page.locator('astro-island:not([ssr]) .calc-fields input').first();
+  const expected = new Set();
+  async function verify() {
+    // Let React effects and the next paint complete before checking for extra events.
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const events = await page.evaluate(() => (window.dataLayer || [])
+      .filter(entry => entry[1] === 'result_generated').map(entry => entry[2]));
+    assert.deepEqual(events.map(e => e.tool_slug), accepted ? [...expected] : []);
+    for (const event of events) {
+      assert.deepEqual(Object.keys(event).sort(),
+        ['feature_level', 'page_location', 'page_referrer', 'page_title', 'tool_family', 'tool_slug']);
+      assert.equal(event.page_location, url);
+      assert.equal(event.page_title, await page.title());
+      assert.equal(event.page_referrer, '');
+      assert.equal(event.tool_family, 'calculators');
+      assert.equal(event.feature_level, 2);
+    }
+  }
+
+  await page.goto(url);
+  await input.waitFor();
+  await verify();
+  await input.fill('');
+  const reset = page.getByRole('button', { name: 'Reset example' }).first();
+  await reset.click();
+  await verify();
+  await input.fill('17');
+  expected.add(source);
+  await verify();
+  await input.fill('18');
+  await verify();
+
+  const targets = journeys[source.replace(/-calculator$/, '')] || [];
+  for (const target of [...targets, ...targets.slice(0, 1)]) {
+    const label = target.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+    const open = page.getByRole('button', { name: new RegExp('in ' + label + ' Calculator') }).first();
+    if (!await open.isVisible()) await page.getByText('Use these measurements in another calculator').click();
+    await open.click();
+    const copy = page.locator('.calc-link .calc-workspace');
+    await copy.waitFor();
+    const fields = copy.locator('input[type=number]');
+    const values = await fields.evaluateAll(nodes => nodes.map(node => node.value));
+    assert(values.includes(target === 'solar-savings' ? '0.25' : '18'));
+    await verify();
+    for (const field of await fields.all()) {
+      if (await field.inputValue() !== '') continue;
+      await field.evaluate(el => {
+        for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+          if (parent.tagName === 'DETAILS') parent.open = true;
+        }
+      });
+      await field.fill('8');
+    }
+    await copy.locator('.calc-value').first().waitFor();
+    expected.add(target + '-calculator');
+    await verify();
+    await copy.locator('input[type=number]:visible').first().fill('12');
+    await verify();
+    await page.getByText('Discard working copy').click();
+    await verify();
+  }
+
+  await reset.click();
+  await input.fill('19');
+  await verify();
+  if (targets.length) {
+    await page.goto(origin + '/toolbox/');
+    await page.goBack();
+    await input.waitFor();
+    expected.clear();
+    await verify();
+    await page.reload();
+    await input.waitFor();
+    await verify();
+    await input.fill('21');
+    expected.add(source);
+    await verify();
+  }
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    const slugs = fs.readdirSync(path.join(dist, 'toolbox')).filter(name => name.endsWith('-calculator'));
+    assert.equal(slugs.length, 10);
+    for (const accepted of [true, false]) {
+      const page = await browser.newPage({ serviceWorkers: 'block' });
+      page.setDefaultTimeout(15000);
+      await page.addInitScript(choice => localStorage.setItem('khizooology-analytics-consent', choice),
+        accepted ? 'accepted' : 'declined');
+      await page.route('**/*', route => {
+        const url = new URL(route.request().url());
+        if (url.origin !== origin) return route.fulfill({ body: '', contentType: 'application/javascript' });
+        const file = path.join(dist, url.pathname, url.pathname.endsWith('/') ? 'index.html' : '');
+        return fs.existsSync(file) ? route.fulfill({ path: file }) : route.abort();
+      });
+      for (const slug of slugs) {
+        await check(page, slug, accepted);
+        console.log('PASS', slug, accepted ? 'accepted' : 'declined');
+      }
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

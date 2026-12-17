@@ -18,6 +18,8 @@ import {
 import './workspace.css';
 
 const models = import.meta.glob<Calculator>('./*-calculator.ts', { eager: true, import: 'default' });
+// One result per calculator per document, including discarded and reopened copies.
+const measuredCalculators = new Set<string>();
 type Entry = { text: string; metric: boolean };
 const currencies = ['USD', 'CAD', 'GBP', 'EUR', 'AUD', 'NZD'];
 const number = new Intl.NumberFormat('en', { maximumFractionDigits: 3 });
@@ -74,9 +76,7 @@ export default function CalculatorWorkspace({
   const [saved, setSaved] = useState<Estimate | null>(null);
   const [message, setMessage] = useState('');
   const [inputNotice, setInputNotice] = useState('');
-  // Count one result per page view, only after the visitor edits an input. Sends no inputs or results.
   const edited = useRef(false);
-  const resultTracked = useRef(false);
   const values = Object.fromEntries(
     [...spec.fields, ...plan.fields].map((f) => {
       const entry = draft[f.key];
@@ -98,11 +98,12 @@ export default function CalculatorWorkspace({
     error = e instanceof Error ? e.message : 'Check the measurements.';
   }
 
-  const hasResult = !!result;
   useEffect(() => {
-    if (!hasResult || !edited.current || resultTracked.current) return;
-    resultTracked.current = true;
-    trackToolResult();
+    if (!edited.current) return;
+    edited.current = false;
+    if (result && spec && !measuredCalculators.has(slug) && trackToolResult(slug)) {
+      measuredCalculators.add(slug);
+    }
   });
 
   function renderField(f: Field) {
