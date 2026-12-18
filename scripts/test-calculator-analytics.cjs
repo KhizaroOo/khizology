@@ -12,6 +12,9 @@ const journeys = {
   'cubic-yard': ['concrete'],
   'hourly-to-salary': ['overtime-pay'],
   'loan-comparison': ['debt-payoff'],
+  'mortgage-payment': ['rent-vs-buy'],
+  'paver-patio': ['cubic-yard'],
+  decking: ['paver-patio'],
   rebar: ['concrete'],
 };
 
@@ -43,15 +46,19 @@ async function check(page, source, accepted) {
   const reset = page.getByRole('button', { name: 'Reset example' }).first();
   await reset.click();
   await verify();
-  await input.fill(source === 'fence-calculator' ? '57' : '17');
+  const start = ({
+    'fence-calculator': 57, 'mortgage-payment-calculator': 310000, 'auto-loan-calculator': 29000,
+    'rent-vs-buy-calculator': 301000, 'insulation-calculator': 850,
+  })[source] ?? 17;
+  await input.fill(String(start));
   expected.add(source);
   await verify();
-  await input.fill(source === 'fence-calculator' ? '58' : '18');
+  await input.fill(String(start+1));
   await verify();
 
   const targets = journeys[source.replace(/-calculator$/, '')] || [];
   for (const target of [...targets, ...targets.slice(0, 1)]) {
-    const label = target.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+    const label = target === 'rent-vs-buy' ? 'Rent vs Buy' : target === 'paver-patio' ? 'Paver & Patio' : target.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
     const open = page.getByRole('button', { name: new RegExp('in ' + label + ' Calculator') }).first();
     if (!await open.isVisible()) await page.getByText('Use these measurements in another calculator').click();
     await open.click();
@@ -59,7 +66,7 @@ async function check(page, source, accepted) {
     await copy.waitFor();
     const fields = copy.locator('input[type=number]');
     const values = await fields.evaluateAll(nodes => nodes.map(node => node.value));
-    assert(values.includes(target === 'solar-savings' ? '0.25' : '18'));
+    assert(values.includes(target === 'solar-savings' ? '0.25' : String(start+1)));
     await verify();
     for (const field of await fields.all()) {
       if (await field.inputValue() !== '') continue;
@@ -73,14 +80,14 @@ async function check(page, source, accepted) {
     await copy.locator('.calc-value').first().waitFor();
     expected.add(target + '-calculator');
     await verify();
-    await copy.locator('input[type=number]:visible').first().fill('12');
+    await copy.locator('input[type=number]:visible').first().fill(String(start+5));
     await verify();
     await page.getByText('Discard working copy').click();
     await verify();
   }
 
   await reset.click();
-  await input.fill('19');
+  await input.fill(String(start+2));
   await verify();
   if (targets.length) {
     await page.goto(origin + '/toolbox/');
@@ -91,7 +98,7 @@ async function check(page, source, accepted) {
     await page.reload();
     await input.waitFor();
     await verify();
-    await input.fill('21');
+    await input.fill(String(start+3));
     expected.add(source);
     await verify();
   }
@@ -101,7 +108,7 @@ async function check(page, source, accepted) {
   const browser = await chromium.launch();
   try {
     const slugs = fs.readdirSync(path.join(dist, 'toolbox')).filter(name => name.endsWith('-calculator'));
-    assert.equal(slugs.length, 30);
+    assert.equal(slugs.length, 40);
     for (const accepted of [true, false]) {
       const page = await browser.newPage({ serviceWorkers: 'block' });
       page.setDefaultTimeout(15000);

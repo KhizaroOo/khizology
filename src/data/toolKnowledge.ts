@@ -10,6 +10,16 @@ export interface ToolKnowledge {
 
 // Curated use cases, not generated results or production guarantees.
 export const toolUseCases: Record<string, [string, string]> = {
+  'mortgage-payment-calculator': ["When comparing a property listing with a monthly housing budget.","At zero interest, 240,000 over 20 years costs 1,000 per month before housing charges."],
+  'auto-loan-calculator': ["Before deciding whether to trade a financed car.","An offer of 8,000 against a 10,000 payoff leaves 2,000 to settle before counting the next purchase."],
+  'rent-vs-buy-calculator': ["When estimating the cost of moving again within the loan term.","If cash paid is 50,000, the payoff is 90,000 and rent totals 30,000, a sale at 110,000 ties before selling fees."],
+  'car-lease-vs-buy-calculator': ["Before comparing two dealer offers with different upfront costs.","Driving 3,000 miles over a lease allowance at 0.20 per mile adds 600 to the cost of returning the car."],
+  'roas-calculator': ["When reviewing an ad campaign before changing spend.","Revenue of 4,000 on spend of 1,000 reports 4× ROAS. At 40% margin and 80% incremental sales, contribution is 1,280 before campaign costs."],
+  'inventory-reorder-point-calculator': ["When planning replenishment for one item without an open purchase order.","At 12 units a day and 7 days to delivery, 20 buffer units set the trigger at 104. Three extra days raise it to 140."],
+  'paver-patio-calculator': ["When collecting materials quotes from a paving supplier.","A 120 ft² patio with 10% extra needs 132 ft² of pavers. Nine 15 ft² packs supply 135 ft²."],
+  'decking-calculator': ["Before ordering boards for an approved framing layout.","Two 8 ft cuts need more than a 16 ft board when the saw removes material between them."],
+  'insulation-calculator': ["When comparing insulation packs for a measured surface.","After deducting 80 ft² from 800 ft², adding 10% gives 792 ft². A 40 ft² pack requires a purchase of 20 packs."],
+  'pool-volume-calculator': ["When budgeting a full fill or replacing a known share of the volume.","At 20 litres per minute, replacing 6,000 litres takes 300 minutes, or five hours."],
   'compound-interest-calculator': ["When deciding whether you can wait before saving.","At zero interest, starting with 1,000 and adding 200 a month gives 3,400 after a year."],
   'loan-comparison-calculator': ["Before choosing between two fixed loan quotes.","Borrowing 12,000 for 12 months at zero interest costs 1,000 per month plus any upfront fee."],
   'hourly-to-salary-calculator': ["When comparing an hourly job with a salary offer.","At 25 per hour for 40 hours across 50 paid weeks, gross pay is 50,000 a year."],
@@ -149,6 +159,16 @@ export const toolUseCases: Record<string, [string, string]> = {
  * result or recommendation system.
  */
 export const toolKnowledgeWhyBySlug: Record<string, string> = {
+  'mortgage-payment-calculator': "The loan covers the price left after your deposit. A larger deposit reduces principal and interest but leaves fixed insurance, taxes and association charges unchanged.",
+  'auto-loan-calculator': "The trade reduces your new loan only to the extent that its value exceeds the old payoff. If you owe more, financing the gap adds principal and interest.",
+  'rent-vs-buy-calculator': "Loan principal builds equity, while interest and fees are costs. Subtracting sale proceeds after debt repayment prevents counting the same principal twice.",
+  'car-lease-vs-buy-calculator': "Keeping a car leaves you with an asset and possibly a loan. Compare the value after paying off that loan with the cost of returning a lease, including extra distance charges.",
+  'roas-calculator': "Reported ROAS counts attributed revenue even if some customers would have purchased anyway. Test how much contribution remains after allowing for those sales.",
+  'inventory-reorder-point-calculator': "The reorder point tells you when to order. The order quantity also depends on how long stock should last after delivery and how many units a supplier packs together.",
+  'paver-patio-calculator': "A cut allowance changes the paving purchase. Loose aggregate allowance changes base delivery volume. Neither automatically increases the finished footprint.",
+  'decking-calculator': "Board face width and gaps determine the number of rows. Turning the layout changes both row length and how many pieces fit on each stock board.",
+  'insulation-calculator': "Whole packs can reverse the ranking by cost per square foot. Compare the final order for products suitable for the same application and thickness.",
+  'pool-volume-calculator': "Volume depends on average water depth. Fill time depends on measured flow. A rate per thousand litres applies to one cubic metre of water.",
   'compound-interest-calculator': "A later start means fewer deposits and fewer months of interest on those deposits. The opening balance still earns interest throughout the projection.",
   'loan-comparison-calculator': "A longer loan can cut the monthly payment while increasing total interest. A fee paid today also counts towards the total even though it does not change the instalment.",
   'hourly-to-salary-calculator': "Paid leave counts towards earnings, while travel adds time only during working weeks. Average monthly pay smooths out differences between actual pay periods.",

@@ -10,6 +10,29 @@ export interface Transfer {
   extended?: boolean;
 }
 export function connections(slug: string, v: Values, extended: boolean): Transfer[] {
+  if (slug === 'mortgage-payment-calculator') {
+    return [{
+      slug: 'rent-vs-buy-calculator', title: 'Rent vs Buy Calculator',
+      values: { price: v.price, down: v.down, rate: v.rate, term: v.years, convention: v.convention },
+      required: ['rent', 'hold', 'resale'],
+      reason: 'Enter rent, years before moving and estimated sale price. Check owner costs and sale fees separately.',
+    }];
+  }
+  if (slug === 'paver-patio-calculator') {
+    return [{
+      slug: 'cubic-yard-calculator', title: 'Cubic Yard Calculator',
+      values: { length: v.length, width: v.width, depth: v.depth, waste: v.extra, price: v.basePrice },
+      required: ['capacity'],
+      reason: 'Plan loose base delivery only. Enter the volume per delivery under assumptions.',
+    }];
+  }
+  if (slug === 'decking-calculator') {
+    return [{
+      slug: 'paver-patio-calculator', title: 'Paver & Patio Calculator',
+      values: { length: v.length, width: v.width }, required: ['pack','price'],
+      reason: 'Compare paving the same footprint. Enter coverage and price per pack and review the layer depths.',
+    }];
+  }
   if (slug === 'hourly-to-salary-calculator') {
     return [{
       slug: 'overtime-pay-calculator', title: 'Overtime Pay Calculator',
