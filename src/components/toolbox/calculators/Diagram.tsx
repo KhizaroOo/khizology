@@ -38,7 +38,9 @@ export default function Diagram({
                 </pattern>
               </defs>
             )}
-            {d.pitch !== undefined ? (
+            {d.ellipse ? (
+              <ellipse cx={w / 2} cy={h / 2} rx={w / 2} ry={h / 2} />
+            ) : d.pitch !== undefined ? (
               <path d={`M0 ${h}L${w / 2} 0L${w} ${h}Z`} strokeWidth="2" />
             ) : (
               <rect width={w} height={h} fill={grid ? 'url(#' + id + ')' : 'none'} />

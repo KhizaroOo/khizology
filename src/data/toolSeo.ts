@@ -206,6 +206,16 @@ const TOOL_TITLE_MAX = 65;
 const TOOL_TITLE_REVIEWED_MAX = 69;
 
 const toolQuestions: Partial<Record<string, readonly [string, string]>> = {
+  'mortgage-payment-calculator': ["How does the Canadian fixed-rate convention affect monthly payments?","It converts a rate compounded twice a year to an equivalent monthly rate. Check which convention your lender uses. Amortization sets the repayment schedule. The mortgage term tells you when the agreement ends and how much may need refinancing."],
+  'auto-loan-calculator': ["How does a trade-in with an unpaid loan affect my car payment?","An 8,000 trade-in with a 10,000 payoff leaves 2,000 to cover. If the lender rolls it into the loan, you pay interest on that amount too. Enter the actual financed tax and fees after any local credits."],
+  'rent-vs-buy-calculator': ["Why can buying cost less even with a larger monthly payment?","Part of the payment repays principal. Selling can return that equity, but fees and a lower sale price can offset it. Compare the two cash totals over the same stay."],
+  'car-lease-vs-buy-calculator': ["How is a monthly car lease payment calculated?","With a price of 30,000, cash down of 2,000 and a residual of 18,000, depreciation over 36 months is 277.78 per month. A money factor of 0.002 adds 92, giving 369.78 before tax. Compare total costs over the same months, including upfront cash and return charges."],
+  'roas-calculator': ["What is a good ROAS?","Start with break-even. With a 40% contribution margin, fully incremental sales and no extra costs, you need 2.5×. Add 100 of costs on 1,000 of spend and assume 80% incremental sales and the threshold rises to 3.4375×."],
+  'inventory-reorder-point-calculator': ["What is the reorder point formula?","Multiply average daily sales by supplier lead time in days, add safety stock and round up to whole units. At 12 units a day for 7 days plus 20 in reserve, the trigger is 104 units. Compare it with stock left after commitments."],
+  'paver-patio-calculator': ["How many packs of pavers do I need for a patio?","For a 12 by 10 ft patio, allow 132 square feet with 10% extra for cuts. At 15 square feet per pack, round 8.8 up to 9 packs. Use installed coverage from the supplier. The loose base allowance applies separately."],
+  'decking-calculator': ["How many deck boards do I need?","For a 10 ft width, 5.5 inch boards and quarter-inch gaps, 21 rows cover the width with a final trim. A 16 ft run needs one 16 ft board per row. Compare the other direction before ordering."],
+  'insulation-calculator': ["How do I convert insulation R-value to U-value?","Multiply US R-value by 0.17611 to get metric resistance (RSI), then divide 1 by RSI. A single R-19 layer gives about 0.30 W/(m²·K). This excludes other materials, surface films and thermal bridges. It cannot establish a whole wall or roof U-value or prove code compliance."],
+  'pool-volume-calculator': ["Can I use the oval setting for a round pool?","Yes. Enter the same diameter for length and width. Use actual water depth. A complex deep end or a bench needs a more detailed volume estimate."],
   'compound-interest-calculator': ["How much do I need to save each month?","The starting balance grows by (1 + monthly rate) raised to the number of months. The calculator subtracts that balance from your goal and spreads the gap across the remaining month-end deposits, including their interest."],
   'loan-comparison-calculator': ["Is the lower monthly payment always cheaper?","A longer term can reduce each instalment while increasing total interest. Compare the payment multiplied by the number of months plus any upfront fee for each offer."],
   'hourly-to-salary-calculator': ["How do I convert salary to hourly pay?","Divide annual gross salary by weekly paid hours times paid weeks. At 40 hours for 52 paid weeks, 52,000 a year equals 25 per paid hour. For effective pay, exclude paid leave from time worked and add commuting time."],
@@ -260,6 +270,16 @@ const toolTitleQualifiers: Partial<Record<string, string>> = {
   'distributed-systems-tax': 'Microservices Cost',
   'value-study-maker': 'Tonal Value Tool',
   // Calculators batch 01 (Codex, pending merge): qualifiers from CALCULATORS-BATCH-01 queries.
+  'mortgage-payment-calculator': "Term & Amortization",
+  'auto-loan-calculator': "Car Payment & Trade-In",
+  'rent-vs-buy-calculator': "Home Sale Break-Even",
+  'car-lease-vs-buy-calculator': "Monthly Payment & Lease vs Buy",
+  'roas-calculator': "Return on Ad Spend & Break-Even ROAS",
+  'inventory-reorder-point-calculator': "Safety Stock & Lead Time",
+  'paver-patio-calculator': "Packs, Base & Sand",
+  'decking-calculator': "Board Count & Layout",
+  'insulation-calculator': "R-Value, U-Value & Packs",
+  'pool-volume-calculator': "Gallons & Litres by Shape",
   'compound-interest-calculator': "Savings Goal & Deposits",
   'loan-comparison-calculator': "Compare Repayments & Fees",
   'hourly-to-salary-calculator': "Yearly & Monthly Pay",

@@ -114,6 +114,7 @@ export default function CalculatorWorkspace({
   });
 
   function renderField(f: Field) {
+    if (f.visible && !f.visible(values)) return null;
     const unit = f.choices ? '' : isFuel ? fuelLabel(f.unit, fuelMode, currency) : unitLabel(f.unit, metric, currency);
     const label = isPay && f.key === 'rate' && values.basis === 1 ? 'Annual salary' : f.label;
     const entry = draft[f.key];
@@ -474,6 +475,7 @@ export default function CalculatorWorkspace({
           <p><a href="https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator">Investor.gov · compound interest</a></p>
         )}
         <a href={spec.source[1]}>{spec.source[0]}</a>
+        {spec.references?.map(([name,url]) => <p key={url}><a href={url}>{name}</a></p>)}
       </details>
       {links.length > 0 && !link && (
         <details className="calc-settings">
@@ -490,7 +492,7 @@ export default function CalculatorWorkspace({
                   .map(([key, n]) => {
                     const field = [...models['./' + option.slug + '.ts'].fields, ...(plans[option.slug]?.fields ?? [])]
                       .find((f) => f.key === key)!;
-                    return field.label + ' ' + display(['', n, field.unit], metric, currency);
+                    return field.label + ' ' + (field.choices?.find(([value]) => value === n)?.[1] ?? display(['', n, field.unit], metric, currency));
                   })
                   .join(' · ')}
               </p>

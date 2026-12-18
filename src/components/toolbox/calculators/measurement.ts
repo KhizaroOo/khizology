@@ -1,5 +1,10 @@
 // Store dimensions in US customary units; convert only at the display boundary.
 export const units = {
+  resistance: ['h·ft²·°F/Btu', 'm²·K/W', 0.1761101838],
+  transmittance: ['Btu/(h·ft²·°F)', 'W/(m²·K)', 1 / 0.1761101838],
+  distancePrice: ['/mi', '/km', 1 / 1.609344],
+  flow: ['US gal/min', 'L/min', 3.785411784],
+  waterRate: ['/1,000 US gal', '/1,000 L', 1 / 3.785411784],
   distance: ['mi', 'km', 1.609344],
   economy: ['mi/US gal', 'km/L', 1.609344 / 3.785411784],
   fuelPrice: ['/US gal', '/L', 1 / 3.785411784],
@@ -21,7 +26,7 @@ export const units = {
 } as const;
 
 export type Unit =
-  keyof typeof units | '%' | 'money' | 'kWh' | 'W' | 'h/day' | 'kWh/year' | '/kWh' | 'months' | 'hours' | 'years' | 'BTU/h' | 'board ft' | '';
+  keyof typeof units | '%' | 'money' | 'kWh' | 'W' | 'h/day' | 'kWh/year' | '/kWh' | 'days' | '×' | 'months' | 'hours' | 'years' | 'BTU/h' | 'board ft' | '';
 export interface Field {
   key: string;
   label: string;
@@ -30,12 +35,13 @@ export interface Field {
   zero?: boolean;
   integer?: boolean;
   max?: number;
+  visible?: (values: Values) => boolean;
   choices?: readonly (readonly [number, string])[];
 }
 export type Values = Record<string, number>;
 export type Row = [label: string, value: number, unit: Unit];
 export interface Estimate {
-  diagram?: { width: number; height: number; stepX?: number; stepY?: number; pitch?: number; label: string };
+  diagram?: { width: number; height: number; stepX?: number; stepY?: number; pitch?: number; ellipse?: boolean; label: string };
   alternateDiagram?: Estimate['diagram'];
   cash?: number[];
   headline: Row;
@@ -50,6 +56,7 @@ export interface Calculator {
   core: number;
   formula: string;
   limit: string;
+  references?: [string, string][];
   source: [string, string];
   calculate: (v: Values) => Estimate;
 }
@@ -95,6 +102,7 @@ export function netArea(gross: number, excluded: number) {
 }
 export function estimate(spec: Calculator, values: Values): Estimate {
   for (const f of spec.fields) {
+    if (f.visible && !f.visible(values)) continue;
     const n = values[f.key];
     if (
       !Number.isFinite(n) ||

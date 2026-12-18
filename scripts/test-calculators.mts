@@ -482,3 +482,124 @@ describe('Batch 03 decision models', async () => {
     });
   }
 });
+
+describe('Batch 04 purchase decisions', async () => {
+  const cases: [string, Values, number, Values][] = [
+    ['mortgage-payment', { price: 300000, down: 60000, years: 20, rate: 0 }, 1430, { down: 320000 }],
+    ['auto-loan', { rate: 0 }, 475, { down: 50000 }],
+    ['rent-vs-buy', { price: 100000, down: 10000, rate: 0, term: 10, hold: 1, rent: 1000,
+      closing: 0, monthly: 0, sell: 0 }, 88000, { hold: 31 }],
+    ['car-lease-vs-buy', {mode:2}, 350, { months: 3.5 }],
+    ['roas', {}, 180, { share: 101 }],
+    ['inventory-reorder-point', { usage: 3.1, lead: 2, buffer: 1 }, 8, { reserved: 101 }],
+    ['paver-patio', {}, 9, { pack: 0 }],
+    ['decking', { length: 8, width: 8, face: 6, gap: 0, kerf: 0 }, 8, { stock: 9 }],
+    ['insulation', {}, 15, { openings: 800 }],
+    ['pool-volume', { length: 10, width: 10, shallow: 4, deep: 4, fill: 50 }, 200 * 1728 / 231, { deep: 2 }],
+  ];
+  for (const [id, input, expected, invalid] of cases) {
+    const slug = id + '-calculator';
+    const spec: Calculator = (await import('../src/components/toolbox/calculators/' + slug + '.ts')).default;
+    const defaults = Object.fromEntries(spec.fields.map(f => [f.key, f.initial]));
+    const run = (overrides: Values = {}) => estimate(spec, { ...defaults, ...overrides });
+    it(id + ' reconciles with an independent case', () => {
+      assert.equal(activeTools.filter(t => t.slug === slug && t.family === 'calculators').length, 1);
+      close(run(input).headline[1], expected);
+    });
+    it(id + ' rejects invalid inputs', () => {
+      assert.throws(() => run(invalid));
+      for (const f of spec.fields) {
+        const active: Values = f.visible && !f.visible(defaults)?{mode:2,compare:2}:{};
+        for(const n of [-1,NaN,Infinity]) assert.throws(()=>run({...active,[f.key]:n}));
+      }
+    });
+    it(id + ' checks decision boundaries', () => {
+      const result = run();
+      const row = (name: string, v: Values = {}) => run(v).rows.find(r => r[0] === name)![1];
+      if (id === 'mortgage-payment') {
+        let balance = 256000;
+        for (let m = 0; m < 360; m++) balance = balance * 1.005 - (result.headline[1] - 430);
+        assert.ok(Math.abs(balance) < 1e-5);
+        assert.ok(!run({budget:300}).rows.some(([key])=>key==='Extra deposit to fit budget'));
+        const ca={price:100000,down:0,rate:5,years:25,contract:5,convention:2};
+        for(const [label,target] of [['Monthly principal and interest',581.60],['Principal paid during term',11492.50],['Interest during term',23403.80],['Full interest if rate stays fixed',74481.50]] as const)
+          assert.ok(Math.abs(row(label,ca)-target)<0.01);
+        assert.throws(()=>run({...ca,contract:26}));
+        close(row('Balance at term end',{...ca,contract:25}),0);
+        assert.equal(connections(slug,ca,false)[0].values.convention,2);
+        const down = 64000 + row('Extra deposit to fit budget', {budget: 1500});
+        assert.ok(run({down}).headline[1] <= 1500 && run({down:down-0.01}).headline[1] > 1500);
+        assert.deepEqual(connections(slug, defaults, false)[0].values,{price:320000,down:64000,rate:6,term:30,convention:1});
+      }
+      if (id === 'auto-loan') {
+        close(row('Trade equity'), -2000);
+        close(row('Amount financed'), 28500);
+        close(row('Interest on rolled debt'), row('Total interest') - row('Total interest',{owed:8000}));
+        close(row('Monthly cost of rolled debt',{owed:5000}),0);
+      }
+      if (id === 'rent-vs-buy') {
+        let balance = 240000;
+        for(let m=0;m<60;m++) balance = balance*(1+0.05/12)-(row('Monthly owner outlay')-450);
+        assert.ok(Math.abs(balance-row('Mortgage left at sale'))<1e-6);
+        const resale=result.headline[1];
+        assert.ok(row('Buying minus renting',{resale})<=0);
+        assert.ok(row('Buying minus renting',{resale:resale-0.01})>0);
+        close(row('Mortgage left at sale',{hold:30}),0);
+      }
+      if (id === 'car-lease-vs-buy') {
+        close(run({tax:5}).headline[1],(10000/36+92)*1.05);
+        close(row('Minimum resale to equal or beat leasing',{mode:2,compare:2}),16220);
+        assert.throws(()=>run({residual:29000}));
+        close(row('Excess charge'),600);
+        close(row('Buying minus leasing',{mode:2,compare:2,resale:16220}),0);
+        close(row('Excess charge',{distance:35000}),0);
+        close(3000*factor('distance',true)*0.2*factor('distancePrice',true),600);
+      }
+      if (id === 'roas') {
+        close(row('Break-even ROAS'),3.4375);
+        close(row('Break-even ROAS',{fixed:0,share:100}),2.5);
+        close(row('Reported ROAS as a percentage'),400);
+        close(row('Incremental share needed'),68.75);
+        close(run({share:68.75}).headline[1],0);
+        close(run({revenue:0}).headline[1],-1100);
+        assert.ok(!run({share:0}).rows.some(([k])=>k.includes('Break-even ROAS')));
+      }
+      if (id === 'inventory-reorder-point') {
+        close(row('Cases to order now',{stock:105}),0);
+        close(row('Cases to order now',{stock:105,reserved:1}),7);
+        close(row('Delayed trigger'),140);
+        close(row('Shortage before delayed arrival'),20);
+      }
+      if (id === 'paver-patio') {
+        close(row('Loose base to order'),120*4/12/27*1.2);
+        close(row('Bedding volume'),120/12/27);
+        close(connections(slug,defaults,false)[0].values.waste,20);
+        close(run({waste:0}).headline[1],8);
+      }
+      if (id === 'decking') {
+        close(run({...input,kerf:0.125}).headline[1],16);
+        close(run({length:10,width:16}).headline[1],result.headline[1]);
+        assert.deepEqual(connections(slug,defaults,false)[0].required,['pack','price']);
+      }
+      if (id === 'insulation') {
+        close(row('Combined material R-value',{rating:10,layers:2}),20);
+        close(row('Material U-value',{rating:10,layers:2}),0.05);
+        assert.ok(Math.abs(factor('resistance',true)*20-3.5222)<0.00001);
+        assert.ok(Math.abs(factor('transmittance',true)*0.05-0.283913)<0.00001);
+        close(row('Difference'),15);
+        close(run({quote:60}).headline[1],20);
+        close(row('Coverage needed with allowance',{layers:2}),1584);
+      }
+      if (id === 'pool-volume') {
+        const oval={...input,shape:2};
+        assert.equal(run(oval).diagram?.ellipse, true);
+        assert.equal(result.diagram?.ellipse, false);
+        close(run(oval).headline[1],expected*Math.PI/4);
+        close(row('Fill time',input),expected/600);
+        close(expected*factor('liquid',true),200*0.3048**3*1000);
+        close(expected*factor('liquid',true)*5*factor('waterRate',true)/1000,row('Estimated fill cost',input));
+        close(row('Estimated fill cost',{...input,sewer:5}),2*row('Estimated fill cost',input));
+      }
+    });
+  }
+});
