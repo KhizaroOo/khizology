@@ -1,3 +1,4 @@
+import { fuelModes, fuelLabel, fuelValue, type FuelMode } from './fuel-units';
 import { concreteQuoteGroups, extraConcreteSections } from './concrete-purchase.ts';
 import { useEffect, useId, useRef, useState } from 'react';
 import { plans, projectEstimate } from './plans';
@@ -20,7 +21,7 @@ import './workspace.css';
 const models = import.meta.glob<Calculator>('./*-calculator.ts', { eager: true, import: 'default' });
 // One result per calculator per document, including discarded and reopened copies.
 const measuredCalculators = new Set<string>();
-type Entry = { text: string; metric: boolean };
+type Entry = { text: string; metric: boolean; fuelMode?: FuelMode };
 const currencies = ['USD', 'CAD', 'GBP', 'EUR', 'AUD', 'NZD'];
 const number = new Intl.NumberFormat('en', { maximumFractionDigits: 3 });
 
@@ -53,6 +54,9 @@ export default function CalculatorWorkspace({
   const isVat = slug === 'uk-vat-calculator';
   const fixedCurrency = isVat ? 'GBP' : slug === 'canada-sales-tax-calculator' ? 'CAD' : undefined;
   const [currency, setCurrency] = useState(snapshot?.currency ?? fixedCurrency ?? 'USD');
+  const isFuel = slug === 'fuel-cost-calculator';
+  const isPay = slug === 'hourly-to-salary-calculator';
+  const [fuelMode, setFuelMode] = useState<FuelMode>('us');
   const [metric, setMetric] = useState(snapshot?.metric ?? false);
   const [draft, setDraft] = useState<Record<string, Entry>>(() => {
     const fields: Record<string, Entry> = {};
@@ -87,7 +91,9 @@ export default function CalculatorWorkspace({
           ? f.initial
           : entry.text.trim() === ''
             ? NaN
-            : Number(entry.text) / factor(f.unit, entry.metric),
+            : entry.fuelMode
+              ? fuelValue(Number(entry.text), f.unit, entry.fuelMode, true)
+              : Number(entry.text) / factor(f.unit, entry.metric),
       ];
     }),
   );
@@ -108,22 +114,30 @@ export default function CalculatorWorkspace({
   });
 
   function renderField(f: Field) {
-    const unit = f.choices ? '' : unitLabel(f.unit, metric, currency);
+    const unit = f.choices ? '' : isFuel ? fuelLabel(f.unit, fuelMode, currency) : unitLabel(f.unit, metric, currency);
+    const label = isPay && f.key === 'rate' && values.basis === 1 ? 'Annual salary' : f.label;
     const entry = draft[f.key];
+    const converted = isFuel ? fuelValue(values[f.key], f.unit, fuelMode, false) : values[f.key] * factor(f.unit, metric);
     const value =
-      entry && (entry.metric === metric || !scaled(f.unit) || !Number.isFinite(values[f.key]))
+      entry && ((isFuel ? entry.fuelMode === fuelMode : entry.metric === metric) || !scaled(f.unit) || !Number.isFinite(values[f.key]))
         ? entry.text
-        : String(Number((values[f.key] * factor(f.unit, metric)).toPrecision(8)));
+        : String(Number(converted.toPrecision(8)));
     const change = (text: string) => {
       edited.current = true;
-      setDraft({ ...draft, [f.key]: { text, metric } });
+      const next = { ...draft, [f.key]: { text, metric, fuelMode: isFuel ? fuelMode : undefined } };
+      if (isPay && f.key === 'basis') {
+        const paidHours = values.hours * values.weeks;
+        const amount = Number(text) ? values.rate * paidHours : values.rate / paidHours;
+        next.rate = { text: paidHours > 0 && Number.isFinite(amount) ? String(amount) : '', metric };
+      }
+      setDraft(next);
       setMessage('');
       setInputNotice('');
     };
     return (
       <label key={f.key} data-dimension={f.key === 'length' || f.key === 'width' || undefined}>
         <span>
-          {f.label}
+          {label}
           {unit && <span className="calc-unit"> ({unit})</span>}
         </span>
         {f.choices ? (
@@ -201,7 +215,19 @@ export default function CalculatorWorkspace({
       <div className="calc-columns">
         <div className="calc-form">
           <div className="calc-options">
-            {spec.fields.some((f) => scaled(f.unit)) && (
+            {isFuel ? (
+              <label>
+                Units
+                <select value={fuelMode} onChange={(event) => {
+                  const mode = event.target.value as FuelMode;
+                  setFuelMode(mode);
+                  setMetric(mode !== 'us');
+                  setInputNotice('');
+                }}>
+                  {Object.entries(fuelModes).map(([mode, text]) => <option key={mode} value={mode}>{text}</option>)}
+                </select>
+              </label>
+            ) : spec.fields.some((f) => scaled(f.unit)) && (
               <label>
                 Units
                 <select
@@ -216,7 +242,7 @@ export default function CalculatorWorkspace({
                 </select>
               </label>
             )}
-            {!fixedCurrency && [...spec.fields, ...(plan?.fields ?? [])].some(f => f.unit === 'money' || f.unit.startsWith('/')) && (
+            {!fixedCurrency && [...spec.fields, ...(plan?.fields ?? [])].some(f => f.unit === 'money' || unitLabel(f.unit, false, '').startsWith('/')) && (
               <label>
                 Currency
                 <select
@@ -312,6 +338,7 @@ export default function CalculatorWorkspace({
               setExtended(false);
               setSaved(null);
               setMetric(false);
+              setFuelMode('us');
               setCurrency(fixedCurrency ?? 'USD');
               setMessage('');
               setInputNotice(saved ? 'Example restored. Comparison cleared.' : 'Example restored.');
@@ -435,6 +462,16 @@ export default function CalculatorWorkspace({
               HMRC VAT Notice 700 · invoice rounding
             </a>
           </p>
+        )}
+        {isFuel && (
+          <p>
+            <a href="https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=101046#page=19">NIST · US measures</a>
+            {' · '}
+            <a href="https://www.legislation.gov.uk/ukpga/1985/72/schedule/1">UK Weights and Measures Act · imperial gallon</a>
+          </p>
+        )}
+        {slug === 'compound-interest-calculator' && (
+          <p><a href="https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator">Investor.gov · compound interest</a></p>
         )}
         <a href={spec.source[1]}>{spec.source[0]}</a>
       </details>

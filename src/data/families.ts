@@ -88,9 +88,9 @@ export const families: Family[] = [
     icon: '🧮',
     question: 'What do my numbers add up to?',
     description: 'Enter your figures to calculate a result and see how it was worked out.',
-    seoTitle: 'Building, Pricing, Tax & Energy Calculators | Toolooo',
-    seoDescription: 'Calculate materials, room cooling, energy costs, margins, Canadian sales tax and UK VAT in your browser. Check the formulas and compare estimates before buying.',
-    intro: 'Estimate a project, check a price or work out tax. Each calculator shows its formula and assumptions. Switch between US and metric measurements where relevant. Your numbers stay in your browser.',
+    seoTitle: 'Money, Travel, Building & Energy Calculators | Toolooo',
+    seoDescription: 'Compare savings, loans, pay, travel costs, building materials and energy estimates in your browser. Check assumptions and copy your calculations.',
+    intro: 'Plan a project, compare borrowing costs or check your pay, energy and travel budget. Each calculator shows its formula and assumptions. Switch between US and metric measurements where relevant. Your numbers stay in your browser.',
     howToUse: 'Check the units, enter your values, and read the result alongside the formula. If a value is uncertain, try another estimate to see how much it matters.',
     color: '#4D86B5',
     socialImage: {

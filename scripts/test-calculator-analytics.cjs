@@ -10,6 +10,8 @@ const journeys = {
   'square-footage': ['paint', 'drywall', 'tile'],
   'electricity-cost': ['solar-savings'],
   'cubic-yard': ['concrete'],
+  'hourly-to-salary': ['overtime-pay'],
+  'loan-comparison': ['debt-payoff'],
   rebar: ['concrete'],
 };
 
@@ -99,7 +101,7 @@ async function check(page, source, accepted) {
   const browser = await chromium.launch();
   try {
     const slugs = fs.readdirSync(path.join(dist, 'toolbox')).filter(name => name.endsWith('-calculator'));
-    assert.equal(slugs.length, 20);
+    assert.equal(slugs.length, 30);
     for (const accepted of [true, false]) {
       const page = await browser.newPage({ serviceWorkers: 'block' });
       page.setDefaultTimeout(15000);

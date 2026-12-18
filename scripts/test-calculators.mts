@@ -9,6 +9,7 @@ import {
 } from '../src/components/toolbox/calculators/measurement.ts';
 import { activeTools } from '../src/data/tools.ts';
 import { plans, projectEstimate } from '../src/components/toolbox/calculators/plans.ts';
+import { fuelLabel, fuelValue } from '../src/components/toolbox/calculators/fuel-units.ts';
 import { connections } from '../src/components/toolbox/calculators/connections.ts';
 
 const cases = [
@@ -398,5 +399,86 @@ describe('Batch 02 purchase and pricing models', async () => {
       assert.throws(() => calc({ length: 251 }));
     });
     if (id === 'fence') it('counts the last end once with no gate', () => close(calc({ gate: 0 }).headline[1], 9));
+  }
+});
+
+describe('Batch 03 decision models', async () => {
+  const cases: [string, Values, number, Values][] = [
+    ['compound-interest', { rate: 0, years: 1, opening: 0, goal: 100, delay: 3 }, 11.12, { delay: 60 }],
+    ['loan-comparison', { principal: 12000, rate: 0, other: 0 }, 200, { term: 1.5 }],
+    ['hourly-to-salary', { weeks: 52, hours: 35 }, 45500, { leave: 50 }],
+    ['ev-charging-cost', { efficiency: 80, rate: 0.2 }, 9, { start: 80 }],
+    ['break-even', { fee: 5 }, 69, { price: 30 }],
+    ['fuel-cost', { people: 4, extras: 5 }, 10, { economy: 0 }],
+    ['debt-payoff', { balance: 1000, rate: 0, extra: 0 }, 7, { payment: 25, extra: 50 }],
+    ['overtime-pay', { hours: 40, shift: 10 }, 1375, { hours: 165 }],
+    ['heat-pump-running-cost', { scop: 4 }, 720, { efficiency: 101 }],
+    ['dimensional-weight', { mass: 16 }, 16, { reduce: 10 }],
+  ];
+  for (const [id, input, expected, invalid] of cases) {
+    const slug = id + '-calculator';
+    const spec: Calculator = (await import('../src/components/toolbox/calculators/' + slug + '.ts')).default;
+    const defaults = Object.fromEntries(spec.fields.map(f => [f.key, f.initial]));
+    const run = (v: Values = {}) => estimate(spec, { ...defaults, ...v });
+    it(id + ' returns the expected decision and is registered once', () => {
+      assert.equal(activeTools.filter(t => t.slug === slug && t.family === 'calculators').length, 1);
+      close(run(input).headline[1], expected);
+    });
+    it(id + ' rejects invalid values', () => {
+      assert.throws(() => run(invalid));
+      for (const f of spec.fields) for (const n of [-1, Infinity, NaN]) assert.throws(() => run({ [f.key]: n }));
+    });
+    it(id + ' reconciles its comparison', () => {
+      const values = run().rows.map(r => r[1]);
+      if (id === 'compound-interest') {
+        let balance = 1000;
+        for (let m = 0; m < 60; m++) balance = balance * (1 + 0.05 / 12) + 200;
+        close(values[0], balance);
+        assert.equal(run({ goal: 500 }).headline[1], 0);
+      }
+      if (id === 'loan-comparison') {
+        let balance = 15000;
+        for (let m = 0; m < 36; m++) balance = balance * 1.005 - values[0];
+        assert.ok(Math.abs(balance) < 1e-7);
+        assert.match(run({ budget: 400 }).action, /Only B/);
+        assert.deepEqual(connections(slug, defaults, false)[0].values, { balance: 15000, rate: 6 });
+      }
+      if (id === 'hourly-to-salary') {
+        close(values[2], 50000 / (48 * 45));
+        const salary = { basis: 1, rate: 52000, weeks: 52 };
+        const reverse = run(salary);
+        close(reverse.headline[1], 25);
+        close(reverse.rows[0][1], 52000 / 12);
+        close(reverse.rows[1][1], 1000);
+        close(reverse.rows[2][1], 52000 / 2250);
+        close(reverse.rows[3][1], 52000);
+        close(reverse.rows[4][1], 2080);
+        close(reverse.rows[5][1], 2000);
+        close(run({ basis: 1, rate: 30000, weeks: 48, hours: 25, leave: 0, travel: 0 }).headline[1], 25);
+        close(run({ weeks: 52 }).headline[1], 52000);
+        assert.throws(() => run({ ...salary, hours: 0 }));
+        assert.throws(() => run({ ...salary, weeks: 0 }));
+        assert.throws(() => run({ ...salary, leave: 52 }));
+        assert.deepEqual(connections(slug, { ...defaults, ...salary }, false)[0].values, { rate: 25, hours: 40 });
+        assert.deepEqual(connections(slug, defaults, false)[0].values, { rate: 25, hours: 40 });
+      }
+      if (id === 'ev-charging-cost') close(values[3], 18 / 40);
+      if (id === 'break-even') close(values[4], 47);
+      if (id === 'fuel-cost') {
+        close(run({ budget: 25 }).rows.at(-1)![1], 3.5);
+        close(300 * factor('distance', true) / (30 * factor('economy', true)) * 3.5 * factor('fuelPrice', true), 35);
+      }
+      if (id === 'debt-payoff') {
+        close(values[4], 15);
+        close(values[2], 31 * 200 + values[1] - 5000);
+        close(run({ rate: 0, balance: 1000, extra: 0 }).rows[1][1], 100);
+      }
+      if (id === 'overtime-pay') close(values[3], 2 * 25 + 4 * 37.5);
+      if (id === 'heat-pump-running-cost') close(run({ scop: values[3] }).rows[2][1], 0);
+      if (id === 'dimensional-weight') {
+        close(run({ reduce: 6 }).rows[3][1], 6);
+        close(1920 * factor('box', true) ** 3 / (139 * factor('divisor', true)), 1920 / 139 * factor('weight', true));
+      }
+    });
   }
 });
