@@ -1,3 +1,4 @@
+import { hourlyRate } from './hourly-to-salary-calculator.ts';
 import type { Values } from './measurement.ts';
 export interface Transfer {
   slug: string;
@@ -9,6 +10,20 @@ export interface Transfer {
   extended?: boolean;
 }
 export function connections(slug: string, v: Values, extended: boolean): Transfer[] {
+  if (slug === 'hourly-to-salary-calculator') {
+    return [{
+      slug: 'overtime-pay-calculator', title: 'Overtime Pay Calculator',
+      values: { rate: hourlyRate(v), hours: v.hours }, required: ['shift'],
+      reason: 'Check the weekly hours and rate, then enter the additional shift length.',
+    }];
+  }
+  if (slug === 'loan-comparison-calculator') {
+    return [{
+      slug: 'debt-payoff-calculator', title: 'Debt Payoff Calculator',
+      values: { balance: v.principal, rate: v.rate }, required: ['payment', 'extra'],
+      reason: 'Use loan A before fees. Enter your regular payment and any extra amount.',
+    }];
+  }
   const dimensions = { length: v.length, width: v.width };
   if (slug === 'square-footage-calculator') {
     const first = !extended || v.shape === 1;

@@ -10,6 +10,16 @@ export interface ToolKnowledge {
 
 // Curated use cases, not generated results or production guarantees.
 export const toolUseCases: Record<string, [string, string]> = {
+  'compound-interest-calculator': ["When deciding whether you can wait before saving.","At zero interest, starting with 1,000 and adding 200 a month gives 3,400 after a year."],
+  'loan-comparison-calculator': ["Before choosing between two fixed loan quotes.","Borrowing 12,000 for 12 months at zero interest costs 1,000 per month plus any upfront fee."],
+  'hourly-to-salary-calculator': ["When comparing an hourly job with a salary offer.","At 25 per hour for 40 hours across 50 paid weeks, gross pay is 50,000 a year."],
+  'ev-charging-cost-calculator': ["When choosing where to charge an electric car.","Going from 20% to 80% in a 60 kWh battery adds 36 kWh. At 90% efficiency the meter supplies 40 kWh."],
+  'break-even-calculator': ["When setting prices for a product with limited monthly supply.","At a price of 50 and unit cost of 30, selling 60 units covers 1,200 in fixed costs before fees."],
+  'fuel-cost-calculator': ["When agreeing on a road trip budget with friends.","At 30 miles per US gallon, 300 miles uses 10 gallons. Fuel at 3.50 plus 15 for parking costs 25 each for two."],
+  'debt-payoff-calculator': ["Before increasing payments on one fixed-rate balance.","A balance of 1,000 at zero interest takes seven payments of up to 150. Paying 200 clears it in five."],
+  'overtime-pay-calculator': ["When checking how an extra shift could affect gross pay.","At 25 an hour after 38 hours, a six-hour shift adds 200 with a 40-hour threshold and a 1.5 multiplier."],
+  'heat-pump-running-cost-calculator': ["When checking a seasonal performance estimate against energy tariffs.","A home needing 12,000 kWh of heat at a SCOP of 3 uses 4,000 kWh of electricity. At 0.24 per kWh that costs 960."],
+  'dimensional-weight-calculator': ["Before buying boxes for a lightweight product.","A 16 by 12 by 10 inch box at divisor 139 rounds up to 14 lb on a one-pound billing step even with a 6 lb item."],
   'profit-margin-markup-calculator': ["Before quoting an item or accepting a marketplace fee.", "A cost of 60 and price of 100 give a 40% gross margin and a 66.67% markup before fees."],
   'stair-calculator': ["When checking whether a proposed straight flight fits between floors.", "A 108-inch rise at a maximum of 7.75 inches needs 14 risers. The 13 treads use 130 inches at 10 inches each."],
   'btu-ac-size-calculator': ["When comparing single-room units for an eight-foot ceiling.", "A 200 square foot room starts at 6,000 BTU/h. One extra person beyond two adds 600 BTU/h."],
@@ -139,6 +149,16 @@ export const toolUseCases: Record<string, [string, string]> = {
  * result or recommendation system.
  */
 export const toolKnowledgeWhyBySlug: Record<string, string> = {
+  'compound-interest-calculator': "A later start means fewer deposits and fewer months of interest on those deposits. The opening balance still earns interest throughout the projection.",
+  'loan-comparison-calculator': "A longer loan can cut the monthly payment while increasing total interest. A fee paid today also counts towards the total even though it does not change the instalment.",
+  'hourly-to-salary-calculator': "Paid leave counts towards earnings, while travel adds time only during working weeks. Average monthly pay smooths out differences between actual pay periods.",
+  'ev-charging-cost-calculator': "The battery stores only part of the energy billed at the meter. A flat session fee spreads across fewer units of energy on a small top-up.",
+  'break-even-calculator': "Each sale pays its variable costs and fees first. Only the remaining contribution can cover fixed costs. A target above capacity calls for a different price or cost structure.",
+  'fuel-cost-calculator': "Tolls and parking use part of the budget before buying any fuel. Dividing what remains by the fuel needed gives the highest affordable pump price.",
+  'debt-payoff-calculator': "Interest is charged on the remaining balance each month. An extra payment reduces that balance earlier, so it can lower interest even when the payoff month stays the same.",
+  'overtime-pay-calculator': "An extra shift may straddle the threshold. Only hours above it earn the higher multiplier. The premium is the difference above ordinary pay for those hours.",
+  'heat-pump-running-cost-calculator': "The same heat demand requires different amounts of purchased energy. Compare electricity divided by seasonal performance with gas divided by boiler efficiency.",
+  'dimensional-weight-calculator': "A carrier can bill for space even when a parcel is light. Reducing height saves money only when the change crosses a billing step above the scale weight floor.",
   'profit-margin-markup-calculator': "A markup is based on cost. A margin is based on selling price. Dividing your fixed costs by the share of the price left after fees and target profit gives the price floor.",
   'stair-calculator': "The rise limit sets the minimum number of equal intervals. When the floor is the landing, one fewer horizontal tread is needed. More risers can make the flight longer.",
   'btu-ac-size-calculator': "Room size sets a starting cooling band. Sun and heat from people or cooking change the required cooling. Electrical consumption depends on the actual appliance efficiency.",

@@ -206,6 +206,16 @@ const TOOL_TITLE_MAX = 65;
 const TOOL_TITLE_REVIEWED_MAX = 69;
 
 const toolQuestions: Partial<Record<string, readonly [string, string]>> = {
+  'compound-interest-calculator': ["How much do I need to save each month?","The starting balance grows by (1 + monthly rate) raised to the number of months. The calculator subtracts that balance from your goal and spreads the gap across the remaining month-end deposits, including their interest."],
+  'loan-comparison-calculator': ["Is the lower monthly payment always cheaper?","A longer term can reduce each instalment while increasing total interest. Compare the payment multiplied by the number of months plus any upfront fee for each offer."],
+  'hourly-to-salary-calculator': ["How do I convert salary to hourly pay?","Divide annual gross salary by weekly paid hours times paid weeks. At 40 hours for 52 paid weeks, 52,000 a year equals 25 per paid hour. For effective pay, exclude paid leave from time worked and add commuting time."],
+  'ev-charging-cost-calculator': ["Why does the meter show more than the battery stores?","Charging loses some energy as heat. At 90% efficiency, storing 36 kWh takes 40 kWh at the meter. Add any session fee once when comparing prices."],
+  'break-even-calculator': ["What is the break-even point formula?","Divide fixed costs by the amount each sale contributes after variable costs and payment fees. Round up to a whole sale. If that contribution is zero or negative, more sales cannot cover fixed costs."],
+  'fuel-cost-calculator': ["How do I convert MPG to L/100 km?","Divide 235.215 by US MPG or 282.481 by UK MPG for an approximate result. A UK gallon is larger. For UK trips enter miles, imperial MPG and price per litre in pounds, such as 1.50 for 150 pence."],
+  'debt-payoff-calculator': ["What if my payment only covers interest?","The balance stays the same. This model needs a payment above monthly interest to reduce the balance. A card that charges interest daily can give different results."],
+  'overtime-pay-calculator': ["How much does time and a half add?","Each eligible hour earns the regular rate plus half that rate. At 20 per hour, that means 30 in gross pay including a premium of 10. Enter the threshold and multiplier that apply to your workweek."],
+  'heat-pump-running-cost-calculator': ["What SCOP does a heat pump need to beat gas?","SCOP is heat delivered per unit of electricity over a season. Divide the electricity price by the gas price and multiply by boiler efficiency as a fraction. Above that SCOP the pump costs less for energy alone."],
+  'dimensional-weight-calculator': ["How is dimensional weight different from billable weight?","Dimensional or volumetric weight is length times width times height divided by a service-specific divisor. This estimate rounds the greater of scale and dimensional weight up to your billing step. Check your carrier contract."],
   'profit-margin-markup-calculator': ["What price gives me a 30% margin?", "With a cost of 70 and no fees, charge 100. With a 5% selling fee, divide 70 by 0.65 and round up to 107.70. Include any fixed fee in the cost before dividing."],
   'stair-calculator': ["Why is there one fewer tread than risers?", "The upper floor serves as the last landing. Divide the total rise by the maximum riser height and round up, then multiply one fewer than that count by the minimum tread depth. Check local rules separately."],
   'btu-ac-size-calculator': ["How many BTU per square foot should I use?", "There is no single multiplier in this chart. A 200 ft² room starts at 6,000 BTU/h and a 500 ft² room at 12,000 BTU/h. The chart assumes an 8 ft ceiling."],
@@ -250,6 +260,16 @@ const toolTitleQualifiers: Partial<Record<string, string>> = {
   'distributed-systems-tax': 'Microservices Cost',
   'value-study-maker': 'Tonal Value Tool',
   // Calculators batch 01 (Codex, pending merge): qualifiers from CALCULATORS-BATCH-01 queries.
+  'compound-interest-calculator': "Savings Goal & Deposits",
+  'loan-comparison-calculator': "Compare Repayments & Fees",
+  'hourly-to-salary-calculator': "Yearly & Monthly Pay",
+  'ev-charging-cost-calculator': "Home vs Public Charging",
+  'break-even-calculator': "Units & Price Floor",
+  'fuel-cost-calculator': "Cost per Person",
+  'debt-payoff-calculator': "Credit Card & Loan Payoff",
+  'overtime-pay-calculator': "Time and a Half Pay",
+  'heat-pump-running-cost-calculator': "vs Gas Boiler",
+  'dimensional-weight-calculator': "DIM & Volumetric Weight",
   'profit-margin-markup-calculator': 'Price After Fees',
   'stair-calculator': 'Rise, Run & Tread Depth',
   'btu-ac-size-calculator': 'Room Cooling in BTU/h',

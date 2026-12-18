@@ -1,5 +1,11 @@
 // Store dimensions in US customary units; convert only at the display boundary.
 export const units = {
+  distance: ['mi', 'km', 1.609344],
+  economy: ['mi/US gal', 'km/L', 1.609344 / 3.785411784],
+  fuelPrice: ['/US gal', '/L', 1 / 3.785411784],
+  box: ['in', 'cm', 2.54],
+  divisor: ['in³/lb', 'cm³/kg', 2.54 ** 3 / 0.45359237],
+  massPrice: ['/lb', '/kg', 1 / 0.45359237],
   batchVolume: ['ft³', 'L', 0.3048 ** 3 * 1000],
   weight: ['lb', 'kg', 0.45359237],
   density: ['lb/yd³', 'kg/m³', 0.45359237 / 0.9144 ** 3],
@@ -15,7 +21,7 @@ export const units = {
 } as const;
 
 export type Unit =
-  keyof typeof units | '%' | 'money' | 'kWh' | 'W' | 'h/day' | 'kWh/year' | '/kWh' | 'years' | 'BTU/h' | 'board ft' | '';
+  keyof typeof units | '%' | 'money' | 'kWh' | 'W' | 'h/day' | 'kWh/year' | '/kWh' | 'months' | 'hours' | 'years' | 'BTU/h' | 'board ft' | '';
 export interface Field {
   key: string;
   label: string;
