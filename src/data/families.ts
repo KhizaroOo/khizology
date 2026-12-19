@@ -90,7 +90,7 @@ export const families: Family[] = [
     description: 'Enter your figures to calculate a result and see how it was worked out.',
     seoTitle: 'Money, Business, Home & Travel Calculators | Toolooo',
     seoDescription: 'Compare mortgages, vehicle costs, ad returns, stock orders, building materials and energy use. Check the assumptions and copy your estimates in your browser.',
-    intro: 'Plan a project, compare borrowing costs or check your pay, energy and travel budget. Each calculator shows its formula and assumptions. Switch between US and metric measurements where relevant. Your numbers stay in your browser.',
+    intro: 'Plan a project, compare financial scenarios or check shifts, deadlines, electronics and shipping costs. Each calculator shows its formula and assumptions. Switch between US and metric measurements where relevant. Your numbers stay in your browser.',
     howToUse: 'Check the units, enter your values, and read the result alongside the formula. If a value is uncertain, try another estimate to see how much it matters.',
     color: '#4D86B5',
     socialImage: {

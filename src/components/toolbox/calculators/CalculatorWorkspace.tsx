@@ -25,8 +25,14 @@ type Entry = { text: string; metric: boolean; fuelMode?: FuelMode };
 const currencies = ['USD', 'CAD', 'GBP', 'EUR', 'AUD', 'NZD'];
 const number = new Intl.NumberFormat('en', { maximumFractionDigits: 3 });
 
+function clock(n:number) {return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function day(n:number){return new Date(n*86400000).toISOString().slice(0,10)}
 function display(row: Row, metric: boolean, currency: string) {
   const [, value, unit] = row;
+  if(unit==='date') return day(value);
+  if(unit==='duration') return clock(value);
+  if (value === 1 && (unit === 'days' || unit === 'hours')) return '1 ' + unit.slice(0, -1);
+  if (unit === 'Ω') return value.toLocaleString('en', { maximumSignificantDigits: 9 }) + ' Ω';
   if (unit === 'money')
     return new Intl.NumberFormat('en', { style: 'currency', currency, currencyDisplay: 'code' })
       .format(value)
@@ -149,12 +155,16 @@ export default function CalculatorWorkspace({
               </option>
             ))}
           </select>
+        ) : f.kind ? (
+          <input type={f.kind} min={f.kind==='date'?'1900-01-01':undefined} max={f.kind==='date'?'9999-12-31':undefined}
+            value={!Number.isFinite(values[f.key])?'':f.kind==='date'?day(values[f.key]):clock(values[f.key])}
+            onChange={e=>change(e.target.value ? String(e.target.valueAsNumber/(f.kind==='date'?86400000:60000)) : '')}/>
         ) : (
           <input
             type="number"
             inputMode="decimal"
             step={f.integer ? 1 : 'any'}
-            min="0"
+            min={f.min ?? 0}
             value={value}
             onChange={(e) => change(e.target.value)}
           />
@@ -211,7 +221,7 @@ export default function CalculatorWorkspace({
     <section className="calc-workspace" aria-labelledby={id}>
       <h2 id={id}>{spec.prompt}</h2>
       <p>
-        {snapshot ? snapshot.reason : 'Edit the example values and check prices before using the estimate.'}
+        {snapshot?.reason ?? spec.hint ?? 'Edit the example values and check prices before using the estimate.'}
       </p>
       <div className="calc-columns">
         <div className="calc-form">
@@ -364,6 +374,14 @@ export default function CalculatorWorkspace({
           </div>
           {result && (
             <>
+              {result.wheels && <figure className="calc-diagram"><figcaption>Current and new profiles at the same scale</figcaption>
+                <svg viewBox="0 0 320 146" aria-hidden="true">{result.wheels.map((wheel,i,all)=>{
+                  const scale=68/Math.max(...all.map(w=>w.d));
+                  return <g key={i} transform={'translate('+(80+160*i)+' 73)'} stroke="currentColor"><circle r={wheel.d*scale} fill="currentColor" fillOpacity=".16"/><circle r={wheel.rim*scale} fill="var(--k-bg-card)"/></g>
+                })}</svg></figure>}
+              {result.bands && <figure className="calc-diagram"><figcaption>{result.bands.map(b=>b.name).join(' · ')}</figcaption>
+                <svg viewBox="0 0 320 76" aria-hidden="true"><path d="M0 38H320" stroke="currentColor" strokeWidth="5"/><rect x="36" y="9" width="248" height="58" rx="15" fill="#e8cf9d" stroke="currentColor"/>
+                  {result.bands.map((band,i,all)=><rect key={i} x={i===all.length-1?245:60+i*34} y="9" width="16" height="58" fill={band.color} stroke="#302719"/>)}</svg></figure>}
               {!purchase && drawing && <Diagram diagram={drawing} metric={metric} />}
               {result.alternateDiagram && <details className="calc-settings">
                 <summary>See the other orientation</summary>
