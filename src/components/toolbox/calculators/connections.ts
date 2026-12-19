@@ -1,3 +1,5 @@
+import { shifts } from './time-card-calculator.ts';
+import { media } from './cpm-calculator.ts';
 import { hourlyRate } from './hourly-to-salary-calculator.ts';
 import type { Values } from './measurement.ts';
 export interface Transfer {
@@ -10,6 +12,21 @@ export interface Transfer {
   extended?: boolean;
 }
 export function connections(slug: string, v: Values, extended: boolean): Transfer[] {
+  if (slug === 'time-card-calculator') {
+    const items = shifts(v);
+    const shift = items.pop()!.minutes / 60;
+    const hours = items.reduce((sum,item) => sum + item.minutes,0) / 60;
+    return [{slug:'overtime-pay-calculator',title:'Overtime Pay Calculator',values:{hours,shift},required:['rate'],reason:'The last shift is the extra shift. Enter your rate and check the weekly threshold and multiplier.'}];
+  }
+  if (slug === 'cpm-calculator') {
+    const spend = media(v).spend;
+    if(spend>1e9) return [];
+    return [{slug:'roas-calculator',title:'ROAS Calculator',values:{spend},required:['revenue','margin'],reason:'Enter attributed revenue and margin. Check incremental share and other campaign costs before relying on profit.'}];
+  }
+  if (slug === 'pallet-calculator') {
+    const {length,face,depth,mass}=v;
+    return [{slug:'dimensional-weight-calculator',title:'Dimensional Weight Calculator',values:{length,face,depth,mass},required:['divisor'],reason:'This compares one carton shipped separately. Enter the carrier divisor and check billing steps and rate.'}];
+  }
   if (slug === 'mortgage-payment-calculator') {
     return [{
       slug: 'rent-vs-buy-calculator', title: 'Rent vs Buy Calculator',

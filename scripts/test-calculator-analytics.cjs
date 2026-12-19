@@ -7,6 +7,9 @@ const path = require('node:path');
 const dist = path.resolve(__dirname, '../dist');
 const origin = 'https://khizooology.com';
 const journeys = {
+  'time-card': ['overtime-pay'],
+  cpm: ['roas'],
+  pallet: ['dimensional-weight'],
   'square-footage': ['paint', 'drywall', 'tile'],
   'electricity-cost': ['solar-savings'],
   'cubic-yard': ['concrete'],
@@ -20,7 +23,7 @@ const journeys = {
 
 async function check(page, source, accepted) {
   const url = origin + '/toolbox/' + source + '/';
-  const input = page.locator('astro-island:not([ssr]) .calc-fields input').first();
+  const input = page.locator('astro-island:not([ssr]) .calc-fields input[type=number]').first();
   const expected = new Set();
   async function verify() {
     // Let React effects and the next paint complete before checking for extra events.
@@ -40,6 +43,36 @@ async function check(page, source, accepted) {
   }
 
   await page.goto(url);
+  if (source === 'business-days-calculator') {
+    await input.fill('1');
+    const holiday = page.getByLabel('Holiday 1', { exact: true });
+    assert.equal(await holiday.inputValue(), '');
+    await verify();
+    await holiday.fill('2026-01-02');
+    expected.add(source);
+    await verify();
+    await holiday.fill('2026-01-05');
+    await verify();
+    const calendar = page.getByLabel(/Public holidays/);
+    for (const preset of ['1', '2', '3']) {
+      await calendar.selectOption(preset);
+      await verify();
+    }
+    await page.getByRole('button', {name:'Reset example'}).first().click();
+    assert.equal(await calendar.inputValue(), '0');
+    await verify();
+    return;
+  }
+  if (source === 'resistor-color-code-calculator') {
+    const bands = page.getByRole('combobox', {name:'Band count'});
+    await bands.waitFor();
+    await verify();
+    expected.add(source);
+    for (const n of ['5','6','4']) { await bands.selectOption(n); await verify(); }
+    await page.getByRole('button',{name:'Reset example'}).first().click();
+    await verify();
+    return;
+  }
   await input.waitFor();
   await verify();
   await input.fill('');
@@ -47,6 +80,7 @@ async function check(page, source, accepted) {
   await reset.click();
   await verify();
   const start = ({
+    'voltage-drop-calculator': 110, 'retirement-drawdown-calculator': 250000,
     'fence-calculator': 57, 'mortgage-payment-calculator': 310000, 'auto-loan-calculator': 29000,
     'rent-vs-buy-calculator': 301000, 'insulation-calculator': 850,
   })[source] ?? 17;
@@ -58,7 +92,7 @@ async function check(page, source, accepted) {
 
   const targets = journeys[source.replace(/-calculator$/, '')] || [];
   for (const target of [...targets, ...targets.slice(0, 1)]) {
-    const label = target === 'rent-vs-buy' ? 'Rent vs Buy' : target === 'paver-patio' ? 'Paver & Patio' : target.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+    const label = target === 'roas' ? 'ROAS' : target === 'rent-vs-buy' ? 'Rent vs Buy' : target === 'paver-patio' ? 'Paver & Patio' : target.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
     const open = page.getByRole('button', { name: new RegExp('in ' + label + ' Calculator') }).first();
     if (!await open.isVisible()) await page.getByText('Use these measurements in another calculator').click();
     await open.click();
@@ -66,7 +100,7 @@ async function check(page, source, accepted) {
     await copy.waitFor();
     const fields = copy.locator('input[type=number]');
     const values = await fields.evaluateAll(nodes => nodes.map(node => node.value));
-    assert(values.includes(target === 'solar-savings' ? '0.25' : String(start+1)));
+    assert(values.includes(target === 'overtime-pay' && source === 'time-card-calculator' ? '7.7' : target === 'solar-savings' ? '0.25' : String(start+1)));
     await verify();
     for (const field of await fields.all()) {
       if (await field.inputValue() !== '') continue;
@@ -108,7 +142,7 @@ async function check(page, source, accepted) {
   const browser = await chromium.launch();
   try {
     const slugs = fs.readdirSync(path.join(dist, 'toolbox')).filter(name => name.endsWith('-calculator'));
-    assert.equal(slugs.length, 40);
+    assert.equal(slugs.length, 50);
     for (const accepted of [true, false]) {
       const page = await browser.newPage({ serviceWorkers: 'block' });
       page.setDefaultTimeout(15000);

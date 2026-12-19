@@ -1,5 +1,7 @@
 // Store dimensions in US customary units; convert only at the display boundary.
 export const units = {
+  speed: ['mph','km/h',1.609344],
+  revs: ['rev/mi','rev/km',1/1.609344],
   resistance: ['h·ft²·°F/Btu', 'm²·K/W', 0.1761101838],
   transmittance: ['Btu/(h·ft²·°F)', 'W/(m²·K)', 1 / 0.1761101838],
   distancePrice: ['/mi', '/km', 1 / 1.609344],
@@ -26,12 +28,14 @@ export const units = {
 } as const;
 
 export type Unit =
-  keyof typeof units | '%' | 'money' | 'kWh' | 'W' | 'h/day' | 'kWh/year' | '/kWh' | 'days' | '×' | 'months' | 'hours' | 'years' | 'BTU/h' | 'board ft' | '';
+  keyof typeof units | 'duration' | 'date' | 'mm' | 'in' | 'min' | 'V' | 'A' | 'mm²' | 'm³' | 'Ω' | 'ppm/K' | '%' | 'money' | 'kWh' | 'W' | 'h/day' | 'kWh/year' | '/kWh' | 'days' | '×' | 'months' | 'hours' | 'years' | 'BTU/h' | 'board ft' | '';
 export interface Field {
   key: string;
   label: string;
   initial: number;
   unit: Unit;
+  kind?: 'date' | 'time';
+  min?: number;
   zero?: boolean;
   integer?: boolean;
   max?: number;
@@ -43,6 +47,8 @@ export type Row = [label: string, value: number, unit: Unit];
 export interface Estimate {
   diagram?: { width: number; height: number; stepX?: number; stepY?: number; pitch?: number; ellipse?: boolean; label: string };
   alternateDiagram?: Estimate['diagram'];
+  wheels?: {side:number;rim:number;d:number}[];
+  bands?: {name:string;color:string}[];
   cash?: number[];
   headline: Row;
   rows: Row[];
@@ -51,6 +57,7 @@ export interface Estimate {
   split?: { label: string; parts: Row[] };
 }
 export interface Calculator {
+  hint?: string;
   prompt: string;
   fields: Field[];
   core: number;
@@ -106,12 +113,14 @@ export function estimate(spec: Calculator, values: Values): Estimate {
     const n = values[f.key];
     if (
       !Number.isFinite(n) ||
-      n < 0 ||
-      (!f.zero && n === 0) ||
+      n < (f.min ?? 0) ||
+      (!f.zero && f.min===undefined && n === 0) ||
       n > (f.max ?? 1e9) ||
       (f.integer && !Number.isInteger(n)) ||
       (f.choices && !f.choices.some(([value]) => value === n))
     ) {
+      if (f.kind) throw Error('Enter a valid '+f.kind+' for '+f.label+'.');
+      if(f.min!==undefined) throw Error(f.label+' must be between '+f.min+' and '+f.max+'.');
       throw new Error(
         'Check “' +
           f.label +

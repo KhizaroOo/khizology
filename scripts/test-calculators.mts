@@ -603,3 +603,118 @@ describe('Batch 04 purchase decisions', async () => {
     });
   }
 });
+
+// Batch 05: independent reference cases and decision boundaries.
+describe('Calculator Batch 05', async () => {
+  const day = (s: string) => Date.parse(s) / 86400000;
+  for (const [id,expected] of Object.entries({
+    'tire-size':60*634.3/631.9,'time-card':7.5,cpm:8,discount:72,'resistor-color-code':4700,
+    'business-days':5,'voltage-drop':1.646261500638154,commission:2900,pallet:42,'retirement-drawdown':18,
+  })) {
+    const slug=id+'-calculator';
+    const spec:Calculator=(await import('../src/components/toolbox/calculators/'+slug+'.ts')).default;
+    const defaults=Object.fromEntries(spec.fields.map(f=>[f.key,f.initial]));
+    const run=(v:Values={})=>estimate(spec,{...defaults,...v});
+    const row=(key:string,v:Values={})=>run(v).rows.find(r=>r[0]===key)![1];
+    it(id+' default and discovery',()=>{
+      assert.equal(activeTools.filter(t=>t.slug===slug&&t.family==='calculators').length,1);
+      close(run().headline[1],expected);
+    });
+    it(id+' rejects non-finite values',()=>{
+      for(const f of spec.fields.filter(f=>!f.visible||f.visible(defaults))) {
+        for(const n of [NaN,Infinity])assert.throws(()=>run({[f.key]:n}));
+      }
+    });
+    it(id+' checks regional and decision limits',()=>{
+      if(id==='tire-size'){
+        close(row('Current sidewall')*25.4,112.75);
+        close(run({speed:100/1.609344}).headline[1]*factor('speed',true),100*634.3/631.9);
+        close(row('New revolutions')*factor('revs',true),1e6/(Math.PI*634.3));
+        close(row('Diameter change',{bWidth:205,bAspect:55,bRim:16}),0);
+      }
+      if(id==='time-card'){
+        const v={start0:1320,end0:360,pause0:45,count:2};
+        close(run(v).headline[1],14.75);
+        close(row('Hours and minutes',v),885);
+        assert.throws(()=>run({end0:540}));assert.throws(()=>run({pause0:480}));
+        assert.deepEqual(connections(slug,{...defaults,...v},false)[0].values,{hours:7.25,shift:7.5});
+      }
+      if(id==='cpm'){
+        close(run({mode:2}).headline[1],600);close(run({mode:3}).headline[1],75000);
+        close(row('Estimated cost per click'),600/1125);
+        assert.ok(!run({ctr:0}).rows.some(r=>r[0].includes('per click')));
+        close(connections(slug,{...defaults,mode:2,cpm:12},false)[0].values.spend,900);
+      }
+      if(id==='discount'){
+        close(run({mode:2,price:72}).headline[1],100);close(row('Effective discount'),28);
+        close(row('Difference per unit',{delivery:8,other:95}),1);
+        assert.throws(()=>run({mode:2,first:100}));close(run({first:100}).headline[1],0);
+      }
+      if(id==='resistor-color-code'){
+        close(row('Minimum'),4465);close(row('Maximum'),4935);
+        close(run({bands:5,first:1,second:0,third:0,mult:0}).headline[1],100);
+        close(row('Temperature coefficient',{bands:6,temp:2}),50);
+        close(run({mult:11}).headline[1],0.47);assert.throws(()=>run({first:0}));
+      }
+      if(id==='business-days'){
+        // Independent official date lists by calendar year, including New Year 2028 observed in 2027.
+        const schedules = [
+          ['0101 0119 0216 0525 0619 0703 0907 1012 1111 1126 1225','0101 0118 0215 0531 0618 0705 0906 1011 1111 1125 1224 1231'],
+          ['0101 0403 0406 0504 0525 0831 1225 1228','0101 0326 0329 0503 0531 0830 1227 1228'],
+          ['0101 0102 0403 0504 0525 0615 0803 1130 1225 1228','0101 0104 0326 0503 0531 0802 1130 1227 1228'],
+        ];
+        schedules.forEach((years,i)=>years.forEach((dates,j)=>{
+          const year=2026+j, calendar=i+1;
+          const expected=dates.split(' ').map(md=>day(year+'-'+md.slice(0,2)+'-'+md.slice(2)));
+          const range={calendar,start:day(year+'-01-01'),end:day(year+'-12-31')};
+          close(row('Additional holidays',range),expected.length);
+          for(const date of expected) close(run({calendar,start:date,end:date}).headline[1],0);
+        }));
+        const july=day('2026-07-03');
+        close(row('Additional holidays',{calendar:1,start:july,end:july,count:1,holiday0:july}),1);
+        close(row('Additional holidays',{calendar:1,start:july,end:july,work5:0}),0);
+        close(run({mode:2,calendar:3,start:day('2026-12-31'),days:1}).headline[1],day('2027-01-05'));
+        close(run({mode:3,calendar:2,start:day('2027-01-04'),days:1}).headline[1],day('2026-12-31'));
+        close(run({mode:2,calendar:2,start:day('2027-12-24'),days:1}).headline[1],day('2027-12-29'));
+        assert.throws(()=>run({mode:2,calendar:1,start:day('2027-12-30'),days:1}),/2026/);
+        assert.throws(()=>run({mode:3,calendar:2,start:day('2026-01-01'),days:1}),/2026/);
+        assert.throws(()=>run({calendar:3,end:day('2028-01-01')}),/2026/);
+        assert.throws(()=>run({count:1}), /Holiday 1/);
+        const start=day('2024-02-28'),end=day('2024-03-04'),leap=start+1;
+        for(const [edges,n] of [[1,4],[2,3],[3,3],[4,2]])close(run({start,end,edges}).headline[1],n);
+        close(run({start,end:start}).headline[1],1);close(run({start,end:start,edges:4}).headline[1],0);
+        close(run({start,end,count:3,holiday0:leap,holiday1:leap,holiday2:end-1}).headline[1],3);
+        close(run({mode:2,start,days:3}).headline[1],end);close(run({mode:3,start:end,days:3}).headline[1],start);
+        close(run({start,end,work5:0,work0:1}).headline[1],4);
+        close(run({start:0,end:0}).headline[1],1);
+        assert.throws(()=>run({start:end,end:start}));
+        assert.throws(()=>run({work1:0,work2:0,work3:0,work4:0,work5:0}));
+      }
+      if(id==='voltage-drop'){
+        close(row('Lost voltage',{gauge:36,run:1,amps:1}),2*12.9/25);
+        close(row('Lost voltage',{model:2,format:2,area:10,metal:2}),Math.sqrt(3)*21.2*500*Math.PI*0.0127**2/10);
+        assert.throws(()=>run({volts:1}));
+      }
+      if(id==='commission'){
+        close(run({threshold:0}).headline[1],2750);close(run({share:50}).headline[1],2450);
+        close(row('Sales for target'),18750);close(row('Sales for target',{target:2300}),6000);
+        close(run({sales:0}).headline[1],2000);
+      }
+      if(id==='pallet'){
+        close(row('Top layer boxes'),6);close(row('Shipment CBM'),48*40*54*0.0254**3);
+        close(run({weight:49}).headline[1],0);
+        close(run({size:2,length:40/2.54,face:30/2.54,height:18}).headline[1],8);
+        close(connections(slug,defaults,false)[0].values.mass,25);
+      }
+      if(id==='retirement-drawdown'){
+        close(row('Unfunded spending at lower return',{balance:100,need:100,income:0,years:2,inflation:0}),100);
+        assert.match(run({years:1}).action,/covered through year 1[.]/);
+        const v={rate:0,balance:100000,need:10000,inflation:0,income:0};
+        close(run(v).headline[1],10);close(row('Unfunded spending',v),200000);
+        close(row('Ending balance',{...v,years:2,rate:10}),97900);
+        close(run({...v,rate:-10,years:1}).cash![0],81000);
+        assert.throws(()=>run({...v,rate:-99}));
+      }
+    });
+  }
+});
