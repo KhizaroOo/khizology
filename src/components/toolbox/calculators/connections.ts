@@ -13,6 +13,15 @@ export interface Transfer {
   extended?: boolean;
 }
 export function connections(slug: string, v: Values, extended: boolean): Transfer[] {
+  if (slug === 'tile-calculator') {
+    const area = v.length * v.width - v.exclude;
+    if (area > 0 && area <= 1e9 && (!extended || v.grout > 0)) {
+      return [{slug:'grout-calculator',title:'Grout Calculator',
+        values: extended ? {area,length:v.x,width:v.y,joint:v.grout} : {area},
+        required:extended ? ['depth'] : ['length','width','joint','depth'],
+        reason:'Use net tiled area without cutting waste. Confirm the joint dimensions and filled depth.'}];
+    }
+  }
   if (slug === 'mpg-calculator' && mileage(v).us <= 1e9)
     return [{slug:'fuel-cost-calculator',title:'Fuel Cost & Trip Budget Calculator',values:{economy:mileage(v).us},required:['distance','price'],reason:'Measured economy is in US MPG. Choose the fuel units before entering trip distance and local price.'}];
   if (slug === 'apr-calculator')

@@ -7,6 +7,7 @@ const path = require('node:path');
 const dist = path.resolve(__dirname, '../dist');
 const origin = 'https://khizooology.com';
 const journeys = {
+  tile: ['grout'],
   mpg: ['fuel-cost'],
   apr: ['loan-comparison'],
   'time-card': ['overtime-pay'],
@@ -108,7 +109,7 @@ async function check(page, source, accepted) {
   await reset.click();
   await verify();
   const start = ({
-    'mortgage-overpayment-calculator': 175000, 'apr-calculator': 12000, 'mpg-calculator': 309, 'mortgage-affordability-calculator': 80000,
+    'heloc-calculator': 410000, 'mortgage-overpayment-calculator': 175000, 'apr-calculator': 12000, 'mpg-calculator': 309, 'mortgage-affordability-calculator': 80000,
     'voltage-drop-calculator': 110, 'retirement-drawdown-calculator': 250000,
     'fence-calculator': 57, 'mortgage-payment-calculator': 310000, 'auto-loan-calculator': 29000,
     'rent-vs-buy-calculator': 301000, 'insulation-calculator': 850,
@@ -129,7 +130,7 @@ async function check(page, source, accepted) {
     await copy.waitFor();
     const fields = copy.locator('input[type=number]');
     const values = await fields.evaluateAll(nodes => nodes.map(node => node.value));
-    assert(values.includes(target === 'fuel-cost' ? '31' : target === 'overtime-pay' && source === 'time-card-calculator' ? '7.7' : target === 'solar-savings' ? '0.25' : String(start+1)));
+    assert(values.includes(target === 'grout' ? String((start+1)*10) : target === 'fuel-cost' ? '31' : target === 'overtime-pay' && source === 'time-card-calculator' ? '7.7' : target === 'solar-savings' ? '0.25' : String(start+1)));
     await verify();
     for (const field of await fields.all()) {
       if (await field.inputValue() !== '') continue;
@@ -138,7 +139,8 @@ async function check(page, source, accepted) {
           if (parent.tagName === 'DETAILS') parent.open = true;
         }
       });
-      await field.fill('8');
+      const joint = target === 'grout' && /Joint width|Filled joint depth/.test(await field.evaluate(el => el.closest('label')?.textContent ?? ''));
+      await field.fill(joint ? '0.125' : '8');
     }
     await copy.locator('.calc-value').first().waitFor();
     expected.add(target + '-calculator');
@@ -171,7 +173,7 @@ async function check(page, source, accepted) {
   const browser = await chromium.launch();
   try {
     const slugs = fs.readdirSync(path.join(dist, 'toolbox')).filter(name => name.endsWith('-calculator'));
-    assert.equal(slugs.length, 60);
+    assert.equal(slugs.length, 70);
     for (const accepted of [true, false]) {
       const page = await browser.newPage({ serviceWorkers: 'block' });
       page.setDefaultTimeout(15000);

@@ -12,6 +12,7 @@ export interface ToolSeoContent {
   interpretation: string;
   limitations: string;
   faq?: readonly [string, string];
+  followUp?: readonly [string, string];
 }
 
 const familyInterpretation: Record<FamilyId, string> = {
@@ -205,6 +206,17 @@ function titleCasePhrase(phrase: string): string {
 const TOOL_TITLE_MAX = 65;
 const TOOL_TITLE_REVIEWED_MAX = 69;
 
+const followUps: Partial<Record<string, readonly [string, string]>> = {
+  'rental-yield-calculator': [
+    'What rental income do UK lenders want for a buy-to-let mortgage?',
+    'MoneyHelper gives 125% to 145% of the mortgage payment as an illustration. For a £1,000 payment that means £1,250 to £1,450 in monthly rent. Some lenders test interest at a higher rate and vary their criteria by borrower. This calculator estimates property returns. Check the lender’s own affordability test.',
+  ],
+  'freight-class-calculator': [
+    'Did freight classes change in 2025?',
+    'Yes. On July 19, 2025, many NMFC items moved to a 13-band density scale. Later updates also affect particular items. Confirm the current item before using a density estimate.',
+  ],
+};
+
 const toolQuestions: Partial<Record<string, readonly [string, string]>> = {
   'mortgage-payment-calculator': ["How does the Canadian fixed-rate convention affect monthly payments?","It converts a rate compounded twice a year to an equivalent monthly rate. Check which convention your lender uses. Amortization sets the repayment schedule. The mortgage term tells you when the agreement ends and how much may need refinancing."],
   'auto-loan-calculator': ["How does a trade-in with an unpaid loan affect my car payment?","An 8,000 trade-in with a 10,000 payoff leaves 2,000 to cover. If the lender rolls it into the loan, you pay interest on that amount too. Enter the actual financed tax and fees after any local credits."],
@@ -233,6 +245,16 @@ const toolQuestions: Partial<Record<string, readonly [string, string]>> = {
   'watts-to-amps-calculator': ["Why is my AC current higher than watts divided by volts?","At a power factor below one, divide by that factor as well. For balanced three-phase use line-to-line voltage and the square root of three."],
   'mpg-calculator': ["Can I average MPG readings from multiple fill-ups?","Add the distances and fuel amounts separately, then divide the totals. A simple average can be wrong when the fuel amounts differ."],
   'horsepower-calculator': ["Can I use peak torque and maximum RPM together?","Only when torque was measured at that same speed. Multiplying two unrelated peaks can overstate power."],
+  'freight-class-calculator': ["Does density determine my NMFC class?","Only if the commodity item uses this scale. Confirm the current item, handling restrictions and packaging with the carrier."],
+  'heloc-calculator': ["Can I borrow the entire amount of my equity?","The line is limited by existing secured debt and your selected ceiling. A lender can approve less or decline the application."],
+  'loan-to-value-calculator': ["Does reaching 80% automatically remove mortgage insurance?","No. This ratio uses the value entered. Original valuation, payment history and lender rules may also matter."],
+  'prorated-rent-calculator': ["Does the move-out day count?","This estimate includes it. If your lease ends before that day, enter the last chargeable day instead."],
+  'rental-yield-calculator': ["Why can cash flow be negative with positive yield?","Cap rate excludes financing. Debt payments can exceed the income left after operating costs."],
+  'dividend-calculator': ["Does the DRIP estimate assume share growth?","No. Each net payment buys fractional shares at the same price. Future payouts and prices may change."],
+  'grout-calculator': ["Should I include extra tiles bought for cuts?","Use only the area receiving grout. Enter a separate allowance for mixing and application losses."],
+  'asphalt-calculator': ["Is loose depth the same as compacted depth?","In the UK, asphalt is often called tarmac. Loose and compacted depths differ. Use the specified finished thickness and matching compacted density. Ask the supplier to confirm both."],
+  'npv-irr-calculator': ["Why is an IRR sometimes missing?","Several sign changes can create multiple roots. The calculator keeps NPV visible and skips ambiguous or out-of-range rates."],
+  'salary-increase-calculator': ["Can I enter my new hourly wage instead?","Select hourly and new gross pay. Use the same paid hours and weeks for both wages to isolate the rate change."],
   'apr-calculator': ["Why is my APR higher than my interest rate?","Included fees reduce net proceeds. The UK illustration also compounds the monthly rate for a year. Compare offers using the same convention and fee definitions."],
   'cubic-yard-calculator': ["How many bags of mulch are in a cubic yard?","One cubic yard is 27 cubic feet. At 2 cubic feet per bag that is 13.5 bags, so buy 14 whole bags before adding any allowance."],
   'retirement-drawdown-calculator': ["How long will savings last with fixed withdrawals?","Set spending growth to zero and choose a projection length. The result counts fully funded years within that window. Returns vary, so compare several scenarios before making decisions."],
@@ -318,6 +340,16 @@ const toolTitleQualifiers: Partial<Record<string, string>> = {
   'watts-to-amps-calculator': "kW, kVA & 3-Phase",
   'mpg-calculator': "US & UK MPG, L/100km & km/L",
   'horsepower-calculator': "HP to kW, PS & Torque",
+  'freight-class-calculator': "LTL Density & NMFC Bands",
+  'heloc-calculator': "Home Equity & Payment Jump",
+  'loan-to-value-calculator': "LTV Ratio & Equity",
+  'prorated-rent-calculator': "Move-In & Move-Out Costs",
+  'rental-yield-calculator': "Cap Rate & Cash Flow",
+  'dividend-calculator': "Yield, Income & Reinvestment",
+  'grout-calculator': "Tile Joints & Bag Count",
+  'asphalt-calculator': "Driveway Tons & Cost",
+  'npv-irr-calculator': "Cash Flows & Payback",
+  'salary-increase-calculator': "Raise Percentage & Pay Rise",
   'apr-calculator': "Loan Cost With Fees",
   'retirement-drawdown-calculator': "How Long Money Lasts",
   'pool-volume-calculator': "Gallons & Litres by Shape",
@@ -385,6 +417,7 @@ export function getToolSeo(tool: Tool, family: Family): ToolSeoContent {
   return {
     title: toolTitle(tool),
     faq: toolQuestions[tool.slug],
+    followUp: followUps[tool.slug],
     description: tool.seoDescription || tool.shortDescription,
     primaryProblem,
     relatedPhrases,
