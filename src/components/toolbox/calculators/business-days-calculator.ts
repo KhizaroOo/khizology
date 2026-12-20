@@ -1,20 +1,5 @@
-import { field, type Calculator, type Values } from "./measurement.ts";
-const date = (
-  key: string,
-  label: string,
-  n: number,
-  visible?: (v: Values) => boolean,
-) =>
-  field(key, label, n, "", {
-    kind: "date",
-    integer: true,
-    min: -25567,
-    max: 2932896,
-    visible,
-  });
-const day = (year: number, month: number, date: number) =>
-  Date.UTC(year, month - 1, date) / 86400000;
-const weekday = (n: number) => (((n + 4) % 7) + 7) % 7;
+import { field, type Calculator } from "./measurement.ts";
+import { date, day, weekday } from "./calendar.ts";
 const first = day(2026, 1, 1);
 const lastSupported = day(2027, 12, 31);
 const calendars = ["None", "US federal", "England and Wales", "Scotland"];

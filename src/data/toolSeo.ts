@@ -12,6 +12,7 @@ export interface ToolSeoContent {
   interpretation: string;
   limitations: string;
   faq?: readonly [string, string];
+  questions?: readonly (readonly [string, string, string])[];
   followUp?: readonly [string, string];
 }
 
@@ -236,6 +237,16 @@ const toolQuestions: Partial<Record<string, readonly [string, string]>> = {
   'voltage-drop-calculator': ["What is the voltage drop formula?","For a DC pair, multiply current by the resistance of both conductors together. Balanced three-phase uses the square root of three times current times one-way resistance here. This model omits reactance."],
   'commission-calculator': ["How is tiered commission calculated?","Apply each rate to sales within its band. Add the amounts, apply your personal share and add base pay once. Plans that reprice all sales at the highest rate work differently."],
   'pallet-calculator': ["How many boxes fit on a pallet?","Count complete cartons along both edges and multiply by the number of layers. Compare the rotated grid and cap the result by payload. Mixed patterns may fit more. Verify stability separately."],
+  'time-calculator': ["How do I convert minutes to decimal hours?","Divide minutes by 60, then add the whole hours. A duration of 1:30:00 is 1.5 hours."],
+  'grade-calculator': ["What do I need on my final to get an A?","Set your target to the A cutoff and enter completed work. The required average applies to the final alone only if it accounts for the entire remaining weight."],
+  'gpa-calculator': ["What is the difference between weighted and unweighted GPA?","Both use course credits here. The weighted term result also includes your selected course bonuses. Check the scale your school uses before entering prior GPA."],
+  'percentage-calculator': ["How do I calculate a percentage increase?","Subtract the original from the new amount and divide by the original. Multiply by 100. A zero starting amount has no defined relative increase."],
+  'pace-calculator': ["How do I calculate my running pace?","Divide elapsed time by distance. Choose the same unit for both comparisons. A mile covers 1.609344 kilometres."],
+  'sample-size-calculator': ["How many survey responses do I need?","Choose the confidence and margin you need. Use 50% for an unknown share. The invitation estimate depends on participation and cannot correct a biased sample."],
+  'aspect-ratio-calculator': ["What size is 16:9 at 1080 pixels high?","Multiply 1080 by 16 and divide by 9. The matching width is 1920 pixels."],
+  'scale-calculator': ["What does a quarter inch to one foot mean?","A foot is 12 inches. Dividing 12 by 0.25 gives 48, so this is a 1:48 drawing."],
+  'cups-to-grams-calculator': ["How many grams is one cup of flour?","The example uses 120 grams per US cup of all-purpose flour. Packing, flour type and cup volume affect the weight. Choose Custom for a measured value."],
+  'date-calculator': ["Should I include the end date?","Include it to count every date attended, such as Monday through Friday. Exclude it for elapsed days, such as the number of nights before checkout."],
   'budget-calculator': ["Do I have to follow the 50/30/20 rule?","No. It is a starting point. Edit the needs and wants shares to reflect your circumstances. The remainder becomes your savings and extra debt target."],
   'mortgage-affordability-calculator': ["Is the estimated price a mortgage approval?","No. The Canadian scenario tests the higher of 5.25% and contract rate plus two percentage points. The US ratios and UK multiple are examples. Actual eligibility varies."],
   'mortgage-overpayment-calculator': ["Is a 10% overpayment always free of charges?","No. The example allowance uses each loan year’s opening balance. Check your agreement for the actual limit, reset date and early repayment charge."],
@@ -331,6 +342,16 @@ const toolTitleQualifiers: Partial<Record<string, string>> = {
   'voltage-drop-calculator': "Wire Size & Distance",
   'commission-calculator': "Flat, Tiered & Target Pay",
   'pallet-calculator': "Boxes per Pallet, Layers & CBM",
+  'time-calculator': "Add Hours & Find Duration",
+  'grade-calculator': "Weighted Grade & Final Exam",
+  'gpa-calculator': "Weighted, Unweighted & Cumulative",
+  'percentage-calculator': "Percent Of, Increase & Change",
+  'pace-calculator': "Running Pace per Mile & Km, Splits",
+  'sample-size-calculator': "Survey Margin of Error",
+  'aspect-ratio-calculator': "16:9, 4:5 & Resize",
+  'scale-calculator': "Drawing & Model Scale",
+  'cups-to-grams-calculator': "Flour, Sugar & Butter",
+  'date-calculator': "Days Between Dates & Add Days",
   'budget-calculator': "50/30/20 Needs, Wants & Savings",
   'mortgage-affordability-calculator': "US, Canada & UK",
   'mortgage-overpayment-calculator': "Time & Interest Saved",
@@ -418,6 +439,13 @@ export function getToolSeo(tool: Tool, family: Family): ToolSeoContent {
     title: toolTitle(tool),
     faq: toolQuestions[tool.slug],
     followUp: followUps[tool.slug],
+    questions: tool.slug === 'percentage-calculator' ? [
+      ['percent-of', 'How much is 20% of 150?', 'Multiply 150 by 0.20 to get 30.'],
+      ['part-as-percent', 'What percent is X of Y?', 'Divide X by Y and multiply by 100. For example, 30 out of 120 is 25%.'],
+      ['undo-increase', 'How do I reverse a percentage increase?', 'Divide by one plus the increase as a decimal. A total of 120 after a 20% increase started at 100.'],
+      ['undo-discount', 'How do I find the price before a discount?', 'Divide the reduced price by the share left. At 20% off, divide 80 by 0.8 to recover 100.'],
+      ['percentage-points', 'How do percentage points differ from percent change?', 'Going from 20% to 25% adds five percentage points. Relative to the original 20%, the increase is 25%.'],
+    ] : undefined,
     description: tool.seoDescription || tool.shortDescription,
     primaryProblem,
     relatedPhrases,

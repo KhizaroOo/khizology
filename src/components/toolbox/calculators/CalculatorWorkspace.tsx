@@ -26,9 +26,15 @@ const currencies = ['USD', 'CAD', 'GBP', 'EUR', 'AUD', 'NZD'];
 const number = new Intl.NumberFormat('en', { maximumFractionDigits: 3 });
 
 function clock(n:number) {return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function elapsed(seconds:number) {
+  const n = Math.round(Math.abs(seconds));
+  const pad = (value:number) => String(value).padStart(2, '0');
+  return (seconds < 0 ? '−' : '') + pad(Math.floor(n/3600)) + ':' + pad(Math.floor(n/60)%60) + ':' + pad(n%60);
+}
 function day(n:number){return new Date(n*86400000).toISOString().slice(0,10)}
 function display(row: Row, metric: boolean, currency: string) {
   const [, value, unit] = row;
+  if(unit==='hms') return elapsed(value);
   if(unit==='date') return day(value);
   if(unit==='duration') return clock(value);
   if (value === 1 && (unit === 'days' || unit === 'hours')) return '1 ' + unit.slice(0, -1);
@@ -90,6 +96,17 @@ export default function CalculatorWorkspace({
   const [message, setMessage] = useState('');
   const [inputNotice, setInputNotice] = useState('');
   const edited = useRef(false);
+  useEffect(() => {
+    if (slug !== 'percentage-calculator') return;
+    const modes = ['percent-of', 'part-as-percent', 'percent-change', 'undo-increase', 'undo-discount', 'percentage-points'];
+    const selectMode = () => {
+      const mode = modes.indexOf(location.hash.slice(1)) + 1;
+      if (mode) setDraft(current => ({...current, mode: {text:String(mode), metric:false}}));
+    };
+    selectMode();
+    window.addEventListener('hashchange', selectMode);
+    return () => window.removeEventListener('hashchange', selectMode);
+  }, [slug]);
   const values = Object.fromEntries(
     [...spec.fields, ...(plan?.fields ?? [])].map((f) => {
       const entry = draft[f.key];
@@ -142,6 +159,10 @@ export default function CalculatorWorkspace({
     const change = (text: string) => {
       edited.current = true;
       const next = { ...draft, [f.key]: { text, metric, fuelMode: isFuel ? fuelMode : undefined } };
+      if (slug === 'gpa-calculator') {
+        if (f.key.startsWith('letter') && text !== '-1') next['points' + f.key.slice(6)] = {text, metric:false};
+        if (f.key.startsWith('points')) next['letter' + f.key.slice(6)] = {text:'-1', metric:false};
+      }
       if (slug === 'watts-to-amps-calculator') {
         if (f.key === 'preset' && Number(text)) {
           next.volts = { text, metric: false };
@@ -195,8 +216,8 @@ export default function CalculatorWorkspace({
             ))}
           </select>
         ) : f.kind ? (
-          <input type={f.kind} min={f.kind==='date'?'1900-01-01':undefined} max={f.kind==='date'?'9999-12-31':undefined}
-            value={!Number.isFinite(values[f.key])?'':f.kind==='date'?day(values[f.key]):clock(values[f.key])}
+          <input type={f.kind} step={slug === 'time-calculator' ? 1 : undefined} min={f.kind==='date'?'1900-01-01':undefined} max={f.kind==='date'?'9999-12-31':undefined}
+            value={!Number.isFinite(values[f.key])?'':f.kind==='date'?day(values[f.key]):slug === 'time-calculator' ? elapsed(values[f.key]*60) : clock(values[f.key])}
             onChange={e=>change(e.target.value ? String(e.target.valueAsNumber/(f.kind==='date'?86400000:60000)) : '')}/>
         ) : (
           <input

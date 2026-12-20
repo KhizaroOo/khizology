@@ -72,6 +72,52 @@ async function check(page, source, accepted) {
     assert.equal(await input.inputValue(), '230');
     await verify();
   }
+  if (source === 'time-calculator') {
+    const end = page.locator('astro-island:not([ssr]) .calc-fields input[type=time]').last();
+    await end.waitFor();
+    await verify();
+    await end.fill('01:15:30');
+    expected.add(source);
+    await verify();
+    await end.fill('01:15:40');
+    await verify();
+    return;
+  }
+  if (source === 'gpa-calculator' || source === 'cups-to-grams-calculator') {
+    await input.waitFor();
+    await verify();
+    const gpa = source === 'gpa-calculator';
+    const select = page.getByRole('combobox', { name: gpa ? 'Course 1 grade' : 'Ingredient', exact: true });
+    const points = page.getByRole('spinbutton', { name: gpa ? /Course 1 points/ : /Grams per US customary cup/ });
+    await select.selectOption(gpa ? '3.3' : '6');
+    expected.add(source);
+    assert.equal(await points.inputValue(), gpa ? '3.3' : '213');
+    await verify();
+    await points.fill(gpa ? '3.4' : '220');
+    if (gpa) assert.equal(await select.inputValue(), '-1');
+    else {
+      await select.selectOption('7');
+      assert.equal(await points.inputValue(), '113');
+      await select.selectOption('6');
+      assert.equal(await points.inputValue(), '220');
+    }
+    await verify();
+    await page.getByRole('button', {name:'Reset example'}).first().click();
+    assert.equal(await points.inputValue(), gpa ? '4' : '120');
+    await verify();
+  }
+  if (source === 'date-calculator') {
+    const end = page.locator('astro-island:not([ssr]) .calc-fields input[type=date]').last();
+    await end.waitFor();
+    await verify();
+    await end.fill('2026-04-02');
+    expected.add(source);
+    await verify();
+    await page.getByRole('combobox',{name:'Task',exact:true}).selectOption('2');
+    await input.fill('60');
+    await verify();
+    return;
+  }
   if (source === 'business-days-calculator') {
     await input.fill('1');
     const holiday = page.getByLabel('Holiday 1', { exact: true });
@@ -109,6 +155,7 @@ async function check(page, source, accepted) {
   await reset.click();
   await verify();
   const start = ({
+    'gpa-calculator': 3, 'grade-calculator': 81, 'pace-calculator': 1,
     'heloc-calculator': 410000, 'mortgage-overpayment-calculator': 175000, 'apr-calculator': 12000, 'mpg-calculator': 309, 'mortgage-affordability-calculator': 80000,
     'voltage-drop-calculator': 110, 'retirement-drawdown-calculator': 250000,
     'fence-calculator': 57, 'mortgage-payment-calculator': 310000, 'auto-loan-calculator': 29000,
@@ -173,7 +220,7 @@ async function check(page, source, accepted) {
   const browser = await chromium.launch();
   try {
     const slugs = fs.readdirSync(path.join(dist, 'toolbox')).filter(name => name.endsWith('-calculator'));
-    assert.equal(slugs.length, 70);
+    assert.equal(slugs.length, 80);
     for (const accepted of [true, false]) {
       const page = await browser.newPage({ serviceWorkers: 'block' });
       page.setDefaultTimeout(15000);

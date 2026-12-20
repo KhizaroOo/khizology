@@ -370,9 +370,15 @@ const jsonLd = pageSchema({
                 <p>{seo.limitations}</p>
               </section>
               {[seo.faq, seo.followUp].map(item => item && (
-                <section>
+                <section id={tool.slug === 'percentage-calculator' ? 'percent-change' : undefined}>
                   <h3>{item[0]}</h3>
                   <p>{item[1]}</p>
+                </section>
+              ))}
+              {seo.questions?.map(([anchor, question, answer]) => (
+                <section id={anchor}>
+                  <h3>{question}</h3>
+                  <p>{answer}</p>
                 </section>
               ))}
             </div>

@@ -32,7 +32,7 @@ export const units = {
 
 export type Unit =
   'kW' | 'kVA' | 'VA' | 'rpm' | 'US mpg' | 'UK mpg' | 'km/L' | 'L/100 km' | 'km' | 'L' | 'hp' | 'PS' |
-  keyof typeof units | 'duration' | 'date' | 'mm' | 'in' | 'min' | 'V' | 'A' | 'mm²' | 'm³' | 'Ω' | 'ppm/K' | '%' | 'money' | 'kWh' | 'W' | 'h/day' | 'kWh/year' | '/kWh' | 'days' | '×' | 'months' | 'hours' | 'years' | 'BTU/h' | 'board ft' | '';
+  keyof typeof units | 'duration' | 'hms' | 'date' | 'mm' | 'in' | 'min' | 'V' | 'A' | 'mm²' | 'm³' | 'Ω' | 'ppm/K' | '%' | 'money' | 'kWh' | 'W' | 'h/day' | 'kWh/year' | '/kWh' | 'days' | '×' | 'months' | 'hours' | 'years' | 'BTU/h' | 'board ft' | '';
 export interface Field {
   key: string;
   label: string;

@@ -893,3 +893,111 @@ assert.deepEqual(connections('tile-calculator',{...v,exclude:0},true)[0].values,
 assert.equal(connections('tile-calculator',{...v,grout:0},true).length,0)
 })
 });
+
+describe('CAL-071 calendar days', async () => {
+  const spec = (await import('../src/components/toolbox/calculators/date-calculator.ts')).default;
+  const d = (s:string) => Date.parse(s + 'T00:00:00Z') / 86400000;
+  const run = (v:Values) => estimate(spec,{mode:1,start:d('2024-02-28'),end:d('2024-03-01'),inclusive:0,offset:1,...v});
+  it('counts leap days, equal dates and DST weekends', () => {
+    close(run({}).headline[1],2);
+    close(run({inclusive:1,end:d('2024-02-28')}).headline[1],1);
+    close(run({start:d('2024-03-09'),end:d('2024-03-11')}).headline[1],2);
+    assert.throws(()=>run({end:d('2023-02-28')}));
+  });
+  it('shifts across years and rejects unsupported dates', () => {
+    close(run({mode:2}).headline[1],d('2024-02-29'));
+    close(run({mode:3,start:d('2026-01-01')}).headline[1],d('2025-12-31'));
+    assert.throws(()=>run({mode:3,start:d('1900-01-01')}));
+  });
+  it('distinguishes ISO week-years and month-end spans', () => {
+    const r = run({start:d('2020-12-01'),end:d('2021-01-01')});
+    close(r.rows.find(row=>row[0]==='ISO week')![1],53);
+    close(r.rows.find(row=>row[0]==='ISO week-year')![1],2020);
+    close(run({start:d('2024-01-31'),end:d('2024-02-29')}).rows.find(row=>row[0]==='Additional months')![1],1);
+  });
+});
+
+describe('Batch 08 · conversions and planning decisions', async () => {
+  for (const id of ["time","grade","gpa","percentage","pace","sample-size","aspect-ratio","scale","cups-to-grams"]) {
+    const slug = id+'-calculator';
+    const spec: Calculator = (await import('../src/components/toolbox/calculators/'+slug+'.ts')).default;
+    const defaults = Object.fromEntries(spec.fields.map(f=>[f.key,f.initial]));
+    const run = (v:Values={}) => estimate(spec,{...defaults,...v});
+    const result = (v:Values={}) => run(v).headline[1];
+    const row = (label:string,v:Values={}) => run(v).rows.find(r=>r[0]===label)![1];
+    it(id+' has one route, a valid example and rejects missing input',()=>{
+      assert.equal(activeTools.filter(t=>t.slug===slug&&t.family==='calculators').length,1);
+      assert.ok(Number.isFinite(result()));
+      assert.throws(()=>run({[spec.fields[0].key]:NaN}));
+    });
+    it(id+' reference scenarios and boundaries',()=>{
+      switch(id){
+        case 'time':
+          close(result(),9900);
+          close(result({clock0:1439+59/60,clock1:0}),1);
+          close(result({clock0:0,clock1:0}),0);
+          close(result({mode:2}),12600);
+          close(result({mode:3,hours1:0}),-3600);
+          close(result({mode:4,count:3,hours1:24}),96300);
+          assert.throws(()=>result({mode:4,seconds1:60}));break;
+        case 'grade':
+          close(result(),59/.7);
+          close(row('Required average on remaining work'),100*26/30);
+          assert.match(run({target:100}).action,/fall short/);
+          assert.match(run({weight1:60,target:80}).action,/enough/);
+          assert.throws(()=>result({weight1:61}));
+          assert.throws(()=>result({A:75}));break;
+        case 'gpa':
+          close(result(),3.5);
+          close(result({level0:1,level1:2}),4.25);
+          close(result({prior:6,gpa:2.5}),3);
+          close(row('Next term GPA needed',{target:3.5}),3.5);
+          assert.throws(()=>result({credits0:0}));break;
+        case 'percentage':
+          close(result(),40);close(result({mode:2}),25);
+          close(result({mode:3,after:150}),-25);
+          close(row('Change to return to original',{mode:3,after:160}),25);
+          close(row('Change to return to original',{mode:3,after:250}),-20);
+          assert.equal(run({mode:3,after:0}).rows.length,1);
+          close(result({mode:4}),100);close(result({mode:5}),150);
+          close(result({mode:6}),5);close(row('Relative change',{mode:6}),25);
+          assert.equal(run({mode:6,a:0}).rows.length,0);
+          assert.throws(()=>result({mode:5,rate:100}));break;
+        case 'pace':
+          close(result(),300);close(row('Pace per mile'),482.8032);
+          close(row('Planned · first half'),780);
+          close(result({mode:2,race:42.195}),12658.5);
+          close(result({mode:3,unit:2}),5);
+          close(result({mode:1,race:0,unit:2,distance:1}),1500/1.609344);
+          assert.throws(()=>result({mode:3,pm:0}));break;
+        case 'sample-size':
+          close(result(),385);close(row('Invitations at assumed rate'),963);
+          close(result({population:1000}),278);
+          close(result({mode:2}),4.9);close(result({mode:2,population:400}),0);
+          close(result({population:1}),1);
+          assert.throws(()=>result({mode:2,population:399}));break;
+        case 'aspect-ratio':
+          close(result(),720);close(result({mode:2,side:1080}),1920);
+          close(result({ratio:2,side:1080}),1350);
+          assert.match(run({w:2560,h:1080}).action,/64:27/);
+          assert.throws(()=>result({w:0}));break;
+        case 'scale':
+          close(result()*25.4,60.96);close(result({mode:2,preset:48,paper:.25}),1);
+          close(result({mode:3}),50);close(result({preset:.5}),240);
+          assert.throws(()=>result({mode:3,paper:0}));break;
+        case 'cups-to-grams':
+          close(result(),120);close(result({system:2}),120*250/236.5882365);
+          close(result({unit:4,amount:120}),1);
+          for (const [food,g] of [[6,213],[7,113],[8,227]]) close(result({food}),g);
+          close(result({food:6,weight6:220,amount:2}),440);
+          close(result({food:7,weight7:115,unit:4,amount:230}),2);
+          close(result({food:8,weight8:240,system:2}),240*250/236.5882365);
+          assert.throws(()=>result({food:6,weight6:0}));
+          close(result({system:3,unit:2,food:5}),20);
+          close(result({food:0,custom:125}),125);
+          close(result({unit:5,amount:120/28.349523125}),1);
+          assert.throws(()=>result({food:0,custom:0}));break;
+      }
+    });
+  }
+});
