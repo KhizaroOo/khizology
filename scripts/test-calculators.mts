@@ -820,3 +820,76 @@ describe('Batch 06 independent reference cases', async () => {
     close(concreteRow(project('cubic-yard',{...v,bag:3,density:1000/0.45359237}),'Whole bags'),40);
   })
 })
+
+describe('Batch 07 regional and decision checks',async()=>{
+for(const id of ["freight-class","heloc","loan-to-value","prorated-rent","rental-yield","dividend","grout","asphalt","npv-irr","salary-increase"]){
+ const slug=id+'-calculator';
+ const spec:Calculator=(await import('../src/components/toolbox/calculators/'+slug+'.ts')).default;
+ const defaults=Object.fromEntries(spec.fields.map(f=>[f.key,f.initial]));
+ const run=(v:Values={})=>estimate(spec,{...defaults,...v});
+ const value=(v:Values={})=>run(v).headline[1];
+ const row=(label:string,v:Values={})=>run(v).rows.find(x=>x[0]===label)![1];
+ it(id+' has one active route and rejects invalid required input',()=>{
+ assert.equal(activeTools.filter(t=>t.slug===slug&&t.family==='calculators').length,1);
+ assert.ok(Number.isFinite(value()));
+ assert.throws(()=>run({[spec.fields[0].key]:-1}));
+ });
+ it(id+' reference cases',()=>{
+ switch(id){
+ case 'freight-class':{
+ const bands=[400,300,250,175,125,100,92.5,85,70,65,60,55,50];
+ [1,2,4,6,8,10,12,15,22.5,30,35,50].forEach((x,i)=>{
+ const unit={length:12,width:12,height:12,tare:0};
+ close(value({...unit,weight:x}),bands[i+1]);
+ close(value({...unit,weight:x-.00001}),bands[i]);});
+ close(value({count:2}),92.5);close(row('Shipment weight',{count:2}),1000);break}
+ case 'heloc':
+ close(value(),120000);close(value({region:2,balance:0,cap:95}),260000);
+ close(value({region:2,cap:95}),120000);close(value({balance:450000}),0);
+ close(row('Repayment per month',{rate:0,years:10,draw:12000}),100);
+ close(row('Interest only per month',{rate:6}),250);break;
+ case 'loan-to-value':
+ close(value(),85);close(row('Paydown to target'),15000);close(value({mode:2,amount:45000,cash:30000}),95);
+ assert.throws(()=>run({mode:2,amount:400000}));break;
+ case 'prorated-rent':{
+ const when=Date.UTC(2024,1,29)/86400000;
+ close(value({when,rent:2900}),100);close(value({when,mode:2,basis:2}),1500);
+ close(value({when,basis:3}),50);close(value({when,basis:2}),18000/365);
+ close(value({when:Date.UTC(2026,11,31)/86400000}),1500/31);break}
+ case 'rental-yield':{
+ const v={value:200000,rent:1500,vacancy:0,fee:0,cost:6000};
+ close(value(v),6);close(row('Monthly cash flow',{...v,payment:1200}),-200);
+ close(value({...v,vacancy:100}),-3);break}
+ case 'dividend':
+ close(value({tax:15}),170);close(value({mode:2,yield:4}),200);
+ close(row('Reinvested portfolio',{freq:1,years:2}),5408);close(value({tax:100}),0);break;
+ case 'grout':{
+ const v={area:10/factor('area',true),length:200/25.4,width:200/25.4,joint:2/25.4,depth:5/25.4,density:1.6,waste:0,bag:1.6/.45359237};
+ close(row('Before allowance',v)*.45359237,1.6);close(value(v),1);
+ assert.throws(()=>run({joint:12}));break}
+ case 'asphalt':
+ close(value({length:100,width:10,depth:3,waste:0}),18.125);
+ close(factor('ton',true)*factor('tonPrice',true),1);
+ close(row('Mix cost',{length:12,width:10,depth:1,base:1,density:100,waste:0}),100);break;
+ case 'npv-irr':{
+ const v={count:1,cost:1000,rate:10,flow1:1100};
+ close(value(v),0);close(row('IRR',v),10);
+ close(row('XIRR',{...v,dated:1,date0:20000,date1:20730,flow1:1210}),10);
+ close(row('IRR',{...v,flow1:800}),-20);
+ assert.throws(()=>run({...v,dated:1,date0:1,date1:1}));
+ const multi=run({cost:100,count:2,flow1:230,flow2:-132});
+ assert.match(multi.action,/ambiguous/);assert.ok(!multi.rows.some(([x])=>x==='IRR'));break}
+ case 'salary-increase':
+ close(value(),52500);close(row('Real annual change'),200/103);
+ close(row('Annual gross pay',{mode:2,period:5,old:20,next:22,hours:35,weeks:48}),36960);
+ close(row('Pay rise',{mode:2,next:45000}),-10);break;
+ }
+ });
+}
+it('Tile passes installed area and optional joint dimensions only',()=>{
+const v={length:10,width:8,exclude:4,waste:15,x:10,y:5,grout:.125};
+assert.deepEqual(connections('tile-calculator',v,false)[0].values,{area:76});
+assert.deepEqual(connections('tile-calculator',{...v,exclude:0},true)[0].values,{area:80,length:10,width:5,joint:.125});
+assert.equal(connections('tile-calculator',{...v,grout:0},true).length,0)
+})
+});

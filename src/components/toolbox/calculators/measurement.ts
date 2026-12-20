@@ -1,5 +1,8 @@
 // Store dimensions in US customary units; convert only at the display boundary.
 export const units = {
+  ton: ['US tons','tonnes',0.90718474],
+  tonPrice: ['/US ton','/tonne',1/0.90718474],
+  pcf: ['lb/ft³','kg/m³',0.45359237/0.3048**3],
   speed: ['mph','km/h',1.609344],
   revs: ['rev/mi','rev/km',1/1.609344],
   resistance: ['h·ft²·°F/Btu', 'm²·K/W', 0.1761101838],
