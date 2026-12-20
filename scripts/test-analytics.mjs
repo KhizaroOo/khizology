@@ -78,8 +78,12 @@ assert.match(noticeCopy, /If you accept[\s\S]*referrals from selected public web
 for (const [referrer, expected] of [
   ['https://www.google.com/search?q=NEVER_SEND#private', 'https://www.google.com/'],
   ['https://www.bing.com/search?q=NEVER_SEND', 'https://www.bing.com/'],
-  ...['chatgpt.com', 'claude.ai', 'gemini.google.com', 'copilot.microsoft.com', 'copilot.com', 'perplexity.ai', 'news.ycombinator.com', 'dev.to', 'peerlist.io', 'producthunt.com', 'medium.com', 'hashnode.com', 'threads.net', 'tiktok.com', 'discord.com', 'discordapp.com', 'l.facebook.com', 'lm.facebook.com', 'l.instagram.com'].map(host => [`https://${host}/private-project?prompt=NEVER_SEND#private`, `https://${host}/`]),
+  ...['chatgpt.com', 'claude.ai', 'gemini.google.com', 'copilot.microsoft.com', 'copilot.com', 'perplexity.ai', 'news.ycombinator.com', 'dev.to', 'peerlist.io', 'producthunt.com', 'alternativeto.net', 'indiehackers.com', 'uneed.best', 'medium.com', 'hashnode.com', 'threads.net', 'tiktok.com', 'discord.com', 'discordapp.com', 'l.facebook.com', 'lm.facebook.com', 'l.instagram.com'].map(host => [`https://${host}/private-project?prompt=NEVER_SEND#private`, `https://${host}/`]),
   ['https://www.copilot.com/chats/private-project?prompt=NEVER_SEND#private', 'https://www.copilot.com/'],
+  ['https://www.indiehackers.com/post/NEVER_SEND?draft=1', 'https://www.indiehackers.com/'],
+  ['https://uneed.best.private.example/NEVER_SEND', ''],
+  ['https://private.alternativeto.net/NEVER_SEND', ''],
+  ['https://example@indiehackers.com/NEVER_SEND', ''],
   ['https://copilot.com.private.example/NEVER_SEND', ''],
   ['https://private.copilot.com/NEVER_SEND', ''],
   ['https://user:NEVER_SEND@copilot.com/', ''],

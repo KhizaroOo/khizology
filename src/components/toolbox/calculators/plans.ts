@@ -1,3 +1,4 @@
+import { yardArea } from './cubic-yard-calculator.ts';
 import { concreteOffers, concreteQuoteGroups, concreteSectionVolume, concreteShapeChoices, extraConcreteSections } from './concrete-purchase.ts';
 import {
   field,
@@ -381,9 +382,12 @@ export const plans: Record<string, Plan> = {
     },
   },
   'cubic-yard-calculator': {
-    title: 'Plan bulk deliveries by weight',
+    title: 'Compare bulk deliveries and bags',
     fields: [
-      shape,
+      field('material','Material · loads example density',0,'',{zero:true,choices:[[0,'Custom'],[1,'Gravel'],[2,'Topsoil'],[3,'Mulch'],[4,'Sand'],[5,'Crushed stone'],[6,'Pea gravel']]}),
+      field('bag','Bag size',1,'',{choices:[[1,'2 cubic feet'],[2,'3 cubic feet'],[3,'25 kg'],[4,'1 metric tonne'],[5,'50 litres']]}),
+      optional('bagPrice','Price per bag (0 skips cost)','money'),
+      optional('bagFee','Delivery for all bags','money'),
       ...second,
       field('thickness', 'Second depth', 3, 'smallLength'),
       field('density', 'Supplier bulk density', 2000, 'density'),
@@ -394,10 +398,10 @@ export const plans: Record<string, Plan> = {
       optional('altFee', 'Second fee per trip', 'money', 85),
     ],
     notes:
-      'One bulk material. Enter actual wet or dry density as supplied. Each load is capped by the smaller of volume and payload divided by density. Whole trips, no minimum charge.',
+      'Selecting a material replaces density with an illustrative value. Enter supplier density for actual moisture and packing. Bags use loose volume or mass divided by density. Each load is capped by the smaller of volume and payload divided by density. Whole trips, no minimum charge.',
     calculate(v) {
       const order =
-        ((v.length * v.width * v.depth * v.shape + secondArea(v) * v.thickness) * (1 + v.waste / 100)) / 324;
+        ((yardArea(v) * v.depth + secondArea(v) * v.thickness) * (1 + v.waste / 100)) / 324;
       const cap = Math.min(v.capacity, v.payload / v.density),
         other = Math.min(v.alternate, v.altWeight / v.density);
       const a = wholePacks(order / cap), b = wholePacks(order / other);
@@ -414,10 +418,18 @@ export const plans: Record<string, Plan> = {
             mixed = { first, second, cost };
         }
       }
+      const yieldYards = [0,2/27,3/27,25/0.45359237/v.density,1000/0.45359237/v.density,0.05/0.9144**3][v.bag];
+      const bags = wholePacks(order/yieldYards);
+      const bulk = order*v.price + Math.min(v.trip*a,v.altFee*b,mixed?.cost??Infinity);
+      const delta = bags*v.bagPrice+v.bagFee-bulk;
       return {
         headline: ['Volume to order', order, 'volume'],
         rows: [
           ['Estimated weight', order * v.density, 'weight'],
+          ['Whole bags',bags,''],
+          ['Excess in bags',Math.max(0,bags*yieldYards-order),'volume'],
+          ['Lowest bulk cost checked',bulk,'money'],
+          ...(v.bagPrice ? [['Delivered bag cost',bags*v.bagPrice+v.bagFee,'money'],['Bags minus bulk',delta,'money']] as Row[]:[]),
           ['First load limit', cap, 'volume'],
           ['First trips', a, ''],
           ['Second load limit', other, 'volume'],
@@ -449,7 +461,7 @@ export const plans: Record<string, Plan> = {
             ['Trips', a * v.trip, 'money'],
           ],
         },
-        action: (mixed ? 'Mixing the two vehicles gives the lowest entered delivery cost.' : v.trip * a === v.altFee * b ? 'Both vehicle plans tie at the entered fees.' : best + ' has the lower entered delivery cost.') +
+        action: (v.bagPrice ? Math.abs(delta)<0.005?'Bag and checked bulk costs tie. ':delta<0?'Bags cost less than the bulk plans checked. ':'Bulk costs less than bags. ':'Enter a bag price to compare costs. ') + (mixed ? 'Mixing the two vehicles gives the lowest entered delivery cost.' : v.trip * a === v.altFee * b ? 'Both vehicle plans tie at the entered fees.' : best + ' has the lower entered delivery cost.') +
           (searchLimit > 10000 ? ' Mixed plans were skipped above the 10,000-trip search limit.' : '') +
           ' Confirm density, per-trip fees and vehicle limits before booking.',
       };

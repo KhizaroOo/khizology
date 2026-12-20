@@ -58,8 +58,10 @@ export default function CalculatorWorkspace({
   const [link, setLink] = useState<Snapshot | null>(null);
   const spec = models['./' + slug + '.ts'];
   const isVat = slug === 'uk-vat-calculator';
-  const fixedCurrency = isVat ? 'GBP' : slug === 'canada-sales-tax-calculator' ? 'CAD' : undefined;
-  const [currency, setCurrency] = useState(snapshot?.currency ?? fixedCurrency ?? 'USD');
+  const isGST = slug === 'gst-calculator';
+  const fixedCurrency = isGST ? 'AUD' : slug === 'sales-tax-calculator' ? 'USD' : isVat ? 'GBP' : slug === 'canada-sales-tax-calculator' ? 'CAD' : undefined;
+  const defaultCurrency = fixedCurrency ?? (slug === 'mortgage-overpayment-calculator' ? 'GBP' : 'USD');
+  const [currency, setCurrency] = useState(snapshot?.currency ?? defaultCurrency);
   const isFuel = slug === 'fuel-cost-calculator';
   const isPay = slug === 'hourly-to-salary-calculator';
   const [fuelMode, setFuelMode] = useState<FuelMode>('us');
@@ -122,16 +124,53 @@ export default function CalculatorWorkspace({
   function renderField(f: Field) {
     if (f.visible && !f.visible(values)) return null;
     const unit = f.choices ? '' : isFuel ? fuelLabel(f.unit, fuelMode, currency) : unitLabel(f.unit, metric, currency);
-    const label = isPay && f.key === 'rate' && values.basis === 1 ? 'Annual salary' : f.label;
+    let label = isPay && f.key === 'rate' && values.basis === 1 ? 'Annual salary' : f.label;
+    if (slug === 'mpg-calculator' && /^(miles|fuel)\d/.test(f.key)) {
+      const pair = [[],['mi','US gal'],['mi','UK gal'],['km','L'],['mi','L']][values.units];
+      label += ' (' + pair[f.key.startsWith('miles') ? 0 : 1] + ')';
+    }
+    if (slug === 'cubic-yard-calculator') {
+      if (f.key === 'length' && values.shape === 2) label = 'Diameter';
+      if (f.key === 'width' && values.shape === 0.5) label = 'Perpendicular height';
+    }
     const entry = draft[f.key];
     const converted = isFuel ? fuelValue(values[f.key], f.unit, fuelMode, false) : values[f.key] * factor(f.unit, metric);
-    const value =
+    const value = !entry && !Number.isFinite(values[f.key]) ? '' :
       entry && ((isFuel ? entry.fuelMode === fuelMode : entry.metric === metric) || !scaled(f.unit) || !Number.isFinite(values[f.key]))
         ? entry.text
         : String(Number(converted.toPrecision(8)));
     const change = (text: string) => {
       edited.current = true;
       const next = { ...draft, [f.key]: { text, metric, fuelMode: isFuel ? fuelMode : undefined } };
+      if (slug === 'watts-to-amps-calculator') {
+        if (f.key === 'preset' && Number(text)) {
+          next.volts = { text, metric: false };
+          next.model = { text: [208, 400, 480].includes(Number(text)) ? '3' : '2', metric: false };
+        } else if (f.key === 'volts' || f.key === 'model') {
+          next.preset = { text: '0', metric: false };
+        }
+      }
+      if (slug === 'mpg-calculator' && f.key === 'units') {
+        const scales = (mode:number) => [mode===3 ? 1.609344 : 1, [0,3.785411784,4.54609,1,1][mode]];
+        const [oldDistance,oldFuel]=scales(values.units);
+        const [distance,fuel]=scales(Number(text));
+        for(let n=1;n<=8;n++){
+          for(const [key,scale] of [['miles'+n,distance/oldDistance],['fuel'+n,oldFuel/fuel]] as const){
+            if(Number.isFinite(values[key])) next[key]={text:String(Number((values[key]*scale).toPrecision(14))),metric:false};
+          }
+        }
+      }
+      if (f.key === 'region' && (isGST || slug === 'mortgage-affordability-calculator')) {
+        setCurrency((isGST ? ['','AUD','NZD'] : ['','USD','CAD','GBP'])[Number(text)]);
+        setSaved(null);
+      }
+      if (f.key === 'method' && slug === 'apr-calculator') {
+        setCurrency(text === '2' ? 'GBP' : 'USD');
+        setSaved(null);
+      }
+      if (slug === 'cubic-yard-calculator' && f.key === 'material') {
+        next.density = {text:String([2000,2700,2100,500,2800,2600,2500][Number(text)]),metric:false};
+      }
       if (isPay && f.key === 'basis') {
         const paidHours = values.hours * values.weeks;
         const amount = Number(text) ? values.rate * paidHours : values.rate / paidHours;
@@ -213,7 +252,7 @@ export default function CalculatorWorkspace({
   );
   const drawing =
     result?.diagram ??
-    (result && !extended && values.length && values.width
+    (result && !extended && values.length && values.width && (slug !== 'cubic-yard-calculator' || values.shape===1)
       ? { width: values.length, height: values.width, label: 'Measured rectangle' }
       : undefined);
 
@@ -350,7 +389,7 @@ export default function CalculatorWorkspace({
               setSaved(null);
               setMetric(false);
               setFuelMode('us');
-              setCurrency(fixedCurrency ?? 'USD');
+              setCurrency(defaultCurrency);
               setMessage('');
               setInputNotice(saved ? 'Example restored. Comparison cleared.' : 'Example restored.');
             }}
