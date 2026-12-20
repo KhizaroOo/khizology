@@ -7,6 +7,8 @@ const path = require('node:path');
 const dist = path.resolve(__dirname, '../dist');
 const origin = 'https://khizooology.com';
 const journeys = {
+  mpg: ['fuel-cost'],
+  apr: ['loan-comparison'],
   'time-card': ['overtime-pay'],
   cpm: ['roas'],
   pallet: ['dimensional-weight'],
@@ -43,6 +45,32 @@ async function check(page, source, accepted) {
   }
 
   await page.goto(url);
+  if (source === 'watts-to-amps-calculator') {
+    await input.waitFor();
+    const preset = page.getByRole('combobox', {name:'AC voltage preset'});
+    const supply = page.getByRole('combobox', {name:'Supply', exact:true});
+    await verify();
+    expected.add(source);
+    for (const [volts, phase] of [[120,2],[208,3],[230,2],[240,2],[400,3],[480,3]]) {
+      await preset.selectOption(String(volts));
+      assert.equal(await input.inputValue(), String(volts));
+      assert.equal(await supply.inputValue(), String(phase));
+      const amps = parseFloat(await page.locator('.calc-value').first().innerText());
+      assert.ok(Math.abs(amps - 2300 / volts / (phase === 3 ? Math.sqrt(3) : 1)) < 0.001);
+      await verify();
+    }
+    await input.fill('48');
+    assert.equal(await preset.inputValue(), '0');
+    await preset.selectOption('120');
+    await supply.selectOption('1');
+    assert.equal(await preset.inputValue(), '0');
+    await verify();
+    await page.getByRole('button', {name:'Reset example'}).first().click();
+    assert.equal(await preset.inputValue(), '230');
+    assert.equal(await supply.inputValue(), '2');
+    assert.equal(await input.inputValue(), '230');
+    await verify();
+  }
   if (source === 'business-days-calculator') {
     await input.fill('1');
     const holiday = page.getByLabel('Holiday 1', { exact: true });
@@ -80,6 +108,7 @@ async function check(page, source, accepted) {
   await reset.click();
   await verify();
   const start = ({
+    'mortgage-overpayment-calculator': 175000, 'apr-calculator': 12000, 'mpg-calculator': 309, 'mortgage-affordability-calculator': 80000,
     'voltage-drop-calculator': 110, 'retirement-drawdown-calculator': 250000,
     'fence-calculator': 57, 'mortgage-payment-calculator': 310000, 'auto-loan-calculator': 29000,
     'rent-vs-buy-calculator': 301000, 'insulation-calculator': 850,
@@ -92,7 +121,7 @@ async function check(page, source, accepted) {
 
   const targets = journeys[source.replace(/-calculator$/, '')] || [];
   for (const target of [...targets, ...targets.slice(0, 1)]) {
-    const label = target === 'roas' ? 'ROAS' : target === 'rent-vs-buy' ? 'Rent vs Buy' : target === 'paver-patio' ? 'Paver & Patio' : target.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+    const label = target === 'fuel-cost' ? 'Fuel Cost & Trip Budget' : target === 'roas' ? 'ROAS' : target === 'rent-vs-buy' ? 'Rent vs Buy' : target === 'paver-patio' ? 'Paver & Patio' : target.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
     const open = page.getByRole('button', { name: new RegExp('in ' + label + ' Calculator') }).first();
     if (!await open.isVisible()) await page.getByText('Use these measurements in another calculator').click();
     await open.click();
@@ -100,7 +129,7 @@ async function check(page, source, accepted) {
     await copy.waitFor();
     const fields = copy.locator('input[type=number]');
     const values = await fields.evaluateAll(nodes => nodes.map(node => node.value));
-    assert(values.includes(target === 'overtime-pay' && source === 'time-card-calculator' ? '7.7' : target === 'solar-savings' ? '0.25' : String(start+1)));
+    assert(values.includes(target === 'fuel-cost' ? '31' : target === 'overtime-pay' && source === 'time-card-calculator' ? '7.7' : target === 'solar-savings' ? '0.25' : String(start+1)));
     await verify();
     for (const field of await fields.all()) {
       if (await field.inputValue() !== '') continue;
@@ -142,7 +171,7 @@ async function check(page, source, accepted) {
   const browser = await chromium.launch();
   try {
     const slugs = fs.readdirSync(path.join(dist, 'toolbox')).filter(name => name.endsWith('-calculator'));
-    assert.equal(slugs.length, 50);
+    assert.equal(slugs.length, 60);
     for (const accepted of [true, false]) {
       const page = await browser.newPage({ serviceWorkers: 'block' });
       page.setDefaultTimeout(15000);

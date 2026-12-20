@@ -211,7 +211,7 @@ it('payload binds even with volume available', () => {
     payload: 2000,
     capacity: 4,
   });
-  close(r.rows[2][1], 3);
+  close(r.rows.find(row=>row[0]==='First trips')![1], 3);
 });
 it('four 8 by 8 walls need eight 4 by 8 sheets', () =>
   close(project('drywall', { length: 8, width: 8, ceiling: 0, waste: 0 }).headline[1], 8));
@@ -249,7 +249,8 @@ it('transfers only compatible fields', () => {
   assert.equal(connections('square-footage-calculator', v, true).length, 0);
   for (const c of connections('square-footage-calculator', v, false))
     assert.deepEqual(c.values, { length: 10, width: 9 });
-  assert.deepEqual(connections('cubic-yard-calculator', v, false)[0].values, {
+  for(const shape of [0.5,2]) assert.equal(connections('cubic-yard-calculator',{...v,shape},false).length,0);
+  assert.deepEqual(connections('cubic-yard-calculator', {...v,shape:1}, false)[0].values, {
     length: 10,
     width: 9,
     depth: 3,
@@ -718,3 +719,104 @@ describe('Calculator Batch 05', async () => {
     });
   }
 });
+
+describe('Batch 06 independent reference cases', async () => {
+  for(const id of ["budget","mortgage-affordability","mortgage-overpayment","gst","sales-tax","ohms-law","watts-to-amps","mpg","horsepower","apr"]){
+    const slug=id+'-calculator';
+    const spec:Calculator=(await import('../src/components/toolbox/calculators/'+slug+'.ts')).default;
+    const defaults=Object.fromEntries(spec.fields.map(f=>[f.key,f.initial]));
+    const calc=(v:Values={})=>estimate(spec,{...defaults,...v});
+    const answer=(v:Values={})=>calc(v).headline[1];
+    const row=(name:string,v:Values={})=>calc(v).rows.find(r=>r[0]===name)![1];
+    it(id+' validates input and appears once',()=>{
+      assert.equal(activeTools.filter(t=>t.slug===slug&&t.family==='calculators').length,1);
+      assert.ok(Number.isFinite(answer()));
+      for(const f of spec.fields.filter(f=>!f.visible||f.visible(defaults))) for(const x of [-1,NaN,Infinity]) assert.throws(()=>calc({[f.key]:x}));
+    });
+    it(id+' checks independent math and boundaries',()=>{
+      if(id==='budget'){
+        close(answer(),300); close(row('Savings target share',{n:60,w:25}),15);
+        close(row('Spending reduction to balance and meet savings target',{wants:1500}),400);
+        assert.throws(()=>calc({n:80,w:40}));
+      }
+      if(id==='mortgage-affordability'){
+        close(answer({region:1,rate:0}),50000+Math.min(8000*0.28-450,8000*0.36-650-450)*300);
+        close(answer({region:3,income:60000,budget:9000}),320000);
+        const i=1.02625**(1/6)-1;
+        close(answer({region:2,rate:2}),50000+2420*(1-(1+i)**-300)/i);
+        close(row('Test rate',{region:2,rate:5}),7);
+        close(answer({debt:10000}),50000);
+      }
+      if(id==='mortgage-overpayment'){
+        const v={rate:0,balance:120000,years:10,lump:12000,extra:0};
+        close(row('Months saved keeping payment',v),12);
+        close(row('Recalculated payment before extras',v),900);
+        close(row('Largest annual excess keeping payment',{...v,lump:13000}),1000);
+        close(row('Months saved keeping payment',{...v,lump:120000}),120);
+        const payoff={...v,lump:120000,allowance:10};
+        for(const method of ['keeping payment','recalculating']){
+          close(row('Largest annual excess '+method,payoff),108000);
+          close(row('Largest annual excess '+method,{...payoff,allowance:100}),0);
+        }
+        assert.match(calc(payoff).action,/exceeds your example allowance/);
+        close(answer({lump:0,extra:0}),0);
+        assert.throws(()=>answer({lump:190000}));
+        let balance=175000,interest=0;
+        for(let m=0;m<240&&balance>0;m++){interest+=balance/240;balance=balance*(1+1/240)-1337.920330589983}
+        close(answer(),1187.920330589983*240-180000-interest);
+      }
+      if(id==='gst'||id==='sales-tax'){
+        const tax=id==='gst'?10:8.25;
+        close(answer(),100+tax); close(answer({mode:2,amount1:100+tax}),100);
+        close(answer({count:2,amount2:25,taxable2:0}),125+tax);
+        assert.throws(()=>answer({count:2}));assert.throws(()=>answer({amount1:0.001}));
+        if(id==='gst'){close(row('Total tax',{region:2,mode:2,amount1:115}),15);close(answer({count:2,amount1:0.05,amount2:0.05}),0.12)}
+        else {close(answer({local:0,state:0}),100);close(answer({local:2.875}),108.88);assert.throws(()=>answer({local:101}))}
+      }
+      if(id==='ohms-law'){
+        for(let pair=1;pair<=6;pair++){
+          const result=calc({pair});const vals=Object.fromEntries([result.headline,...result.rows].map(r=>[r[0],r[1]]));
+          close(vals.Voltage,12);close(vals.Current,0.5);close(vals.Resistance,24);close(vals.Power,6)
+        }
+        assert.throws(()=>answer({I:0}));
+      }
+      if(id==='watts-to-amps'){
+        close(answer({volts:12,watts:120,model:1}),10);close(answer(),10);
+        close(answer({volts:400,model:3,mode:2,kw:10,pf:1}),14.433756729740645);
+        close(answer({mode:3,amps:10}),1840);close(answer({mode:4,kva:2.3}),10);
+        assert.throws(()=>answer({model:1,mode:4}));assert.throws(()=>answer({pf:0}));
+      }
+      if(id==='mpg'){
+        const v={...defaults,count:2,miles2:100,fuel2:10};
+        close(answer(v),20);close(answer({units:3,miles1:400,fuel1:32}),8);
+        close(answer({units:4,miles1:300,fuel1:45.4609}),30);
+        close(row('US miles per gallon',{units:2}),30*3.785411784/4.54609);
+        close(connections(slug,v,false)[0].values.economy,20);
+        assert.throws(()=>answer({count:2}));
+      }
+      if(id==='horsepower'){
+        close(answer({mode:2,amount:100}),73.549875);close(answer({mode:4,amount:1}),0.746);
+        close(answer({mode:5,amount:100,rpm:3000}),10*Math.PI);
+        close(answer({mode:6,amount:100,rpm:3000}),13.558179483314*Math.PI);
+        close(row('Estimated wheel power',{mode:3,amount:100,loss:20}),80);
+      }
+      if(id==='apr'){
+        close(answer({fee:0}),6);close(answer({fee:0,method:2}),100*(1.005**12-1));
+        close(answer({rate:0,principal:110,fee:10,term:1}),120);
+        const discount=1+answer()/1200;
+        close(Array.from({length:36},(_,m)=>row('Monthly payment')/discount**(m+1)).reduce((x,y)=>x+y),9800);
+        assert.throws(()=>answer({fee:10000}));
+        assert.equal(connections(slug,defaults,false)[0].values.rate,6)
+      }
+    })
+  }
+  it('Cubic Yard: circular, triangular and weight or volume bags',()=>{
+    const v={length:9,width:9,depth:4,waste:0,bagPrice:5,trip:0};
+    close(project('cubic-yard',v).headline[1],1);
+    close(project('cubic-yard',{...v,shape:2}).headline[1],Math.PI/4);
+    close(project('cubic-yard',{...v,shape:0.5}).headline[1],0.5);
+    close(concreteRow(project('cubic-yard',v),'Whole bags'),14);
+    close(concreteRow(project('cubic-yard',v),'Bags minus bulk'),25);
+    close(concreteRow(project('cubic-yard',{...v,bag:3,density:1000/0.45359237}),'Whole bags'),40);
+  })
+})

@@ -1,3 +1,4 @@
+import { mileage } from './mpg-calculator.ts';
 import { shifts } from './time-card-calculator.ts';
 import { media } from './cpm-calculator.ts';
 import { hourlyRate } from './hourly-to-salary-calculator.ts';
@@ -12,6 +13,10 @@ export interface Transfer {
   extended?: boolean;
 }
 export function connections(slug: string, v: Values, extended: boolean): Transfer[] {
+  if (slug === 'mpg-calculator' && mileage(v).us <= 1e9)
+    return [{slug:'fuel-cost-calculator',title:'Fuel Cost & Trip Budget Calculator',values:{economy:mileage(v).us},required:['distance','price'],reason:'Measured economy is in US MPG. Choose the fuel units before entering trip distance and local price.'}];
+  if (slug === 'apr-calculator')
+    return [{slug:'loan-comparison-calculator',title:'Loan Comparison Calculator',values:{principal:v.principal,rate:v.rate,term:v.term,fee:v.fee},required:['other','months','feeB'],reason:'Offer A uses your nominal rate and upfront fee. Enter the second offer for the same principal.'}];
   if (slug === 'time-card-calculator') {
     const items = shifts(v);
     const shift = items.pop()!.minutes / 60;
@@ -130,7 +135,7 @@ export function connections(slug: string, v: Values, extended: boolean): Transfe
           'Use only the base electricity rate. Enter annual output, self-use, export rate and installation cost. Check time-of-use differences separately.',
       },
     ];
-  if (slug === 'cubic-yard-calculator' && (!extended || v.shape === 1))
+  if (slug === 'cubic-yard-calculator' && (v.shape ?? 1) === 1)
     return [
       {
         slug: 'concrete-calculator',
