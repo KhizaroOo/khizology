@@ -32,8 +32,10 @@ export const units = {
 
 export type Unit =
   'kW' | 'kVA' | 'VA' | 'rpm' | 'US mpg' | 'UK mpg' | 'km/L' | 'L/100 km' | 'km' | 'L' | 'hp' | 'PS' |
-  keyof typeof units | 'duration' | 'hms' | 'date' | 'mm' | 'in' | 'min' | 'V' | 'A' | 'mm²' | 'm³' | 'Ω' | 'ppm/K' | '%' | 'money' | 'kWh' | 'W' | 'h/day' | 'kWh/year' | '/kWh' | 'days' | '×' | 'months' | 'hours' | 'years' | 'BTU/h' | 'board ft' | '';
+  keyof typeof units | 'duration' | 'hms' | 'probability' | 'date' | 'mm' | 'in' | 'min' | 'V' | 'A' | 'mm²' | 'm³' | 'Ω' | 'ppm/K' | '%' | 'money' | 'kWh' | 'W' | 'h/day' | 'kWh/year' | '/kWh' | 'days' | '×' | 'months' | 'hours' | 'years' | 'BTU/h' | 'board ft' | '';
 export interface Field {
+  literal?: string;
+  multiline?: boolean;
   key: string;
   label: string;
   initial: number;
@@ -48,7 +50,13 @@ export interface Field {
 }
 export type Values = Record<string, number>;
 export type Row = [label: string, value: number, unit: Unit];
+export type Detail = [string, string];
+export interface Plot { label: string; points: [number,number][]; shade?: [number,number][] }
 export interface Estimate {
+  primaryDetail?: string;
+  details?: Detail[];
+  localDetails?: boolean;
+  plots?: Plot[];
   diagram?: { width: number; height: number; stepX?: number; stepY?: number; pitch?: number; ellipse?: boolean; label: string };
   alternateDiagram?: Estimate['diagram'];
   wheels?: {side:number;rim:number;d:number}[];
@@ -69,7 +77,7 @@ export interface Calculator {
   limit: string;
   references?: [string, string][];
   source: [string, string];
-  calculate: (v: Values) => Estimate;
+  calculate: (v: Values, text?: Record<string,string>) => Estimate;
 }
 export function field(
   key: string,
@@ -111,9 +119,9 @@ export function netArea(gross: number, excluded: number) {
     throw new Error('The excluded area exceeds the measured area. Check both measurements.');
   return gross - excluded;
 }
-export function estimate(spec: Calculator, values: Values): Estimate {
+export function estimate(spec: Calculator, values: Values, text: Record<string,string> = {}): Estimate {
   for (const f of spec.fields) {
-    if (f.visible && !f.visible(values)) continue;
+    if (f.literal !== undefined || (f.visible && !f.visible(values))) continue;
     const n = values[f.key];
     if (
       !Number.isFinite(n) ||
@@ -137,7 +145,7 @@ export function estimate(spec: Calculator, values: Values): Estimate {
       );
     }
   }
-  const result = spec.calculate(values);
+  const result = spec.calculate(values, text);
   if (
     [result.headline, ...(result.summaryRows ?? []), ...result.rows].some(
       ([, n]) => !Number.isFinite(n) || Math.abs(n) > Number.MAX_SAFE_INTEGER,
