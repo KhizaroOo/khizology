@@ -2,7 +2,7 @@
 import DecorativeImage from '../ui/DecorativeImage.astro';
 import { preview } from "../../utils/imagePreview";
 import { monsters } from '../../data/monsters';
-import { SITE, CONTACT } from '../../data/site';
+import { SITE, CONTACT, LISTINGS } from '../../data/site';
 import { url } from '../../utils/url';
 const activeMonsters = monsters.filter(m => m.status === 'active');
 const currentYear = new Date().getFullYear();
@@ -64,14 +64,22 @@ const currentYear = new Date().getFullYear();
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.144 13.067v-2.134L16.55 12zm1.276 1.194a.628.628 0 01-.006.083l-.005.028-.011.053-.01.031c-.005.016-.01.031-.017.047l-.014.03a.78.78 0 01-.021.043l-.019.03a.57.57 0 01-.08.1l-.026.025a.602.602 0 01-.036.03l-.029.022-.01.007-6.782 4.522a.637.637 0 01-.708 0L4.864 14.367l-.01-.007c-.01-.008-.022-.014-.031-.022a.78.78 0 01-.036-.03l-.026-.025a.57.57 0 01-.08-.1l-.019-.03a.78.78 0 01-.021-.043l-.014-.03a.617.617 0 01-.017-.047l-.01-.031-.011-.053-.005-.028a.628.628 0 01-.006-.083V10.933a.628.628 0 01.006-.083l.005-.028.011-.053.01-.031c.005-.016.01-.031.017-.047l.014-.03a.78.78 0 01.021-.043l.019-.03a.57.57 0 01.08-.1l.026-.025a.602.602 0 01.036-.03l.029-.022.01-.007 6.782-4.522a.637.637 0 01.708 0l6.782 4.522.01.007c.01.008.022.014.031.022a.78.78 0 01.036.03l.026.025a.57.57 0 01.08.1l.019.03a.78.78 0 01.021.043l.014.03c.007.016.012.031.017.047l.01.031.011.053.005.028a.628.628 0 01.006.083zM12 1.648L1.986 7.932v8.136L12 22.352l10.014-6.284V7.932zm-1.272 13.801l-4.976-3.308 1.42-1.678 3.556 2.368zM12 15.963l-3.889-2.59L12 10.782l3.889 2.59zm-7.888-3.862l1.42 1.678-4.977 3.308V10.101zm1.937-4.636L12 10.782l5.95-3.317-5.95-3.317zm9.014 3.955l-4.976 3.308 1.42 1.678 3.556-2.368z"/></svg>
           </a>
         </div>
-        <div class="k-footer-badges">
-          <a class="k-footer-badge" href="https://www.foundrlist.com/product/khizooology?utm_source=badge&utm_medium=embed" target="_blank" rel="noopener noreferrer">
-            <img src="https://www.foundrlist.com/api/badge/khizooology" alt="Featured on FoundrList" width="150" height="48" loading="lazy" referrerpolicy="no-referrer" />
-          </a>
-          <a class="k-footer-badge" href="https://www.saashub.com/khizooology-toolooo?utm_source=badge&utm_campaign=badge&utm_content=khizooology-toolooo&badge_variant=color&badge_kind=approved" target="_blank" rel="noopener noreferrer">
-            <img src={url('/images/badges/saashub-approved.png')} alt="Khizooology Toolooo approved on SaaSHub" width="150" height="50" loading="lazy" decoding="async" />
-          </a>
-        </div>
+        <section class="k-listings" aria-labelledby="footer-listings">
+          <h2 id="footer-listings">Launches &amp; Listings</h2>
+          <div class="k-footer-badges">
+            {LISTINGS.map(({ href, label, badge }) => (
+              <a href={href} target="_blank" rel="noopener noreferrer" class:list={{ 'k-listing-link': !badge }}>
+                {badge ? (
+                  <img src={badge.src.startsWith('/') ? url(badge.src) : badge.src}
+                    alt={label} width={badge.width} height={badge.height}
+                    loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                ) : (
+                  <>{label}<span aria-hidden="true">↗</span></>
+                )}
+              </a>
+            ))}
+          </div>
+        </section>
       </div>
 
       <!-- Monsters column -->
@@ -172,8 +180,12 @@ const currentYear = new Date().getFullYear();
   }
 
 
-  .k-footer-badges { display: grid; grid-template-columns: repeat(2, minmax(0, 150px)); gap: .75rem; align-items: center; margin-top: 1rem; }
-  .k-footer-badges > a { display: inline-flex; align-items: center; min-height: 44px; border-radius: .25rem; }
+  .k-listings { margin-top: 1rem; max-width: 20rem; }
+  .k-listings h2 { margin: 0 0 .5rem; font: 700 .875rem Poppins, sans-serif; color: var(--k-text); }
+  .k-footer-badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; align-items: center; }
+  .k-listing-link { gap: .25rem; padding: .25rem .5rem; border: 1px solid var(--k-border); background: var(--k-bg-card); color: var(--k-text); font-weight: 700; font-size: .8125rem; line-height: 1.25; text-decoration: none; }
+  .k-listing-link:hover { text-decoration: underline; }
+  .k-footer-badges > a { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; border-radius: .25rem; }
   .k-footer-badges img { display: block; max-width: 100%; height: auto; }
   .k-footer-badges > a:focus-visible { outline: 3px solid var(--k-text); outline-offset: 4px; }
 
@@ -247,6 +259,7 @@ const currentYear = new Date().getFullYear();
   @media (max-width: 1000px) {
     .k-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .k-footer-brand { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; }
+    .k-listings { grid-column: 1 / -1; }
     .k-footer-socials { grid-column: 2; grid-row: 1 / 4; align-self: center; justify-self: end; }
   }
   @media (max-width: 650px) {
