@@ -4,6 +4,29 @@ export const CONTACT = {
   email: 'khizar.imtiaz@gmail.com',
 };
 
+// Recheck the scheduled Awesome Indie badge on 5 May 2027.
+export const LISTINGS = [
+  {
+    href: 'https://www.foundrlist.com/product/khizooology?utm_source=badge&utm_medium=embed',
+    label: 'Featured on FoundrList',
+    badge: { src: 'https://www.foundrlist.com/api/badge/khizooology', width: 150, height: 48 },
+  },
+  {
+    href: 'https://www.saashub.com/khizooology-toolooo?utm_source=badge&utm_campaign=badge&utm_content=khizooology-toolooo&badge_variant=color&badge_kind=approved',
+    label: 'Khizooology Toolooo approved on SaaSHub',
+    badge: { src: '/images/badges/saashub-approved.png', width: 150, height: 50 },
+  },
+  {
+    href: 'https://awesomeindie.com/product/khizooology?ref=badge',
+    label: 'Khizooology — Launching soon on Awesome Indie.',
+    badge: { src: '/images/badges/awesome-indie-launching-soon-light.svg', width: 184, height: 54 },
+  },
+  {
+    href: 'https://devhunt.org/tool/retry-storm-simulator-toolooo',
+    label: 'Retry Storm Simulator on DevHunt',
+  },
+];
+
 export const SITE = {
   name: 'Khizooology',
   title: 'Khizooology — Art meets Code | Visual Tools & Original Art',
