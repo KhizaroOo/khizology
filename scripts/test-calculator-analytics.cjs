@@ -72,6 +72,21 @@ async function check(page, source, accepted) {
     assert.equal(await input.inputValue(), '230');
     await verify();
   }
+  if (['subnet-calculator', 'number-base-converter-calculator', 'fraction-calculator'].includes(source)) {
+    const literal = page.locator('astro-island:not([ssr]) .calc-fields input[type=text]').first();
+    await literal.waitFor();
+    await verify();
+    await literal.fill('INVALID');
+    await verify();
+    const sample = source === 'subnet-calculator' ? '192.0.2.47' : '900719925474099';
+    await literal.fill(sample);
+    expected.add(source);
+    await verify();
+    assert.equal(await page.evaluate(s => JSON.stringify(window.dataLayer || []).includes(s), sample), false);
+    await page.getByRole('button',{name:'Reset example'}).first().click();
+    await verify();
+    return;
+  }
   if (source === 'time-calculator') {
     const end = page.locator('astro-island:not([ssr]) .calc-fields input[type=time]').last();
     await end.waitFor();
@@ -105,6 +120,20 @@ async function check(page, source, accepted) {
     await page.getByRole('button', {name:'Reset example'}).first().click();
     assert.equal(await points.inputValue(), gpa ? '4' : '120');
     await verify();
+  }
+  if (source === 'time-zone-converter-calculator' || source === 'standard-deviation-calculator') {
+    const clock = source.startsWith('time-zone');
+    const field = page.locator('astro-island:not([ssr]) .calc-fields '+(clock?'input[type=time]':'textarea')).first();
+    await field.waitFor();
+    await verify();
+    await field.fill(clock ? '11:21' : '17308,18212,57231');
+    expected.add(source);
+    await verify();
+    await field.fill(clock ? '11:22' : '17308,18212,57232');
+    await verify();
+    await page.getByRole('button',{name:'Reset example'}).first().click();
+    await verify();
+    return;
   }
   if (source === 'date-calculator') {
     const end = page.locator('astro-island:not([ssr]) .calc-fields input[type=date]').last();
@@ -154,7 +183,13 @@ async function check(page, source, accepted) {
   const reset = page.getByRole('button', { name: 'Reset example' }).first();
   await reset.click();
   await verify();
+  if (source === 'z-score-calculator') {
+    await input.fill('17'); // z = -8.3 is outside the illustrated range
+    await verify();
+  }
   const start = ({
+    'redundancy-pay-calculator': 46,
+    'z-score-calculator': 110, 'holiday-entitlement-calculator': 4, 'cbm-calculator': 2, 'triangle-calculator': 5,
     'gpa-calculator': 3, 'grade-calculator': 81, 'pace-calculator': 1,
     'heloc-calculator': 410000, 'mortgage-overpayment-calculator': 175000, 'apr-calculator': 12000, 'mpg-calculator': 309, 'mortgage-affordability-calculator': 80000,
     'voltage-drop-calculator': 110, 'retirement-drawdown-calculator': 250000,
@@ -220,7 +255,7 @@ async function check(page, source, accepted) {
   const browser = await chromium.launch();
   try {
     const slugs = fs.readdirSync(path.join(dist, 'toolbox')).filter(name => name.endsWith('-calculator'));
-    assert.equal(slugs.length, 80);
+    assert.equal(slugs.length, 100);
     for (const accepted of [true, false]) {
       const page = await browser.newPage({ serviceWorkers: 'block' });
       page.setDefaultTimeout(15000);

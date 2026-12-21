@@ -1001,3 +1001,159 @@ describe('Batch 08 · conversions and planning decisions', async () => {
     });
   }
 });
+
+describe('Batch 09 reference cases',async()=>{
+ for(const id of ["subnet","holiday-entitlement","molarity","cbm","cagr","number-base-converter","triangle","fraction","z-score","raid"]){
+  const slug=id+'-calculator';
+  const spec:Calculator=(await import('../src/components/toolbox/calculators/'+slug+'.ts')).default;
+  const defaults=Object.fromEntries(spec.fields.map(f=>[f.key,f.initial]));
+  const run=(v:Values={},t:Record<string,string>={})=>estimate(spec,{...defaults,...v},t);
+  const value=(v:Values={},t:Record<string,string>={})=>run(v,t).headline[1];
+  const row=(name:string,v:Values={})=>run(v).rows.find(r=>r[0]===name)![1];
+  const detail=(name:string,v:Values={},t:Record<string,string>={})=>run(v,t).details!.find(r=>r[0]===name)![1];
+  it(id+' has one active record and valid defaults',()=>{
+    assert.equal(activeTools.filter(x=>x.slug===slug&&x.family==='calculators').length,1);
+    assert.ok(Number.isFinite(value()));
+    assert.throws(()=>run({[spec.fields.find(x=>x.literal===undefined)!.key]:NaN}));
+  });
+  it(id+' independent reference results and limits',()=>{
+   switch(id){
+    case 'subnet':
+     close(value({prefix:0}),4294967294);
+     close(value({prefix:31}),2);close(value({prefix:32}),1);
+     assert.equal(detail('Network',{prefix:26},{address:'10.0.0.70'}),'10.0.0.64/26');
+     assert.equal(detail('Wildcard',{prefix:26}),'0.0.0.63');
+     assert.equal(detail('Address in block',{prefix:26}),'No');
+     assert.match(detail('Subnet 3',{split:2}),/192\.0\.2\.96\/28/);
+     assert.match(detail('Subnet 4',{split:1}),/192\.0\.2\.192\/26/);
+     assert.throws(()=>run({split:1,count:3}));assert.throws(()=>run({prefix:30,split:2}));
+     assert.throws(()=>run({},{address:'256.0.0.0'}));break;
+    case 'holiday-entitlement':
+     close(value(),16.8);close(value({days:7}),28);close(value({days:5,period:2,months:1}),2.5);
+     close(value({mode:3,shifts:5,cycle:8,period:2,months:5}),10.5);
+     close(value({mode:2,hours:24}),134.4);close(value({mode:4,worked:30}),4);
+     close(value({mode:4,worked:12}),1);close(value({period:3,year:366,employed:183}),8.4);
+     close(row('After listed holidays',{used:2}),14.8);close(row('After listed holidays',{bank:2,used:2}),16.8);
+     assert.throws(()=>value({period:3,employed:366}));break;
+    case 'molarity':
+     close(value(),1.461);close(value({mode:2,mass:1461,mu:1000}),100);
+     close(value({mode:3}),25);close(value({mode:3,c:10,steps:2}),25);
+     close(value({mode:4,mm:100,wv:1,cu:1}),.1);close(value({mode:5,mm:100}),1);
+     close(value({cu:1e6,c:100000,vu:1e6,vol:250000}),1.461);
+     assert.throws(()=>value({mode:3,stock:1}));break;
+    case 'cbm':{
+     const side=100/2.54,v={c0x0:side,c0x1:side,c0x2:side,c0x3:2,c0x4:1250/.45359237};
+     close(value(v),2);close(row('LCL revenue units',v),2.5);
+     close(value({...v,count:2}),2+value());close(row('Containers by volume only',{...v,container:0,custom:2,use:100}),1);
+     assert.throws(()=>value({c0x3:1.5}));break}
+    case 'cagr':
+     close(value({start:100,end:121,years:2}),10);close(value({end:0}),-100);
+     close(value({mode:2,rate:-10,start:100,years:2}),81);close(value({start:4,end:2,years:.5}),-75);
+     assert.throws(()=>value({start:0}));break;
+    case 'number-base-converter':
+     assert.equal(run().primaryDetail,'Hexadecimal');
+     assert.equal(run({radix:16},{digits:'1F'}).primaryDetail,'Decimal');
+     assert.equal(detail('Decimal',{bits:8,radix:16},{digits:'FF'}),'-1');
+     assert.equal(detail('Decimal',{bits:64,radix:16},{digits:'8000000000000000'}),'-9223372036854775808');
+     assert.equal(detail('Hexadecimal',{},{digits:'9007199254740993'}),'20000000000001');
+     assert.equal(detail('Bytes (hex)',{bits:16},{digits:'-1'}),'FF FF');
+     assert.throws(()=>run({bits:8},{digits:'128'}));assert.throws(()=>run({radix:2},{digits:'102'}));break;
+    case 'triangle':
+     close(value(),6);close(value({mode:6}),6);close(value({mode:2,C:90}),6);
+     close(value({mode:3,A:45,B:45,c:2}),1);close(value({mode:4,A:45,B:45,a:1}),.5);
+     assert.equal(run({mode:5}).plots!.length,2);
+     assert.equal(run({mode:5,a:2,b:4,A:30}).plots!.length,1);
+     assert.equal(run({mode:5,a:5,b:3}).plots!.length,1);
+     assert.throws(()=>run({mode:5,a:1,b:5}));assert.throws(()=>run({c:7}));break;
+    case 'fraction':
+     assert.equal(detail('Exact fraction'),'5/6');
+     assert.equal(detail('Exact fraction',{mode:5},{value0:'-1.125'}),'-9/8');
+     assert.equal(detail('Exact fraction',{mode:4},{value0:'1 1/2',value1:'-3/4'}),'-2');
+     assert.equal(detail('Rounded tape mark',{mode:5,tape:16},{value0:'11 31/32'}),'1 ft 0 in');
+     assert.throws(()=>run({mode:4},{value1:'0'}));assert.throws(()=>run({},{value0:'4/0'}));break;
+    case 'z-score':
+     assert.ok(Math.abs(row('Tail probability',{mode:2,z:1.96})-.04999579029644)<1e-8);
+     assert.ok(Math.abs(value({mode:3,pct:97.5})-1.95996398454)<1e-7);
+     assert.ok(Math.abs(value({mode:4,p:.05})-1.95996398454)<1e-7);
+     close(row('Tail probability',{mode:2,z:0,tail:1}),.5);
+     close(value({mode:4,p:1}),0);assert.throws(()=>value({mode:4,p:1,tail:1}));
+     assert.ok(Math.abs(row('Upper limit',{mode:5})-51.959964)<1e-6);
+     assert.ok(Math.abs(row('Lower limit',{mode:6})-40.383153)<.0001);
+     assert.throws(()=>run({mode:6,success:101}));break;
+    case 'raid':
+     for(const [level,count,capacity] of [[0,4,16],[1,3,4],[5,4,12],[6,4,8],[10,6,12],[50,6,16],[60,8,16]])close(value({level,count}),capacity);
+     close(row('One drive rebuild'),40000/3600);close(row('Installed TB',{larger:1}),20);
+     close(row('Guaranteed drive failures tolerated',{level:10}),1);
+     assert.throws(()=>run({count:5,level:10}));assert.throws(()=>run({count:6,level:60}));break;
+   }
+  });
+ }
+});
+
+describe('Batch 10 reference cases',async()=>{
+ for(const id of ["stamp-duty","standard-deviation","volume","slope","time-zone-converter","tip","download-time","one-rep-max","carbon-footprint","redundancy-pay"]){
+  const slug=id+'-calculator';
+  const spec:Calculator=(await import('../src/components/toolbox/calculators/'+slug+'.ts')).default;
+  const defaults=Object.fromEntries(spec.fields.map(f=>[f.key,f.initial]));
+  const run=(v:Values={},t:Record<string,string>={})=>estimate(spec,{...defaults,...v},t);
+  const value=(v:Values={},t:Record<string,string>={})=>run(v,t).headline[1];
+  const row=(name:string,v:Values={})=>run(v).rows.find(r=>r[0]===name)![1];
+  const detail=(name:string,v:Values={},t:Record<string,string>={})=>run(v,t).details!.find(r=>r[0]===name)![1];
+  it(id+' has one active record and valid defaults',()=>{
+    assert.equal(activeTools.filter(x=>x.slug===slug&&x.family==='calculators').length,1);
+    assert.ok(Number.isFinite(value()));
+    if(id!=="standard-deviation") assert.throws(()=>run({[spec.fields.find(x=>x.literal===undefined)!.key]:NaN}));
+  });
+  it(id+' independent reference results and limits',()=>{
+   switch(id){
+
+    case 'stamp-duty':
+     close(value(),7500);close(value({buyer:2}),2500);close(value({buyer:3}),25000);
+     close(value({price:500001,buyer:2}),15000);close(value({price:39999,buyer:3,foreign:2}),0);close(value({price:40000,buyer:3,foreign:2}),2800);break;
+    case 'standard-deviation':
+     close(value({},{data:'1\n2\t3'}),1);close(row('Population SD'),2);
+     close(run({},{data:'3 1',weights:'3 1'}).rows[0][1],2.5);
+     assert.throws(()=>run({},{data:'abc'}));assert.throws(()=>run({},{weights:'0'}));break;
+    case 'volume':
+     close(value(),24*28.316846592);close(value({shape:4}),Math.PI*2*28.316846592);
+     close(row('Capacity used',{shape:3}),50);close(value({shape:6}),4*Math.PI/3*28.316846592);assert.throws(()=>run({shape:4,fill:3}));break;
+    case 'slope':
+     for (const y2 of [3, -3, 0, 1000]) {
+       const [a,b] = run({y2}).plots![0].points;
+       assert.ok(a[0] >= 0 && b[0] <= 300 && a[0] < b[0]);
+       assert.ok([a,b].every(([,y]) => y >= 0 && y <= 150));
+       close((a[1]-b[1])/(b[0]-a[0]), y2/4);
+       assert.deepEqual(run({x1:4,y1:y2,x2:0,y2:0}).plots![0].points,[a,b]);
+     }
+     close(value(),.75);close(row('Straight distance'),5);close(value({mode:4}),1);close(value({mode:5}),1/12);
+     assert.match(run({x2:0}).action,/undefined/);assert.throws(()=>run({x2:0,y2:0}));break;
+    case 'time-zone-converter':{
+     const day=Date.UTC(2026,10,1)/86400000;
+     assert.equal(detail('UTC',{day,clock:90}),'2026-11-01 05:30');
+     assert.equal(detail('UTC',{day,clock:90,fold:2}),'2026-11-01 06:30');
+     assert.throws(()=>run({day:Date.UTC(2026,2,8)/86400000,clock:150}));
+     assert.equal(detail('To · Europe/London'),'2026-07-01 15:00');break;}
+    case 'tip':
+     close(value(),30.67);close(row('Total collected'),92);close(row('Total collected',{round:2}),93);
+     close(value({bill:100,n:2,extra:20,tip:0}),60);assert.throws(()=>run({extra:81}));break;
+    case 'download-time':
+     close(value({loss:0}),80);close(value({scale:5,loss:0}),85.89934592);
+     close(value({mode:3,minutes:1,loss:0}),8000/60);assert.throws(()=>run({loss:100}));break;
+    case 'one-rep-max':
+     for (const step of [0, -1, NaN]) {
+       assert.throws(()=>run({step}));
+       assert.throws(()=>spec.calculate({...defaults,step}),/positive rounding step/);
+     }
+     close(value({reps:1}),150);close(row('Epley'),175);close(row('Brzycki'),168.75);assert.throws(()=>run({reps:16}));break;
+    case 'carbon-footprint':
+     close(value({set:2,car:2}),value({set:2,car:3}));
+     close(value({set:2,usCar:2,drive:100,intensity:10,power:0}),value({set:2,drive:0,power:16.09344}));
+     close(value({drive:0,power:1000}),130.96);close(value({power:0,drive:1}),.16152*1.609344);close(value({set:2,drive:0,power:0,gas:10}),53.1145);break;
+    case 'redundancy-pay':
+     assert.throws(()=>run({age:20,service:18}),/Check age/);
+     close(value({service:1}),0);close(value({age:61,service:30}),22530);
+     close(value({age:23,service:2,pay:100}),150);close(value({age:42,service:2,pay:100}),250);break;
+   }
+  });
+ }
+});

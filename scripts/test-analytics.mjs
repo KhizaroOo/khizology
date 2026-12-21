@@ -99,6 +99,22 @@ for (const [referrer, expected] of [
   assert.equal(referred.events()[0][2].page_referrer, expected);
   assert.ok(!/NEVER_SEND|private-person|private-project/.test(JSON.stringify(referred.win.dataLayer)));
 }
+// Directory attribution is limited to the public origin after consent.
+for (const host of ["saashub.com","devhunt.org","nicklaunches.com","peerpush.com","awesomeindie.com","startupranking.com","sideprojectors.com","launchingnext.com","openhunts.com","launchboard.dev","twelve.tools"]) {
+  const url = 'https://www.' + host + '/NEVER_SEND?key=NEVER_SEND#private';
+  for (const saved of [null, 'declined', 'accepted']) {
+    const visit = fixture('G-TESTONLY00', saved, false, undefined, undefined, url);
+    visit.run('initializeAnalytics()');
+    if (saved === 'accepted') assert.equal(visit.events()[0][2].page_referrer, 'https://www.' + host + '/');
+    else assert.equal(visit.events().length, 0);
+    assert.ok(!JSON.stringify(visit.win.dataLayer ?? []).includes('NEVER_SEND'));
+  }
+  for (const invalid of [host + '.example', 'private.' + host, host + ':8080', 'user@' + host]) {
+    const visit = fixture('G-TESTONLY00', 'accepted', false, undefined, undefined, 'https://' + invalid + '/');
+    visit.run('initializeAnalytics()');
+    assert.equal(visit.events()[0][2].page_referrer, '');
+  }
+}
 const campaignKeys = ['campaign_source', 'campaign_medium', 'campaign_name'];
 const expectedCampaign = ['reddit', 'community', 'api-doctor-launch'];
 const validQuery = 'utm_source=%20ReDDit%20&utm_medium=COMMUNITY&utm_campaign=Api-Doctor-Launch';

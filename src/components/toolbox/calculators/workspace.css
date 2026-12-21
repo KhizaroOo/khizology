@@ -66,7 +66,7 @@
   font-weight: 600;
   color: var(--k-text-muted);
 }
-.calc-workspace :is(input[type='number'], input[type='time'], input[type='date'], select) {
+.calc-workspace :is(textarea, input[type='text'], input[type='number'], input[type='time'], input[type='date'], select) {
   min-width: 0;
   width: 100%;
   min-height: max(3rem, var(--k-button-height));
@@ -151,6 +151,7 @@
   font-weight: 700;
 }
 .calc-value {
+  overflow-wrap: anywhere;
   display: block;
   margin-top: 0.25rem;
   line-height: 1.25;
@@ -198,7 +199,10 @@
   font-size: 0.88rem;
 }
 .calc-workspace th,
+.calc-plot { margin: 1rem 0; }
+.calc-plot svg { width: 100%; max-height: 12rem; }
 .calc-workspace td {
+  overflow-wrap: anywhere;
   padding-block: 0.625rem;
   padding-inline-start: var(--k-action-gap);
   border-bottom: 1px solid var(--k-border);

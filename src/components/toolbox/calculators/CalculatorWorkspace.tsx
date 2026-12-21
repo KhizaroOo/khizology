@@ -35,6 +35,7 @@ function day(n:number){return new Date(n*86400000).toISOString().slice(0,10)}
 function display(row: Row, metric: boolean, currency: string) {
   const [, value, unit] = row;
   if(unit==='hms') return elapsed(value);
+  if(unit==='probability') return String(Number(value.toPrecision(7)));
   if(unit==='date') return day(value);
   if(unit==='duration') return clock(value);
   if (value === 1 && (unit === 'days' || unit === 'hours')) return '1 ' + unit.slice(0, -1);
@@ -65,7 +66,7 @@ export default function CalculatorWorkspace({
   const spec = models['./' + slug + '.ts'];
   const isVat = slug === 'uk-vat-calculator';
   const isGST = slug === 'gst-calculator';
-  const fixedCurrency = isGST ? 'AUD' : slug === 'sales-tax-calculator' ? 'USD' : isVat ? 'GBP' : slug === 'canada-sales-tax-calculator' ? 'CAD' : undefined;
+  const fixedCurrency = isGST ? 'AUD' : slug === 'sales-tax-calculator' ? 'USD' : (isVat || slug === 'stamp-duty-calculator' || slug === 'redundancy-pay-calculator') ? 'GBP' : slug === 'canada-sales-tax-calculator' ? 'CAD' : undefined;
   const defaultCurrency = fixedCurrency ?? (slug === 'mortgage-overpayment-calculator' ? 'GBP' : 'USD');
   const [currency, setCurrency] = useState(snapshot?.currency ?? defaultCurrency);
   const isFuel = slug === 'fuel-cost-calculator';
@@ -125,7 +126,9 @@ export default function CalculatorWorkspace({
   let result: Estimate | undefined;
   let error = '';
   try {
-    result = extended && plan ? projectEstimate(spec, plan, values) : estimate(spec, values);
+    const text = Object.fromEntries(spec.fields.filter(f => f.literal !== undefined)
+      .map(f => [f.key, draft[f.key]?.text ?? f.literal!]));
+    result = extended && plan ? projectEstimate(spec, plan, values) : estimate(spec, values, text);
   } catch (e) {
     error = e instanceof Error ? e.message : 'Check the measurements.';
   }
@@ -207,7 +210,13 @@ export default function CalculatorWorkspace({
           {label}
           {unit && <span className="calc-unit"> ({unit})</span>}
         </span>
-        {f.choices ? (
+        {f.multiline ? (
+          <textarea autoComplete="off" spellCheck={false} rows={4} maxLength={16000}
+            value={entry?.text ?? f.literal} onChange={e=>change(e.target.value)} />
+        ) : f.literal !== undefined ? (
+          <input type="text" autoComplete="off" spellCheck={false} autoCapitalize="none"
+            maxLength={128} value={entry?.text ?? f.literal} onChange={e=>change(e.target.value)} />
+        ) : f.choices ? (
           <select value={value} onChange={(e) => change(e.target.value)}>
             {f.choices.map(([n, label]) => (
               <option key={n} value={n}>
@@ -240,6 +249,7 @@ export default function CalculatorWorkspace({
   const summary = [
     extended && plan ? plan.title : spec.prompt,
     ...rows.map((row) => row[0] + ': ' + display(row, metric, currency)),
+    ...(result?.localDetails ? [] : (result?.details ?? []).map(([k,v])=> k + ': ' + v)),
     result?.action,
   ].join('\n');
   const links = result && !snapshot ? connections(slug, values, extended) : [];
@@ -253,6 +263,7 @@ export default function CalculatorWorkspace({
         />
   );
   const purchase = slug === 'concrete-calculator' && extended;
+  const primary = result?.details?.find(([label]) => label === result.primaryDetail);
   const breakdown = result && (
     <table>
       <caption className="sr-only">Estimate breakdown</caption>
@@ -261,14 +272,22 @@ export default function CalculatorWorkspace({
         {saved && <th scope="col">Saved</th>}
         <th scope="col">{saved ? 'Now' : 'Estimate'}</th>
       </tr></thead>
-      <tbody>{(saved ? comparisonRows : result.rows).map((row) => {
+      <tbody>{(saved ? comparisonRows : primary ? rows : result.rows).map((row) => {
         const baseline = previous.find(([label]) => label === row[0]);
         return <tr key={row[0]}>
           <th scope="row">{row[0]}</th>
           {saved && <td>{baseline ? display(baseline, metric, currency) : '—'}</td>}
           <td>{rows.includes(row) ? display(row, metric, currency) : '—'}</td>
         </tr>;
-      })}</tbody>
+      })}
+      {[...new Set([...(result.details ?? []), ...(saved?.details ?? [])].map(([label])=>label))].filter(label => saved || label !== primary?.[0]).map(label => (
+        <tr key={label}>
+          <th scope="row">{label}</th>
+          {saved && <td>{saved.details?.find(([k])=>k===label)?.[1] ?? '—'}</td>}
+          <td>{result.details?.find(([k])=>k===label)?.[1] ?? '—'}</td>
+        </tr>
+      ))}
+      </tbody>
     </table>
   );
   const drawing =
@@ -425,8 +444,8 @@ export default function CalculatorWorkspace({
           <div aria-live="polite" aria-atomic="true">
             {result ? (
               <>
-                <span>{result.headline[0]}</span>
-                <strong className="calc-value">{display(result.headline, metric, currency)}</strong>
+                <span>{primary?.[0] ?? result.headline[0]}</span>
+                <strong className="calc-value">{primary?.[1] ?? display(result.headline, metric, currency)}</strong>
               </>
             ) : (
               <p>{error}</p>
@@ -442,6 +461,15 @@ export default function CalculatorWorkspace({
               {result.bands && <figure className="calc-diagram"><figcaption>{result.bands.map(b=>b.name).join(' · ')}</figcaption>
                 <svg viewBox="0 0 320 76" aria-hidden="true"><path d="M0 38H320" stroke="currentColor" strokeWidth="5"/><rect x="36" y="9" width="248" height="58" rx="15" fill="#e8cf9d" stroke="currentColor"/>
                   {result.bands.map((band,i,all)=><rect key={i} x={i===all.length-1?245:60+i*34} y="9" width="16" height="58" fill={band.color} stroke="#302719"/>)}</svg></figure>}
+              {result.plots?.map(({label,points,shade})=>(
+                <figure className="calc-plot" key={label}>
+                  <svg viewBox="0 0 300 150" aria-hidden="true">
+                    <polygon points={(shade ?? points).join(' ')} fill="currentColor" opacity=".18" />
+                    <polyline points={points.join(' ')} fill="none" stroke="currentColor" strokeWidth="2" />
+                  </svg>
+                  <figcaption>{label}</figcaption>
+                </figure>
+              ))}
               {!purchase && drawing && <Diagram diagram={drawing} metric={metric} />}
               {result.alternateDiagram && <details className="calc-settings">
                 <summary>See the other orientation</summary>
