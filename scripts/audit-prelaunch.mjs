@@ -172,7 +172,8 @@ for (const [route, html] of htmlByRoute) {
 const toolRoutes = [...htmlByRoute.keys()].filter((route) => /^\/toolbox\/[^/]+\/$/.test(route));
 const familyRoutes = [...htmlByRoute.keys()].filter((route) => /^\/toolbox\/family\/[^/]+\/$/.test(route));
 const noteRoutes = [...htmlByRoute.keys()].filter((route) => /^\/notes\/[^/]+\/$/.test(route));
-const expectedSitePages = walk(path.join(root, 'src/pages')).filter(file => file.endsWith('.astro') && !file.includes('[')).length + toolRoutes.length + familyRoutes.length + noteRoutes.length;
+const artworkRoutes = indexableRoutes.filter(route => /^\/artworks\/[^/]+\/$/.test(route));
+const expectedSitePages = walk(path.join(root, 'src/pages')).filter(file => file.endsWith('.astro') && !file.includes('[')).length + toolRoutes.length + familyRoutes.length + noteRoutes.length + artworkRoutes.length;
 const expectedHtmlPages = expectedSitePages + 1;
 const notesIndexIsNoindex = noindexRoutes.includes('/notes/');
 const expectedSiteNoindexPages = 4 + Number(notesIndexIsNoindex);
@@ -191,6 +192,11 @@ const artworkCards = count(artworkHtml, /data-artwork-id=/gi);
 if (artworkCards !== expectedArtworkCount) errors.push(`Expected ${expectedArtworkCount} server-rendered artwork cards, found ${artworkCards}`);
 
 const imageSitemap = fs.readFileSync(path.join(dist, 'image-sitemap.xml'), 'utf8');
+const galleryLinks = new Set(attr(artworkHtml, 'href'));
+for (const route of artworkRoutes) {
+  if (!galleryLinks.has(expectedBase + route)) errors.push(`Missing gallery link to ${route}`);
+  if (!imageSitemap.includes(`<loc>${expectedHost}${expectedBase}${route}</loc>`)) errors.push(`Missing artwork page in image sitemap: ${route}`);
+}
 const imageEntries = count(imageSitemap, /<image:image>/g);
 if (imageEntries !== expectedArtworkCount) errors.push(`Expected ${expectedArtworkCount} image sitemap entries, found ${imageEntries}`);
 

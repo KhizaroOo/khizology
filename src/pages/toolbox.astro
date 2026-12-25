@@ -14,6 +14,7 @@ import { pageSchema } from '../utils/schema';
 import { voiceForMonsterId } from '../data/monsterVoices';
 
 const families = getAvailableToolFamilies(allFamilies);
+const calculatorFamily = families.find(family => family.id === 'calculators');
 const ACCENT = '#F7933C';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -79,7 +80,12 @@ const jsonLd = pageSchema({
         <p class="tb-hero-voice">{tooloooVoice.microcopy.intro}</p>
         <div class="tb-hero-stats">
           <div class="tb-stat"><span class="tb-stat-num">{tools.length}</span><span class="tb-stat-label">Total Tools</span></div>
-          <div class="tb-stat"><span class="tb-stat-num">{activeCount}</span><span class="tb-stat-label">Live Now</span></div>
+          {calculatorFamily && (
+            <a class="tb-stat" href={url(`/toolbox/family/${calculatorFamily.id}`)}>
+              <span class="tb-stat-num">{getToolCountByFamily(calculatorFamily.id)}</span>
+              <span class="tb-stat-label">{calculatorFamily.name}</span>
+            </a>
+          )}
           <div class="tb-stat"><span class="tb-stat-num">{families.length}</span><span class="tb-stat-label">Families</span></div>
         </div>
       </div>
@@ -334,6 +340,9 @@ const jsonLd = pageSchema({
   .tb-hero-voice { margin: -1rem 0 1.5rem; color: var(--k-text-muted); font-size: .82rem; font-style: italic; }
   .tb-hero-stats { display: flex; gap: 2rem; }
   .tb-stat { display: flex; flex-direction: column; gap: .125rem; }
+  a.tb-stat { min-height: 44px; text-decoration: none; }
+  a.tb-stat .tb-stat-label { text-decoration: underline; text-underline-offset: .2em; }
+  a.tb-stat:focus-visible { outline: 3px solid var(--k-text); outline-offset: 4px; }
   .tb-stat-num {
     font-family: 'Poppins', sans-serif; font-size: 1.5rem;
     font-weight: 900; color: var(--m-toolooo-text); line-height: 1;

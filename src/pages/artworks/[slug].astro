@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import Breadcrumb from '../../components/ui/Breadcrumb.astro';
+import { artworkPages, artworkPath } from '../../data/artworkPages';
+import { getRelatedArtworks } from '../../data/artworks';
+import { img, url } from '../../utils/url';
+import { preview, previewSrcset } from '../../utils/imagePreview';
+import { absoluteUrl, personReference } from '../../utils/seo';
+import { pageSchema } from '../../utils/schema';
+
+export function getStaticPaths() {
+  return artworkPages.map(page => ({ params: { slug: page.art.slug }, props: page }));
+}
+
+const { art, caption, path } = Astro.props;
+const context = { site: Astro.site!, base: import.meta.env.BASE_URL };
+const original = `/images/artworks/${art.filename}`;
+const title = `${art.title} — Art by Khizar Imtiaz | Khizooology`;
+const crumbs = [{ name: 'Artooo', path: '/artworks' }, { name: art.title, path }];
+const jsonLd = pageSchema({
+  path, name: title, description: caption, primaryImage: original,
+  breadcrumbs: [{ name: 'Home', path: '/' }, ...crumbs],
+  extra: { mainEntity: {
+    '@type': 'VisualArtwork',
+    '@id': `${absoluteUrl('/artworks', context)}#art-${art.slug}`,
+    url: absoluteUrl(path, context), name: art.title, description: caption,
+    image: absoluteUrl(original, context), creator: personReference(context), keywords: art.tags.join(', '),
+  } },
+}, context);
+---
+<BaseLayout title={title} description={caption} ogImage={original} ogImageAlt={caption}
+  ogImageSize={{ width: art.width, height: art.height, type: 'image/jpeg' }}
+  accentColor="#F5CF5C" jsonLd={jsonLd}>
+  <article class="k-container">
+    <Breadcrumb crumbs={crumbs.map(c => ({ label: c.name, href: url(c.path) }))} accentColor="#F5CF5C" />
+    <div class="work">
+      <figure>
+        <a href={img(original)}>
+          <img src={img(original)} width={art.width} height={art.height} alt={caption} fetchpriority="high" />
+          View full-size image
+        </a>
+      </figure>
+      <div>
+        <h1>{art.title}</h1>
+        <p>By Khizar Imtiaz</p>
+        <h2>Artist’s notes</h2>
+        <p>{art.story}</p>
+        <p>{art.whatIWasThinking}</p>
+        <p>{art.behindTheSketch}</p>
+        <a href={url('/artworks')}>Browse all artworks</a>
+      </div>
+    </div>
+    <h2>Related artworks</h2>
+    <div class="related">
+      {getRelatedArtworks(art).map(item => {
+        const file = `/images/artworks/${item.filename}`;
+        return <a href={url(artworkPath(item))} aria-label={item.title}>
+          <img src={preview(file)} srcset={previewSrcset(file)} sizes="(max-width: 640px) 30vw, 280px"
+            width={item.width} height={item.height} alt={item.description || item.alt} loading="lazy" />
+          {item.title}
+        </a>;
+      })}
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  article { padding-block: 2rem 4rem; }
+  .work, .related { display: grid; gap: clamp(1rem, 4vw, 3rem); }
+  .work { grid-template-columns: 1.25fr 1fr; align-items: center; margin-top: 1rem; }
+  figure { margin: 0; text-align: center; }
+  img { display: block; width: 100%; height: auto; max-height: 68vh; object-fit: contain; background: var(--k-bg-card); }
+  h1 { font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.15; }
+  h2 { margin: 2rem 0 1rem; }
+  p { max-width: 48ch; margin-block: 1rem; }
+  a { display: block; color: var(--m-artooo-text); text-decoration: underline; padding-block: .75rem; overflow-wrap: anywhere; }
+  a:focus-visible { outline: 3px solid currentColor; }
+  .related { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .related img { height: clamp(7rem, 22vw, 16rem); margin-bottom: .5rem; }
+  @media (max-width: 640px) {
+    .work { grid-template-columns: 1fr; }
+    .work img { max-height: 50vh; }
+  }
+</style>
