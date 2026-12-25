@@ -3,6 +3,7 @@ import { preview, previewSrcset } from "../utils/imagePreview";
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import Breadcrumb from '../components/ui/Breadcrumb.astro';
 import ArtworkGrid from '../components/artworks/ArtworkGrid';
+import { artworkPages, artworkPath } from '../data/artworkPages';
 import { artworks } from '../data/artworks';
 import { monsters } from '../data/monsters';
 import { url } from '../utils/url';
@@ -14,8 +15,8 @@ const ACCENT = '#F5CF5C';
 const monster = monsters.find(m => m.id === 'artooo')!;
 const artoooVoice = getMonsterVoice(monster);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const artworkTitle = `Artooo — ${artworks.length} Original Artworks | Khizooology`;
-const artworkDescription = `Artooo: ${artworks.length} original artworks by Khizar Imtiaz (khizooo), from sticky-note sketches to digital paintings. Filter by subject and view each piece up close.`;
+const artworkTitle = `Artooo — Original Sketches & Digital Art | Khizooology`;
+const artworkDescription = `Browse ${artworks.length} original artworks by Khizar Imtiaz. Filter sketches and digital paintings by subject, view individual pieces and read the artist’s notes.`;
 const seoContext = { site: Astro.site!, base: import.meta.env.BASE_URL };
 // Social card: a 1200×630 crop of this artwork (public/images/site/artooo-social.png).
 const socialArtwork = artworks.find(artwork => artwork.filename === '1st-day-at-sea.jpg')!;
@@ -46,6 +47,7 @@ const jsonLd = pageSchema({
           '@type': 'VisualArtwork',
           '@id': `${absoluteUrl('/artworks', seoContext)}#art-${artwork.slug}`,
           name: artwork.title,
+          url: new URL(url(artworkPath(artwork)), Astro.site).href,
           image: absoluteUrl(`/images/artworks/${artwork.filename}`, seoContext),
           creator: personReference(seoContext),
           keywords: artwork.tags.join(', '),
@@ -136,6 +138,11 @@ const jsonLd = pageSchema({
     </div>
   </section>
 
+  <nav class="k-container art-notes" aria-labelledby="notes-heading">
+    <h2 id="notes-heading">Artist notes on selected works</h2>
+    {artworkPages.map(({ art, path }) => <a href={url(path)}>{art.title}</a>)}
+  </nav>
+
   <!-- CTA strip -->
   <section class="art-cta-strip">
     <div class="k-container">
@@ -158,6 +165,8 @@ const jsonLd = pageSchema({
 </BaseLayout>
 
 <style>
+  .art-notes { padding-block: 1.5rem; }
+  .art-notes a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 1.25rem; color: var(--m-artooo-text); text-decoration: underline; }
   /* ── Hero ── */
   .art-hero {
     background: var(--k-bg);

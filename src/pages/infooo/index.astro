@@ -11,9 +11,9 @@ const worlds = infoooWorlds.filter(world => world.status === 'published' && worl
 const availableCategories = infoooCategories.filter(category => worlds.some(world => world.category === category.id));
 
 const infoooVoice = voiceForMonsterId('infooo');
-const description = "Infooo: free interactive knowledge worlds on anatomy, AI agents, software, electricity, city heat and food prices. Change a scene and watch cause and effect.";
+const description = "Explore human anatomy in 3D, run an electricity grid or test an AI agent. Change one setting at a time and see how the results change in free interactive worlds.";
 ---
-<BaseLayout title="Infooo — Interactive Knowledge Worlds | Khizooology" description={description} accentColor="#5CCFAF" accentColorLight="#A7F3D0" jsonLd={[{'@context':'https://schema.org','@type':'CollectionPage',name:'Infooo',description,url:absoluteUrl('/infooo', seoContext)},{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:absoluteUrl('/', seoContext)},{'@type':'ListItem',position:2,name:'Infooo',item:absoluteUrl('/infooo', seoContext)}]}]}>
+<BaseLayout title="Infooo — Interactive Science & Technology Simulations | Khizooology" description={description} accentColor="#5CCFAF" accentColorLight="#A7F3D0" jsonLd={[{'@context':'https://schema.org','@type':'CollectionPage',name:'Infooo',description,url:absoluteUrl('/infooo', seoContext)},{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:absoluteUrl('/', seoContext)},{'@type':'ListItem',position:2,name:'Infooo',item:absoluteUrl('/infooo', seoContext)}]}]}>
   <div class="infooo k-container">
     <section class="infooo-hero" aria-labelledby="infooo-title">
       <div class="hero-copy">

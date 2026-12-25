@@ -766,7 +766,7 @@ export const tools: Tool[] = [
     longDescription: "Extend both footprint dimensions by twice the overhang. Multiply that plan area by √(1 + (rise ÷ 12)²). Add waste and round up using the bundle coverage.",
     tags: ["Roofing","Construction","Materials"], keywords: ["roofing calculator","roof pitch area","shingle bundle calculator"],
     nextToolIds: ['square-footage-calculator'], nextToolReasons: { 'square-footage-calculator': "Measure an additional rectangular footprint separately before estimating its roof." },
-    relatedToolIds: ['triangle-calculator', 'concrete-calculator', 'board-foot-calculator'],
+    relatedToolIds: ['slope-calculator', 'triangle-calculator', 'concrete-calculator', 'board-foot-calculator'],
   },
   {
     id: 'square-footage-calculator', slug: 'square-footage-calculator', name: "Square Footage Calculator", icon: '📏',
@@ -859,12 +859,12 @@ export const tools: Tool[] = [
     longDescription: "The rise limit sets the minimum number of equal intervals. When the floor is the landing, one fewer horizontal tread is needed. More risers can make the flight longer.",
     tags: ["Construction", "Geometry"], keywords: ["stair calculator","riser height","tread depth","stair rise and run","number of steps"],
     nextToolIds: ['board-foot-calculator'], nextToolReasons: { 'board-foot-calculator': "Price the lumber for a confirmed tread schedule." },
-    relatedToolIds: ['square-footage-calculator', 'decking-calculator'],
+    relatedToolIds: ['square-footage-calculator', 'decking-calculator', 'slope-calculator'],
   },
   {
     id: 'btu-ac-size-calculator', slug: 'btu-ac-size-calculator', name: "BTU & AC Size Calculator", icon: '❄',
     family: 'calculators', status: 'active', featureLevel: 2,
-    seoDescription: "Find the BTU per hour for a room air conditioner using the ENERGY STAR chart. See how sun, shade, extra occupants and cooking change the estimate.",
+    seoDescription: "What size air conditioner do you need? Estimate BTU/h from room area using the ENERGY STAR chart, then adjust for sunlight, people and kitchen use.",
     shortDescription: "Size a room air conditioner using the ENERGY STAR area chart. See how strong sunlight, shade, occupants and kitchen use change the cooling capacity in BTU per hour.",
     longDescription: "Room size sets a starting cooling band. Sun and heat from people or cooking change the required cooling. Electrical consumption depends on the actual appliance efficiency.",
     tags: ["Cooling", "Energy"], keywords: ["BTU calculator","room air conditioner size","cooling capacity","what size AC do I need","air conditioner sizing"],
