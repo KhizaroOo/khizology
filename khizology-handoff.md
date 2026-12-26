@@ -112,7 +112,16 @@ is personified as a monster with its own role verb:
 | **artooo** | FEEL | `/artworks` | active — sticky-note art, sketches, illustrations |
 | **toolooo** | USE | `/toolbox` | active — 40 free, browser-only utilities (§5–§7) |
 | **infooo** | UNDERSTAND | `/infooo` | active — interactive "worlds" that teach a topic (§8–§9) |
-| `future-2`, `future-3`, `future-4`, `future-5`, `future-6`, `future-8` | — | `/future-monsters` | coming-soon — 6 generic **`???ooo`** mystery placeholders, all identical copy, all `noindex`. Some secretly reuse retired brand colors/art from old modules. **Not a bug, don't "fix" it** — this is the deliberate **Mystery Monster Unlock Gate** (§12). |
+| **Gameooo** | PLAY | `/games` | active identity only, no games published, noindex |
+| `future-2`, `future-3`, `future-4`, `future-5`, `future-8` | — | `/future-monsters` | coming-soon — 5 generic **`???ooo`** mystery placeholders, all identical copy, all `noindex`. Some secretly reuse retired brand colors/art from old modules. **Not a bug, don't "fix" it** — this is the deliberate **Mystery Monster Unlock Gate** (§12). |
+
+**First Gameooo release** — Development is on hold. After approval, add a
+working local game route and register its slug, title, description and category
+in `src/data/games.ts`. Set `published` only after testing the game. Update
+the coming-soon metadata, social card and monster description. Once the hub
+has useful playable content, remove its `noindex` and sitemap exclusion
+(`astro.config.mjs`), restore its listing in `src/pages/llms.txt.ts`, update the SEO, prelaunch and Value gates to expect an
+indexable hub with working game links, then rebuild and run `npm run verify:release`.
 
 There is a `MonsterStatus` value `'foundation'` declared in the type but not
 currently used by any monster — reserved/dead type surface, not a bug.

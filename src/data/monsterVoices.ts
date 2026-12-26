@@ -53,6 +53,17 @@ export const monsterVoices: Partial<Record<Monster['id'], MonsterVoice>> = {
     },
     signatureLine: 'Turn invisible problems into visible ones.',
   },
+  gameooo: {
+    personality: 'playful, curious and competitive',
+    tone: 'friendly, quick and a little cheeky',
+    microcopy: {
+      intro: 'I call dibs on the rematch.',
+      discovery: 'Find your next challenge.',
+      empty: 'The first games are coming soon.',
+      next: 'Try a different challenge.',
+    },
+    signatureLine: 'Play. Think. Challenge.',
+  },
   infooo: {
     personality: 'curious, patient, and observant',
     tone: 'inviting, simple, and never condescending',

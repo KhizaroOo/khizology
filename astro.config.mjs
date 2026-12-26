@@ -20,6 +20,7 @@ const sitemapExcludedRoutes = new Set([
   '/404.html',
   '/frop-a-vibe/',
   '/future-monsters/',
+  '/games/',
   '/you-ask-i-answer/',
 ]);
 

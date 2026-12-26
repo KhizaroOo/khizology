@@ -11,7 +11,7 @@ export interface Monster {
   route: string;
   image: string;
   status: MonsterStatus;
-  role?: 'FEEL' | 'USE' | 'UNDERSTAND';
+  role?: 'FEEL' | 'USE' | 'UNDERSTAND' | 'PLAY';
   tagline: string;
 }
 
@@ -26,7 +26,7 @@ export const monsters: Monster[] = [
     colorLight: '#FDE68A',
     textColor: '#2A3439',
     route: '/artworks',
-    image: '/images/Monsters/artooo.png',
+    image: '/images/Monsters/artooo.svg',
     status: 'active',
     role: 'FEEL',
     tagline: 'Art that feels.',
@@ -41,7 +41,7 @@ export const monsters: Monster[] = [
     colorLight: '#FED7AA',
     textColor: '#2A3439',
     route: '/toolbox',
-    image: '/images/Monsters/toolooo.png',
+    image: '/images/Monsters/toolooo.svg',
     status: 'active',
     role: 'USE',
     tagline: 'Make it visible.',
@@ -56,10 +56,24 @@ export const monsters: Monster[] = [
     colorLight: '#A7F3D0',
     textColor: '#2A3439',
     route: '/infooo',
-    image: '/images/Monsters/infooo.png',
+    image: '/images/Monsters/infooo.svg',
     status: 'active',
     role: 'UNDERSTAND',
     tagline: 'See it. Touch it. Understand it.',
+  },
+  {
+    id: 'gameooo',
+    name: 'Gameooo',
+    module: 'Games',
+    description: 'Original browser games are coming soon. Meet Gameooo while you wait.',
+    color: '#B699FF',
+    colorLight: '#DDD6FE',
+    textColor: '#2A3439',
+    route: '/games',
+    image: '/images/Monsters/gameooo.svg',
+    status: 'active',
+    role: 'PLAY',
+    tagline: 'Play. Think. Challenge.',
   },
   {
     id: 'future-5',
@@ -114,20 +128,6 @@ export const monsters: Monster[] = [
     textColor: '#2A3439',
     route: '/future-monsters',
     image: '/images/Monsters/ff-03.png',
-    status: 'coming-soon',
-    tagline: 'Still forming.',
-  },
-  {
-    id: 'future-6',
-    name: '???ooo',
-    module: 'Unknown',
-    description:
-      'A mystery still taking shape in the Khizooology lab.',
-    color: '#B699FF',
-    colorLight: '#DDD6FE',
-    textColor: '#2A3439',
-    route: '/future-monsters',
-    image: '/images/Monsters/mystery-06.png',
     status: 'coming-soon',
     tagline: 'Still forming.',
   },

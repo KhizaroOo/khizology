@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <pattern id="ink" width="121" height="91" patternUnits="userSpaceOnUse" patternTransform="rotate(-34)">
+      <path fill="#29262f" fill-opacity=".72" d="M0 3h121L16 6ZM20 30l70-2-15 2ZM0 57h120L0 59ZM2 71h65L8 73Z"/>
+    </pattern>
+    <path id="body" d="M62 299C62 198 131 83 227 83S391 209 391 299C391 397 311 444 227 444S62 397 62 299Z"/>
+  </defs>
+  <g stroke="#29262f" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+    <g fill="#e7ab3e">
+      <path d="M150 400v47q-64 28-4 45 65 12 64-40v-44M257 405v49q-2 51 62 37 57-18-5-47v-45"/>
+      <path d="M94 266Q-4 305 15 391q18 41 65-19M348 308q42 21 78-20l21 42q-23 84-104 51"/>
+    </g>
+    <use href="#body" fill="#f5cf5c"/>
+    <use href="#body" fill="url(#ink)" stroke="none"> </use>
+    <g transform="rotate(-12 202 100)">
+      <path fill="none" stroke-width="19" d="M183 57q-3-34 24-36"/>
+      <path fill="#37405e" d="M100 127C-29 55 167 19 292 64Q363 90 285 125Q207 84 100 127Z"/>
+      <path d="M101 126q93-38 185 0" fill="none" stroke-width="16"/>
+    </g>
+    <g fill="#fff">
+      <path d="M151 221a76 76 0 0 1 152 0Z"/>
+      <path d="M151 322a76 76 0 0 1 152 0Z"/>
+    </g>
+    <path fill="#579bff" stroke-width="7" d="M213 221a35 35 0 0 1 70 0ZM213 322a35 35 0 0 1 70 0Z"/>
+    <path d="M139 222h176M139 323h176M185 364q44 56 92-5" fill="none"/>
+    <path d="M174 370q13 1 16-15M266 352q4 13 18 12" fill="none" stroke-width="7"/>
+    <path fill="#92651c" stroke="none" d="M114 253q-25-23-25 7t24 13q24 12 19-12Z"/>
+    <g transform="rotate(8 439 276)">
+      <path fill="#865734" d="M422 203h34q-4 252-17 252t-17-252Z"/>
+      <path fill="#f5e7cc" d="M415 181h48l-6 57h-36Z"/>
+      <path fill="#263f89" d="M415 185Q376 147 450 72c-8 45 67 85 13 113Z"/>
+      <path d="M423 160q-4-10 6-22" fill="none" stroke="#dee6ff" stroke-width="7"/>
+    </g>
+    <path fill="#f5cf5c" d="M412 300q21-31 49 0t-18 46q-31 1-31-46Z"/>
+  </g>
+</svg>

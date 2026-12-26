@@ -7,7 +7,7 @@ import TechnicalClarityOffer from '../components/shared/TechnicalClarityOffer.as
 import MyTooloooPanel from '../components/toolbox/lv3/MyTooloooPanel';
 import { activeTools as tools, getAvailableToolFamilies, growthPriorityTools, getToolCountByFamily, getActiveToolCountByFeatureLevel, allTags } from '../data/tools';
 import { toolFeatureLevels } from '../data/featureLevels';
-import { monsters } from '../data/monsters';
+import { monsters, getMonsterById } from '../data/monsters';
 import { url } from '../utils/url';
 import { absoluteUrl } from '../utils/seo';
 import { pageSchema } from '../utils/schema';
@@ -66,7 +66,7 @@ const jsonLd = pageSchema({
       <Breadcrumb crumbs={[{ label: 'toolooo', href: url('/toolbox') }]} accentColor={ACCENT} />
       <div class="tb-hero-inner">
         <div class="tb-hero-badge">
-          <img src={`${base}/images/Monsters/toolooo.png`} alt="toolooo" width="40" height="40" class="tb-hero-monster" />
+          <img src={`${base}${getMonsterById('toolooo')!.image}`} alt="toolooo" width="40" height="40" class="tb-hero-monster" />
           <span class="k-section-label" style={`color: var(--m-toolooo-text)`}>toolooo · Toolbox</span>
         </div>
         <h1 class="tb-hero-title">

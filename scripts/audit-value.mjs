@@ -43,7 +43,7 @@ assert.equal(activeMonsterRoles.get('artooo'), 'FEEL', 'Artooo must retain the F
 assert.equal(activeMonsterRoles.get('toolooo'), 'USE', 'Toolooo must retain the USE role');
 assert.equal(activeMonsterRoles.get('infooo'), 'UNDERSTAND', 'Infooo must retain the UNDERSTAND role');
 const activeMonsters = monsterRegistry.monsters.filter((monster) => monster.status === 'active');
-assert.deepEqual(activeMonsters.map(monster => monster.id), ['artooo', 'toolooo', 'infooo'], 'Only the three current products may be active');
+assert.deepEqual(activeMonsters.map(monster => monster.id), ['artooo', 'toolooo', 'infooo', 'gameooo'], 'Keep the four approved monster identities');
 const retainedMystery = monsterRegistry.getMonsterById('future-5');
 assert.equal(retainedMystery?.status, 'coming-soon', 'The retained mascot must remain locked');
 assert.equal(retainedMystery?.image, '/images/Monsters/ff-04.png', 'Preserve the original mascot asset');
@@ -317,6 +317,11 @@ for (const monster of activeMonsters) {
   const routeDirectory = monster.route === '/' ? dist : path.join(dist, monster.route.slice(1));
   assert.ok(fs.existsSync(path.join(routeDirectory, 'index.html')), `${monster.id}: active monster needs a generated public route`);
 }
+const gamesHtml = fs.readFileSync(path.join(dist, 'games/index.html'), 'utf8');
+assert.equal(activeMonsterRoles.get('gameooo'), 'PLAY');
+assert.match(gamesHtml, /<meta[^>]*name="robots"[^>]*noindex/i);
+assert.doesNotMatch(gamesHtml, /VideoGame|href="[^"]*\/games\/[^"]+"/);
+assert.match(gamesHtml, /first games are coming soon/i);
 const mysteryHtml = fs.readFileSync(path.join(dist, 'future-monsters', 'index.html'), 'utf8');
 assert.match(mysteryHtml, /name="robots" content="noindex,\s*follow"/, 'Mystery page must remain noindex');
 assert.ok(!/devooo|freeooo|future-[0-9]/i.test(mysteryHtml), 'Mystery page must not leak historical names or internal IDs');

@@ -1,6 +1,7 @@
 ---
+import DecorativeImage from '../../components/ui/DecorativeImage.astro';
+import { getMonsterById } from '../../data/monsters';
 import BaseLayout from '../../components/layout/BaseLayout.astro';
-import Breadcrumb from '../../components/ui/Breadcrumb.astro';
 import { artworkPages, artworkPath } from '../../data/artworkPages';
 import { getRelatedArtworks } from '../../data/artworks';
 import { img, url } from '../../utils/url';
@@ -17,6 +18,13 @@ const context = { site: Astro.site!, base: import.meta.env.BASE_URL };
 const original = `/images/artworks/${art.filename}`;
 const title = `${art.title} — Art by Khizar Imtiaz | Khizooology`;
 const crumbs = [{ name: 'Artooo', path: '/artworks' }, { name: art.title, path }];
+const position = artworkPages.findIndex(page => page.path === path);
+const previous = artworkPages[(position + artworkPages.length - 1) % artworkPages.length];
+const next = artworkPages[(position + 1) % artworkPages.length];
+const canonical = absoluteUrl(path, context);
+const pin = 'https://www.pinterest.com/pin/create/button/?' + new URLSearchParams({
+  url: canonical, media: absoluteUrl(original, context), description: title,
+});
 const jsonLd = pageSchema({
   path, name: title, description: caption, primaryImage: original,
   breadcrumbs: [{ name: 'Home', path: '/' }, ...crumbs],
@@ -31,54 +39,121 @@ const jsonLd = pageSchema({
 <BaseLayout title={title} description={caption} ogImage={original} ogImageAlt={caption}
   ogImageSize={{ width: art.width, height: art.height, type: 'image/jpeg' }}
   accentColor="#F5CF5C" jsonLd={jsonLd}>
-  <article class="k-container">
-    <Breadcrumb crumbs={crumbs.map(c => ({ label: c.name, href: url(c.path) }))} accentColor="#F5CF5C" />
+  <article class="exhibit" data-slug={art.slug}>
+    <nav class="rail" aria-label="Artwork navigation">
+      <a href={url('/artworks')} id="gallery-link">← Back to gallery</a>
+      <div>
+        <a href={url(previous.path)} rel="prev" aria-label={`Prev artwork: ${previous.art.title}`}>Prev</a>
+        <span>{position + 1} / {artworkPages.length}</span>
+        <a href={url(next.path)} rel="next" aria-label={`Next artwork: ${next.art.title}`}>Next</a>
+      </div>
+    </nav>
     <div class="work">
       <figure>
-        <a href={img(original)}>
-          <img src={img(original)} width={art.width} height={art.height} alt={caption} fetchpriority="high" />
-          View full-size image
+        <a id="enlarge" href={img(original)} aria-haspopup="dialog">
+          <img id="original" src={img(original)} width={art.width} height={art.height} alt={caption} fetchpriority="high" />
+          <span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/></svg> Fullscreen</span>
         </a>
       </figure>
-      <div>
-        <h1>{art.title}</h1>
-        <p>By Khizar Imtiaz</p>
-        <h2>Artist’s notes</h2>
-        <p>{art.story}</p>
-        <p>{art.whatIWasThinking}</p>
-        <p>{art.behindTheSketch}</p>
-        <a href={url('/artworks')}>Browse all artworks</a>
-      </div>
+      <section aria-labelledby="art-title">
+        <div class="artist"><DecorativeImage src={preview(getMonsterById('artooo')!.image)} width="35" height="35" />Artooo</div>
+        <h1 id="art-title">{art.title}</h1>
+        <p class="by">By <a href={url('/my-portfolio')}>Khizar Imtiaz</a></p>
+        <div class="notes">
+          <h2>Artist’s notes</h2>
+          <p>{art.story}</p>
+          <p>{art.whatIWasThinking}</p>
+          <p>{art.behindTheSketch}</p>
+        </div>
+        <p class="facts">{[art.medium,art.year,`${art.width} × ${art.height} px`].filter(Boolean).join(' · ')}</p>
+        <p class="tags">{art.tags.join('  /  ')}</p>
+        <div class="actions">
+          <button id="native" hidden>Share</button>
+          <button id="copy" hidden>Copy link</button>
+          <a href={pin} target="_blank" rel="noopener noreferrer" aria-label="Save on Pinterest (opens in a new tab)">Pinterest ↗</a>
+        </div>
+        <p id="feedback" role="status" aria-live="polite"></p>
+        <input id="manual" aria-label="Artwork link" readonly hidden value={canonical} />
+      </section>
     </div>
-    <h2>Related artworks</h2>
+    <div class="heading"><h2>Related artworks</h2><a href={url('/artworks')}>View all artworks →</a></div>
     <div class="related">
       {getRelatedArtworks(art).map(item => {
         const file = `/images/artworks/${item.filename}`;
         return <a href={url(artworkPath(item))} aria-label={item.title}>
-          <img src={preview(file)} srcset={previewSrcset(file)} sizes="(max-width: 640px) 30vw, 280px"
+          <img src={preview(file)} srcset={previewSrcset(file)} sizes="(max-width: 600px) 95vw, 32vw"
             width={item.width} height={item.height} alt={item.description || item.alt} loading="lazy" />
           {item.title}
         </a>;
       })}
     </div>
   </article>
+  <dialog aria-labelledby="art-title" id="viewer">
+    <div id="stage" tabindex="0" aria-label="Artwork. Use plus and minus to zoom, arrow keys to pan." role="group"></div>
+    <div class="controls">
+      <button aria-label="Zoom out" id="minus">−</button>
+      <button id="reset" aria-label="Reset zoom">Reset</button>
+      <button aria-label="Zoom in" id="plus">+</button>
+      <button id="close-view" autofocus>Close ×</button>
+    </div>
+  </dialog>
 </BaseLayout>
+<script>
+  import '../../components/artworks/detail';
+</script>
 
 <style>
-  article { padding-block: 2rem 4rem; }
-  .work, .related { display: grid; gap: clamp(1rem, 4vw, 3rem); }
-  .work { grid-template-columns: 1.25fr 1fr; align-items: center; margin-top: 1rem; }
-  figure { margin: 0; text-align: center; }
-  img { display: block; width: 100%; height: auto; max-height: 68vh; object-fit: contain; background: var(--k-bg-card); }
-  h1 { font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.15; }
-  h2 { margin: 2rem 0 1rem; }
-  p { max-width: 48ch; margin-block: 1rem; }
-  a { display: block; color: var(--m-artooo-text); text-decoration: underline; padding-block: .75rem; overflow-wrap: anywhere; }
-  a:focus-visible { outline: 3px solid currentColor; }
-  .related { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .related img { height: clamp(7rem, 22vw, 16rem); margin-bottom: .5rem; }
-  @media (max-width: 640px) {
-    .work { grid-template-columns: 1fr; }
-    .work img { max-height: 50vh; }
+  .exhibit { max-width: 1540px; margin:auto; padding:0 var(--k-gutter) 4rem; }
+  .rail,.rail div,.heading,.artist,.actions,.controls { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; }
+  .rail,.heading { justify-content:space-between; }
+  .rail { padding:.8rem 0; font-size:.9rem; gap:0; }
+  .rail span,.facts,.tags { font-size:.88rem; color:var(--k-text-muted); }
+  .rail a,.heading a,.actions a,button { display:inline-flex; align-items:center; min-height:44px; font-weight:800; }
+  a,button { color:inherit; }
+  button { cursor:pointer; background:none; font:inherit; font-weight:800; }
+  button[hidden] { display:none; }
+  a:hover,.by a { text-decoration:underline; text-underline-offset:4px; }
+  :is(a,button,input):focus-visible { outline:3px solid currentColor; outline-offset:3px; }
+  .work { display:grid; grid-template-columns:minmax(0,1fr); gap:2rem; align-items:center; }
+  figure { margin:0; display:grid; place-items:center; min-width:0; }
+  #enlarge { display:block; position:relative; cursor:zoom-in; max-width:100%; }
+  #original { display:block; width:auto; height:auto; max-width:100%; max-height:78svh; object-fit:contain; box-shadow:0 10px 26px #0002,0 2px 6px #0002; }
+  #enlarge span { display:flex; align-items:center; justify-content:center; gap:.55rem; position:absolute; right:.8rem; bottom:.8rem; font-size:.8rem; font-weight:800; background:#161513e6; color:white; border-radius:2rem; min-height:44px; padding:0 1rem; }
+  .artist,h2 { font:800 .78rem Poppins,sans-serif; text-transform:uppercase; letter-spacing:.13em; }
+  .artist { color:var(--m-artooo-text); }
+  h1 { margin:.65rem 0; font-size:clamp(2.1rem,4vw,4.4rem); line-height:1.06; font-weight:900; letter-spacing:-.045em; overflow-wrap:anywhere; }
+  .by { font-size:1.05rem; }
+  .notes { margin-block:1.6rem; padding-left:1.25rem; border-left:4px solid var(--m-artooo); }
+  .notes p { margin-top:.8rem; font-size:clamp(1.04rem,1.25vw,1.22rem); line-height:1.6; max-width:50ch; }
+  .tags { text-transform:capitalize; }
+  .actions { margin-top:1.25rem; gap:.45rem; }
+  .actions :is(button,a),.controls button { border:1px solid var(--k-border); border-radius:.7rem; padding:.55rem .8rem; font-size:.88rem; background:var(--k-bg-card); }
+  .actions :is(a,button):hover,.controls button:hover { border-color:currentColor; }
+  #feedback:not(:empty),input { margin-top:.75rem; }
+  input { width:100%; padding:.7rem; }
+  .heading { margin:3rem 0 1.25rem; padding-top:1.5rem; border-top:1px solid var(--k-border); }
+  .heading h2 { font-size:1.4rem; letter-spacing:-.03em; text-transform:none; }
+  .related { display:grid; grid-template-columns:minmax(0,1fr); gap:1.5rem; }
+  .related a { font-weight:800; }
+  .related img { display:block; width:100%; height:auto; aspect-ratio:5/4; object-fit:cover; margin-bottom:.7rem; border-radius:.45rem; }
+  @media(prefers-reduced-motion:no-preference){
+    .related img { transition:transform .2s; }
+    .related a:is(:hover,:focus-visible) img { transform:translateY(-4px); }
   }
+  @media(min-width:620px){.related { grid-template-columns:repeat(3,1fr); }}
+  @media(min-width:900px){
+    .work { grid-template-columns: minmax(0,1.35fr) minmax(350px,1fr); gap:4vw; }
+    figure { justify-content:end; }
+    .work section { max-width:32rem; }
+  }
+  @media(max-width:380px){.rail div { width:100%; justify-content:space-between; }.actions :is(a,button){font-size:.8rem;padding-inline:.6rem}}
+  :global(html:has(#viewer[open])) { overflow:hidden; }
+  dialog { position:fixed; inset:0; width:100%; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:#101115; color:white; }
+  dialog[open] { display:grid; grid-template-rows:minmax(0,1fr) auto; }
+  #stage { display:grid; grid-template:100% / 100%; place-items:center; overflow:hidden; touch-action:none; user-select:none; }
+  #stage:focus-visible { outline:2px solid #f5cf5c; outline-offset:-3px; }
+  #stage :global(img) { width:100%; height:100%; min-width:0; min-height:0; object-fit:contain; pointer-events:none; }
+  .controls { justify-content:center; gap:.55rem; padding:.75rem 0 max(.75rem,env(safe-area-inset-bottom)); }
+  .controls button { min-width:44px; justify-content:center; color:white; background:#23242a; border-color:#666; }
+  .controls button:disabled { opacity:.55; }
 </style>

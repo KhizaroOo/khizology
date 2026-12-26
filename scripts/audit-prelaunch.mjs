@@ -176,7 +176,7 @@ const artworkRoutes = indexableRoutes.filter(route => /^\/artworks\/[^/]+\/$/.te
 const expectedSitePages = walk(path.join(root, 'src/pages')).filter(file => file.endsWith('.astro') && !file.includes('[')).length + toolRoutes.length + familyRoutes.length + noteRoutes.length + artworkRoutes.length;
 const expectedHtmlPages = expectedSitePages + 1;
 const notesIndexIsNoindex = noindexRoutes.includes('/notes/');
-const expectedSiteNoindexPages = 4 + Number(notesIndexIsNoindex);
+const expectedSiteNoindexPages = 5 + Number(notesIndexIsNoindex);
 if (!htmlByRoute.has(embeddedViewerRoute)) errors.push('Missing self-hosted Human Atlas application document');
 if (htmlFiles.length !== expectedHtmlPages) errors.push(`Expected ${expectedHtmlPages} HTML pages, found ${htmlFiles.length}`);
 if (toolRoutes.length !== toolRegistry.tools.length) errors.push(`Expected ${toolRegistry.tools.length} tool routes, found ${toolRoutes.length}`);

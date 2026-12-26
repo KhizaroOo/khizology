@@ -5,7 +5,7 @@ import { absoluteUrl } from '../../utils/seo';
 const seoContext = { site: Astro.site!, base: import.meta.env.BASE_URL };
 import { url, img } from '../../utils/url';
 import { voiceForMonsterId } from '../../data/monsterVoices';
-import { infoooCategories, infoooWorlds } from '../../data/infooo';
+import { infoooIdentity, infoooCategories, infoooWorlds } from '../../data/infooo';
 
 const worlds = infoooWorlds.filter(world => world.status === 'published' && world.visibility === 'public');
 const availableCategories = infoooCategories.filter(category => worlds.some(world => world.category === category.id));
@@ -17,7 +17,7 @@ const description = "Explore human anatomy in 3D, run an electricity grid or tes
   <div class="infooo k-container">
     <section class="infooo-hero" aria-labelledby="infooo-title">
       <div class="hero-copy">
-        <img class="mascot" src={img('/images/Monsters/infooo.png')} alt="Infooo" width="80" height="80" />
+        <img class="mascot" src={img(infoooIdentity.mascot)} alt="Infooo" width="80" height="80" />
         <p class="eyebrow">INFOOO · INTERACTIVE KNOWLEDGE WORLDS</p>
         <h1 id="infooo-title">See it. Touch it.<br />Understand it.</h1>
         <p class="lead">{infoooVoice.microcopy.intro}</p>
