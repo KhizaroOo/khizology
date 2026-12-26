@@ -15,7 +15,7 @@ export const infoooIdentity = {
   definition: "Infooo doesn't show knowledge. It lets you experience why things work.",
   color: '#5CCFAF',
   colorLight: '#A7F3D0',
-  mascot: '/images/Monsters/infooo.png',
+  mascot: '/images/Monsters/infooo.svg',
   futureMonsterId: 'future-7',
   unlockRule: 'Set status to active only after a world passes truth, accessibility, performance, and Value Laws review.',
 } as const;

@@ -38,7 +38,7 @@ export const GET: APIRoute = async ({ site }) => {
     link(SITE.name, '/', `${SITE.tagline} ${SITE.subTagline}`),
     link('Behind the Vibes', '/behind-the-vibes', `The creator story and philosophy behind ${SITE.name}.`),
     link('Portfolio', '/my-portfolio', `Professional work and experience of ${SITE.author}.`),
-    ...activeMonsters.map((monster) => hubLink(monster.id)),
+    ...activeMonsters.filter(monster => monster.id !== 'gameooo').map((monster) => hubLink(monster.id)),
   ];
 
   if (hub('toolooo')) lines.push(

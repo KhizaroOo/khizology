@@ -148,7 +148,7 @@ function toolMetadata() {
 }
 function sourceMetadata() {
   const path = new URL(pageMetadata().page_location).pathname.split('/').filter(Boolean);
-  const module = ({ toolbox: 'toolooo', artworks: 'artooo', infooo: 'infooo' } as Record<string, string>)[path[0]] || 'site';
+  const module = ({ toolbox: 'toolooo', artworks: 'artooo', infooo: 'infooo', games: 'gameooo' } as Record<string, string>)[path[0]] || 'site';
   return { source_slug: path.at(-1) || 'home', source_module: module };
 }
 export function trackToolStart() {
@@ -295,7 +295,7 @@ export function initializeAnalytics() {
     if (!anchor) return;
     const target = new URL(anchor.href);
     if (target.origin !== new URL(window.location.href).origin) return;
-    const destination = ({ toolbox: 'toolooo', artworks: 'artooo', infooo: 'infooo' } as Record<string, string>)[target.pathname.split('/').filter(Boolean)[0]];
+    const destination = ({ toolbox: 'toolooo', artworks: 'artooo', infooo: 'infooo', games: 'gameooo' } as Record<string, string>)[target.pathname.split('/').filter(Boolean)[0]];
     const source = sourceMetadata();
     if (destination && destination !== source.source_module) emit('module_discovery', { ...source, destination_module: destination });
   }, true);
