@@ -42,8 +42,9 @@
   "remoteId": "6b32c82d61da62bb5d306eac"
  },
  "2027-01-01-x": {
-  "status": "sending",
+  "status": "done",
   "time": "2027-01-01T15:00:00Z",
-  "tries": 1
+  "tries": 1,
+  "remoteId": "6b32c830bea3262700037b78"
  }
 }
