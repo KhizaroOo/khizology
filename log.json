@@ -46,5 +46,10 @@
   "time": "2027-01-01T15:00:00Z",
   "tries": 1,
   "remoteId": "6b32c830bea3262700037b78"
+ },
+ "2027-01-01-pinterest": {
+  "status": "sending",
+  "time": "2027-01-01T16:00:00Z",
+  "tries": 1
  }
 }
