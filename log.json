@@ -6,8 +6,9 @@
   "remoteId": "18175849465476056"
  },
  "2026-12-28-instagram": {
-  "status": "sending",
+  "status": "done",
   "time": "2026-12-28T13:32:55.773Z",
-  "tries": 1
+  "tries": 1,
+  "remoteId": "17983364997158303"
  }
 }
