@@ -285,10 +285,10 @@ export async function run({ plan, settings, log, senders, save, now = Date.now()
   return problems;
 }
 
-/** Threads tokens last 60 days. The renewed one is stored encrypted next to the log. */
+/** Threads tokens last 60 days. The renewed one is stored next to the log, encrypted with the one in GitHub secrets. */
 export async function threadsToken(env, file, save, now = Date.now()) {
-  if (!env.THREADS_TOKEN || !env.THREADS_STORE_KEY) return env.THREADS_TOKEN;
-  const key = crypto.createHash('sha256').update(env.THREADS_STORE_KEY).digest();
+  if (!env.THREADS_TOKEN) return;
+  const key = crypto.createHash('sha256').update(env.THREADS_TOKEN).digest();
   // Changing the secret by hand must win over an older stored token.
   const source = crypto.createHmac('sha256', key).update(env.THREADS_TOKEN).digest('hex');
   const stored = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
