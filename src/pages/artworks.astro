@@ -134,7 +134,7 @@ const jsonLd = pageSchema({
         <h2 class="art-gallery-title">Browse All Artworks</h2>
         <p class="art-gallery-sub">Click any artwork to see it up close.</p>
       </div>
-      <ArtworkGrid artworks={artworks} subjects={galleryTopics.map(({ tag, label }) => ({ tag, label }))} base={base} emptyStateText={artoooVoice.microcopy.empty} client:load />
+      <ArtworkGrid artworks={artworks} detailLinks={Object.fromEntries(artworkPages.map(({ art, path }) => [art.slug, url(path)]))} subjects={galleryTopics.map(({ tag, label }) => ({ tag, label }))} base={base} emptyStateText={artoooVoice.microcopy.empty} client:load />
     </div>
   </section>
 

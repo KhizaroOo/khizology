@@ -7,6 +7,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 
 interface Props {
   artworks: Artwork[];
+  detailLinks: Record<string, string>;
   base: string;
   emptyStateText: string;
   subjects: { tag: string; label: string }[];
@@ -14,17 +15,20 @@ interface Props {
 
 function ArtworkModal({
   artwork,
+  detailLink,
   base,
   onClose,
   related,
   onSelect,
 }: {
   artwork: Artwork;
+  detailLink?: string;
   base: string;
   onClose: () => void;
   related: Artwork[];
   onSelect: (artwork: Artwork) => void;
 }) {
+  const [failed, setFailed] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -53,10 +57,16 @@ function ArtworkModal({
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
-      previouslyFocused?.focus();
+      previouslyFocused?.focus({ preventScroll: true });
     };
   }, [onClose]);
-  useEffect(() => { closeButtonRef.current?.focus(); }, [artwork.slug]);
+  useEffect(() => {
+    setFailed(false);
+    const box = closeButtonRef.current?.closest('.aw-modal-box');
+    box?.scrollTo(0, 0);
+    box?.querySelector('.aw-modal-info')?.scrollTo(0, 0);
+    closeButtonRef.current?.focus();
+  }, [artwork.slug]);
 
   return (
     <div
@@ -67,16 +77,22 @@ function ArtworkModal({
       aria-label={artwork.title}
     >
       <div className="aw-modal-box" onClick={e => e.stopPropagation()}>
-        <button ref={closeButtonRef} className="aw-modal-close" onClick={onClose} aria-label="Close artwork dialog">✕</button>
+        <div className="aw-modal-bar">
+          {detailLink && <a href={detailLink}>View artwork &amp; zoom →</a>}
+          <button ref={closeButtonRef} className="aw-modal-close" onClick={onClose} aria-label="Close artwork dialog">✕</button>
+        </div>
         <div className="aw-modal-img-wrap">
-          <img
+          {failed ? <div role="status">
+            <p>Image unavailable.</p>
+            <button className="k-button k-button--secondary" onClick={() => setFailed(false)}>Retry image</button>
+          </div> : <img key={artwork.slug} onError={() => setFailed(true)}
             src={`${base}/images/artworks/${artwork.filename}`}
             alt={artwork.alt}
             width={artwork.width}
             height={artwork.height}
             decoding="async"
             className="aw-modal-img"
-          />
+          />}
         </div>
         <div className="aw-modal-info">
           <h2 className="aw-modal-title">{artwork.title}</h2>
@@ -99,7 +115,7 @@ function ArtworkModal({
   );
 }
 
-export default function ArtworkGrid({ artworks, base, emptyStateText, subjects }: Props) {
+export default function ArtworkGrid({ artworks, detailLinks, base, emptyStateText, subjects }: Props) {
   const [query, setQuery] = useState('');
   const [activeTag, setActiveTag] = useState('');
   const [selected, setSelected] = useState<Artwork | null>(null);
@@ -108,7 +124,7 @@ export default function ArtworkGrid({ artworks, base, emptyStateText, subjects }
 
   const allTags = useMemo(() => Array.from(new Set(artworks.flatMap(a => a.tags))).sort(), [artworks]);
   const filtered = useMemo(() => {
-    const term = query.toLowerCase();
+    const term = query.trim().replace(/\s+/g, ' ').toLowerCase();
     if (!term && !activeTag) return artworks;
     return artworks.filter(a => (!term || a.title.toLowerCase().includes(term) ||
       a.tags.some(t => t.toLowerCase().includes(term))) && (!activeTag || a.tags.includes(activeTag)));
@@ -119,15 +135,35 @@ export default function ArtworkGrid({ artworks, base, emptyStateText, subjects }
 
   const handleClose = useCallback(() => {
     setSelected(null);
-    if (window.location.hash.startsWith('#art-')) window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    if (window.location.hash.startsWith('#art-')) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
   }, []);
   const selectArtwork = useCallback((artwork: Artwork) => {
     // Related work may be outside the current filter; make its context visible.
     if (!filtered.includes(artwork)) { setQuery(''); setActiveTag(''); }
     setSelected(artwork);
-    window.history.pushState(null, '', `#art-${artwork.slug}`);
+    const gallery = {
+      query: filtered.includes(artwork) ? query : '',
+      tag: filtered.includes(artwork) ? activeTag : '',
+      top: window.scrollY,
+      more: document.querySelector?.<HTMLDetailsElement>('.aw-more-tags')?.open,
+    };
+    window.history.pushState({ gallery }, '', `#art-${artwork.slug}`);
     trackArtworkView(artwork.slug);
-  }, [filtered]);
+  }, [filtered, query, activeTag]);
+
+  // Only this browser history entry owns the filters. Never append them to links.
+  useEffect(() => {
+    const saved = window.history.state?.gallery;
+    if (!saved) return;
+    setQuery(saved.query);
+    setActiveTag(saved.tag);
+    const more = document.querySelector?.<HTMLDetailsElement>('.aw-more-tags');
+    if (more) more.open = !!saved.more;
+    if (Number.isFinite(saved.top)) {
+      const frame = window.requestAnimationFrame(() => window.scrollTo({ top: saved.top, behavior: 'instant' }));
+      return () => window.cancelAnimationFrame(frame);
+    }
+  }, []);
   useEffect(() => {
     const followHash = () => {
       const artwork = artworks.find(item => `#art-${item.slug}` === window.location.hash);
@@ -142,8 +178,15 @@ export default function ArtworkGrid({ artworks, base, emptyStateText, subjects }
     window.addEventListener('hashchange', followHash);
     return () => window.removeEventListener('hashchange', followHash);
   }, [artworks]);
-  const changeQuery = (value: string) => { setQuery(value); handleClose(); };
-  const changeTag = (value: string) => { setActiveTag(value); handleClose(); };
+  const changeFilters = (query: string, tag: string) => {
+    setQuery(query);
+    setActiveTag(tag);
+    handleClose();
+    const more = document.querySelector?.<HTMLDetailsElement>('.aw-more-tags')?.open;
+    window.history.replaceState({ ...window.history.state, gallery: { query, tag, more } }, '');
+  };
+  const changeQuery = (value: string) => changeFilters(value, activeTag);
+  const changeTag = (value: string) => changeFilters(query, value);
   const availableSubjects = subjects.filter(subject => allTags.includes(subject.tag));
   const secondaryTags = allTags.filter(tag => !availableSubjects.some(subject => subject.tag === tag));
   const related = useMemo(() => selected ? rankRelatedArtworks(selected, artworks) : [], [selected, artworks]);
@@ -217,7 +260,7 @@ export default function ArtworkGrid({ artworks, base, emptyStateText, subjects }
           <span className="aw-empty-icon">🎨</span>
           <h3>No artworks found</h3>
           <p>{emptyStateText}</p>
-          <button className="aw-empty-reset k-button k-button--secondary" onClick={() => { changeQuery(''); changeTag(''); }}>
+          <button className="aw-empty-reset k-button k-button--secondary" onClick={() => changeFilters('', '')}>
             Reset filters
           </button>
         </div>
@@ -228,7 +271,7 @@ export default function ArtworkGrid({ artworks, base, emptyStateText, subjects }
       )}
 
       {selected && (
-        <ArtworkModal artwork={selected} base={base} onClose={handleClose} related={related} onSelect={selectArtwork} />
+        <ArtworkModal detailLink={detailLinks?.[selected.slug]} artwork={selected} base={base} onClose={handleClose} related={related} onSelect={selectArtwork} />
       )}
 
       <style>{`
@@ -324,16 +367,25 @@ export default function ArtworkGrid({ artworks, base, emptyStateText, subjects }
         }
         .aw-modal-box {
           background: var(--k-bg-card); border: 1px solid var(--k-border);
-          border-radius: 1.25rem; max-width: 720px; width: 100%;
-          max-height: 90vh; overflow-y: auto;
-          display: grid; grid-template-columns: 1fr; position: relative;
+          border-radius: 1.25rem; max-width: 1080px; width: 100%;
+          max-height: 90vh; overflow-y: auto; scroll-padding-top: 60px;
+          display: grid; grid-template-columns: minmax(0, 1fr); position: relative;
           animation: slideUp .25s ease;
         }
         @media (min-width: 640px) {
-          .aw-modal-box { grid-template-columns: 1fr 1fr; }
+          .aw-modal-box { grid-template-columns: minmax(0, 1fr) clamp(310px, 39%, 420px); }
+        }
+        .aw-modal-bar {
+          grid-column: 1 / -1; display: flex; align-items: center;
+          position: sticky; top: 0; z-index: 2; padding: .375rem .75rem;
+          background: var(--k-bg-card); border-bottom: 1px solid var(--k-border);
+        }
+        .aw-modal-bar a {
+          display: inline-flex; align-items: center; min-height: 44px;
+          font-weight: 800; color: var(--m-artooo-text); text-decoration: underline; text-underline-offset: 4px;
         }
         .aw-modal-close {
-          position: absolute; top: .75rem; right: .75rem;
+          margin-left: auto;
           background: var(--k-bg); border: 1px solid var(--k-border);
           border-radius: 999px; width: 44px; height: 44px;
           display: flex; align-items: center; justify-content: center;
@@ -341,13 +393,12 @@ export default function ArtworkGrid({ artworks, base, emptyStateText, subjects }
           z-index: 1; transition: background .15s;
         }
         .aw-modal-close:hover { background: var(--k-border); }
-        .aw-modal-img-wrap { overflow: hidden; border-radius: 1.25rem 1.25rem 0 0; background: var(--k-bg); padding: 1rem; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+        .aw-modal-img-wrap { overflow: hidden; background: var(--k-bg); padding: 1rem; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
         @media (min-width: 640px) {
           .aw-modal-box { overflow: hidden; }
-          .aw-modal-img-wrap { border-radius: 1.25rem 0 0 1.25rem; }
-          .aw-modal-info { max-height: 90vh; overflow-y: auto; }
+          .aw-modal-info { max-height: calc(90vh - 60px); overflow-y: auto; }
         }
-        .aw-modal-img { width: 100%; height: auto; max-height: 70vh; object-fit: contain; display: block; }
+        .aw-modal-img { width: 100%; height: auto; max-height: min(76vh, calc(90vh - 96px)); object-fit: contain; display: block; }
         .aw-modal-info {
           padding: 1.5rem; display: flex; flex-direction: column; gap: .75rem;
           justify-content: flex-start; min-width: 0; overflow-wrap: anywhere;
