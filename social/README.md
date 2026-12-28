@@ -23,7 +23,7 @@ A post already queued in Buffer must be changed or removed in Buffer.
    Original Ink Art, Free Calculators, Tools for Artists and Designers, Interactive Learning.
 2. Create a Buffer API key that can read the account, create posts and write assets (`assets:write`).
 3. In GitHub, Settings > Secrets and variables > Actions, add:
-   - Secrets: `META_SYSTEM_TOKEN`, `THREADS_TOKEN`, `THREADS_STORE_KEY` (any long random text), `BUFFER_API_KEY`
+   - Secrets: `META_SYSTEM_TOKEN`, `THREADS_TOKEN`, `BUFFER_API_KEY`
    - Variables: `FACEBOOK_PAGE_ID`, `INSTAGRAM_USER_ID`
 4. Run the workflow by hand with `check`. It reads every account and posts nothing.
 5. Set `approvedThrough`, then run `dry-run` to see what is due.

@@ -136,7 +136,7 @@ test('a run that stopped half way does not post twice', () => {
 
 test('the Threads token is renewed weekly and stored encrypted', async () => {
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'thr-')), 't.json');
-  const e = { THREADS_TOKEN: 'first-token', THREADS_STORE_KEY: 'key' }; let n = 0;
+  const e = { THREADS_TOKEN: 'first-token' }; let n = 0;
   globalThis.fetch = async () => new Response(JSON.stringify({ access_token: `renewed-${++n}` }));
   const day = 86_400_000;
   assert.equal(await threadsToken(e, file, async () => {}, day), 'renewed-1');
