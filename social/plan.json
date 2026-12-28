@@ -103,9 +103,10 @@
      "id": "2027-01-01-threads-2",
      "platform": "threads",
      "time": "2027-01-01T17:00:00Z",
-     "text": "New year, small rule: make one tiny thing a day.\n\nOne drawing. One function. One paragraph.\n\nWhat is your tiny thing for 2027?",
+     "text": "By luck, I’m a programmer. By nature, I’m an artist.\n\nFor a long time those felt like two different people. Khizooology is where they work at the same desk.\n\nWhat are your two sides?",
      "topic": "Art",
-     "textOnly": true
+     "textOnly": true,
+     "story": "Founder story"
     },
     {
      "id": "2027-01-01-pinterest-2",
@@ -122,8 +123,9 @@
      "id": "2027-01-01-x-2",
      "platform": "x",
      "time": "2027-01-01T18:00:00Z",
-     "text": "New year, small rule: make one tiny thing a day.\n\nOne drawing. One function. One paragraph.\n\nWhat is your tiny thing for 2027?",
-     "textOnly": true
+     "text": "By luck, I’m a programmer. By nature, I’m an artist.\n\nFor a long time those felt like two different people. Khizooology is where they work at the same desk.\n\nWhat are your two sides?",
+     "textOnly": true,
+     "story": "Founder story"
     },
     {
      "id": "2027-01-01-pinterest-3",
@@ -380,9 +382,10 @@
      "id": "2027-01-03-threads-2",
      "platform": "threads",
      "time": "2027-01-03T17:00:00Z",
-     "text": "Pick one and defend it:\n\nTabs\nSpaces\n“Whatever the formatter does”",
-     "topic": "Web Development",
-     "textOnly": true
+     "text": "There is a door in Khizooology that is still locked.\n\nI’m not going to tell you what is behind it. Mostly because it has to earn its name first.\n\nWhat would you want to find there?",
+     "topic": "Art",
+     "textOnly": true,
+     "story": "Future monsters"
     },
     {
      "id": "2027-01-03-pinterest-2",
@@ -399,8 +402,9 @@
      "id": "2027-01-03-x-2",
      "platform": "x",
      "time": "2027-01-03T18:00:00Z",
-     "text": "Pick one and defend it:\n\nTabs\nSpaces\n“Whatever the formatter does”",
-     "textOnly": true
+     "text": "There is a door in Khizooology that is still locked.\n\nI’m not going to tell you what is behind it. Mostly because it has to earn its name first.\n\nWhat would you want to find there?",
+     "textOnly": true,
+     "story": "Future monsters"
     },
     {
      "id": "2027-01-03-pinterest-3",
@@ -517,9 +521,10 @@
      "id": "2027-01-04-threads-2",
      "platform": "threads",
      "time": "2027-01-04T17:00:00Z",
-     "text": "A bug you can reproduce is half fixed.\n\nBefore changing any code, write down the exact steps that break it.\n\nWhat is the strangest step you ever had to write down?",
-     "topic": "Web Development",
-     "textOnly": true
+     "text": "Most of what I make lives on a screen.\n\nA new monster called Printooo wants to change that. Its job: pages you can print, draw on, cut and keep.\n\nIt is still being built. What would you print first?",
+     "topic": "Art",
+     "textOnly": true,
+     "story": "Printooo"
     },
     {
      "id": "2027-01-04-pinterest-2",
@@ -536,8 +541,9 @@
      "id": "2027-01-04-x-2",
      "platform": "x",
      "time": "2027-01-04T18:00:00Z",
-     "text": "A bug you can reproduce is half fixed.\n\nBefore changing any code, write down the exact steps that break it.\n\nWhat is the strangest step you ever had to write down?",
-     "textOnly": true
+     "text": "Most of what I make lives on a screen.\n\nA new monster called Printooo wants to change that. Its job: pages you can print, draw on, cut and keep.\n\nIt is still being built. What would you print first?",
+     "textOnly": true,
+     "story": "Printooo"
     },
     {
      "id": "2027-01-04-instagram-2",
@@ -810,9 +816,10 @@
      "id": "2027-01-06-threads-2",
      "platform": "threads",
      "time": "2027-01-06T17:00:00Z",
-     "text": "Your body has 206 bones as an adult.\n\nA baby starts with more, because some join together while growing.\n\nWhat is a body fact you still can’t believe?",
-     "topic": "Learning",
-     "textOnly": true
+     "text": "Where Khizooology stands today:\n\n170 original drawings\n200 free tools\n18 worlds to explore\nGames: not ready yet\n\nI’d rather say “not ready” than pretend.\n\nWhat should I improve first?",
+     "topic": "Web Development",
+     "textOnly": true,
+     "story": "Build in public"
     },
     {
      "id": "2027-01-06-pinterest-2",
@@ -829,8 +836,9 @@
      "id": "2027-01-06-x-2",
      "platform": "x",
      "time": "2027-01-06T18:00:00Z",
-     "text": "Your body has 206 bones as an adult.\n\nA baby starts with more, because some join together while growing.\n\nWhat is a body fact you still can’t believe?",
-     "textOnly": true
+     "text": "Where Khizooology stands today:\n\n170 original drawings\n200 free tools\n18 worlds to explore\nGames: not ready yet\n\nI’d rather say “not ready” than pretend.\n\nWhat should I improve first?",
+     "textOnly": true,
+     "story": "Build in public"
     },
     {
      "id": "2027-01-06-pinterest-3",
@@ -947,9 +955,10 @@
      "id": "2027-01-07-threads-2",
      "platform": "threads",
      "time": "2027-01-07T17:00:00Z",
-     "text": "Before you cancel anything, list every subscription you pay for from memory. Then check your bank statement.\n\nHow many did you miss?",
-     "topic": "Life Hacks",
-     "textOnly": true
+     "text": "Meet Gameooo. Violet, lightning horns, and already calling dibs on the rematch.\n\nIt will look after our browser games. No downloads and no sign-up. The first game is still being made.\n\nWhat was the first game you loved?",
+     "topic": "Gaming",
+     "textOnly": true,
+     "story": "Gameooo"
     },
     {
      "id": "2027-01-07-pinterest-2",
@@ -966,8 +975,9 @@
      "id": "2027-01-07-x-2",
      "platform": "x",
      "time": "2027-01-07T18:00:00Z",
-     "text": "Before you cancel anything, list every subscription you pay for from memory. Then check your bank statement.\n\nHow many did you miss?",
-     "textOnly": true
+     "text": "Meet Gameooo. Violet, lightning horns, and already calling dibs on the rematch.\n\nIt will look after our browser games. No downloads and no sign-up. The first game is still being made.\n\nWhat was the first game you loved?",
+     "textOnly": true,
+     "story": "Gameooo"
     },
     {
      "id": "2027-01-07-instagram-2",
@@ -1103,9 +1113,10 @@
      "id": "2027-01-08-threads-2",
      "platform": "threads",
      "time": "2027-01-08T17:00:00Z",
-     "text": "HTTP status codes as people:\n\n200: “Done.”\n404: “Never heard of it.”\n403: “I know. I won’t tell you.”\n500: “I need a minute.”\n\nWhich one are you today?",
-     "topic": "Web Development",
-     "textOnly": true
+     "text": "I work in software, but I think in pictures.\n\nSo when an idea is difficult, I want to see it move before I read about it. That is why Khizooology has worlds you can explore.\n\nDo you think in words or in pictures?",
+     "topic": "Art",
+     "textOnly": true,
+     "story": "Founder story"
     },
     {
      "id": "2027-01-08-pinterest-2",
@@ -1122,8 +1133,9 @@
      "id": "2027-01-08-x-2",
      "platform": "x",
      "time": "2027-01-08T18:00:00Z",
-     "text": "HTTP status codes as people:\n\n200: “Done.”\n404: “Never heard of it.”\n403: “I know. I won’t tell you.”\n500: “I need a minute.”\n\nWhich one are you today?",
-     "textOnly": true
+     "text": "I work in software, but I think in pictures.\n\nSo when an idea is difficult, I want to see it move before I read about it. That is why Khizooology has worlds you can explore.\n\nDo you think in words or in pictures?",
+     "textOnly": true,
+     "story": "Founder story"
     },
     {
      "id": "2027-01-08-pinterest-3",
@@ -1380,9 +1392,10 @@
      "id": "2027-01-10-threads-2",
      "platform": "threads",
      "time": "2027-01-10T17:00:00Z",
-     "text": "Unfinished drawings are not failures. They show where you stopped being curious.\n\nDo you go back to old sketches or start new ones?",
-     "topic": "Art",
-     "textOnly": true
+     "text": "What small problem annoys you every single week?\n\nNot the big ones. The five-minute kind you keep solving again and again.\n\nTell me. It might become a free tool.",
+     "topic": "Tools",
+     "textOnly": true,
+     "story": "Community"
     },
     {
      "id": "2027-01-10-pinterest-2",
@@ -1399,8 +1412,9 @@
      "id": "2027-01-10-x-2",
      "platform": "x",
      "time": "2027-01-10T18:00:00Z",
-     "text": "Unfinished drawings are not failures. They show where you stopped being curious.\n\nDo you go back to old sketches or start new ones?",
-     "textOnly": true
+     "text": "What small problem annoys you every single week?\n\nNot the big ones. The five-minute kind you keep solving again and again.\n\nTell me. It might become a free tool.",
+     "textOnly": true,
+     "story": "Community"
     },
     {
      "id": "2027-01-10-pinterest-3",
@@ -1517,9 +1531,10 @@
      "id": "2027-01-11-threads-2",
      "platform": "threads",
      "time": "2027-01-11T17:00:00Z",
-     "text": "The most useful error message says three things:\n\nwhat happened,\nwhy,\nwhat to do next.\n\nWhat is the worst one you have ever seen?",
-     "topic": "Web Development",
-     "textOnly": true
+     "text": "A screen drawing ends when you close the tab.\n\nA printed one gets coffee on it, goes on a wall, or ends up with a child’s version next to it.\n\nThat second life is why Printooo exists.\n\nWhat is on your wall right now?",
+     "topic": "Art",
+     "textOnly": true,
+     "story": "Printooo"
     },
     {
      "id": "2027-01-11-pinterest-2",
@@ -1536,8 +1551,9 @@
      "id": "2027-01-11-x-2",
      "platform": "x",
      "time": "2027-01-11T18:00:00Z",
-     "text": "The most useful error message says three things:\n\nwhat happened,\nwhy,\nwhat to do next.\n\nWhat is the worst one you have ever seen?",
-     "textOnly": true
+     "text": "A screen drawing ends when you close the tab.\n\nA printed one gets coffee on it, goes on a wall, or ends up with a child’s version next to it.\n\nThat second life is why Printooo exists.\n\nWhat is on your wall right now?",
+     "textOnly": true,
+     "story": "Printooo"
     },
     {
      "id": "2027-01-11-instagram-2",
@@ -1810,9 +1826,10 @@
      "id": "2027-01-13-threads-2",
      "platform": "threads",
      "time": "2027-01-13T17:00:00Z",
-     "text": "Good test for an AI answer: ask it what would make it wrong.\n\nIf it can’t say, check it yourself.\n\nHow do you check AI answers?",
-     "topic": "AI",
-     "textOnly": true
+     "text": "Every tool on Khizooology runs in your browser.\n\nYour files and numbers don’t need to travel to a server to be useful. It also keeps the site cheap to run.\n\nWhich tool do you wish never asked for an account?",
+     "topic": "Web Development",
+     "textOnly": true,
+     "story": "Build in public"
     },
     {
      "id": "2027-01-13-pinterest-2",
@@ -1829,8 +1846,9 @@
      "id": "2027-01-13-x-2",
      "platform": "x",
      "time": "2027-01-13T18:00:00Z",
-     "text": "Good test for an AI answer: ask it what would make it wrong.\n\nIf it can’t say, check it yourself.\n\nHow do you check AI answers?",
-     "textOnly": true
+     "text": "Every tool on Khizooology runs in your browser.\n\nYour files and numbers don’t need to travel to a server to be useful. It also keeps the site cheap to run.\n\nWhich tool do you wish never asked for an account?",
+     "textOnly": true,
+     "story": "Build in public"
     },
     {
      "id": "2027-01-13-pinterest-3",
@@ -1947,9 +1965,10 @@
      "id": "2027-01-14-threads-2",
      "platform": "threads",
      "time": "2027-01-14T17:00:00Z",
-     "text": "The Rule of 72: divide 72 by the yearly rate to guess how long money takes to double.\n\n6% is about 12 years.\n\nWhat money rule do you wish school had taught you?",
-     "topic": "Life Hacks",
-     "textOnly": true
+     "text": "A question for Gameooo’s notebook:\n\nWhat makes you say “one more try”?\n\nA tiny win? A silly sound? Losing by a hair?\n\nI’m collecting answers while the first game is being made.",
+     "topic": "Gaming",
+     "textOnly": true,
+     "story": "Gameooo"
     },
     {
      "id": "2027-01-14-pinterest-2",
@@ -1966,8 +1985,9 @@
      "id": "2027-01-14-x-2",
      "platform": "x",
      "time": "2027-01-14T18:00:00Z",
-     "text": "The Rule of 72: divide 72 by the yearly rate to guess how long money takes to double.\n\n6% is about 12 years.\n\nWhat money rule do you wish school had taught you?",
-     "textOnly": true
+     "text": "A question for Gameooo’s notebook:\n\nWhat makes you say “one more try”?\n\nA tiny win? A silly sound? Losing by a hair?\n\nI’m collecting answers while the first game is being made.",
+     "textOnly": true,
+     "story": "Gameooo"
     },
     {
      "id": "2027-01-14-instagram-2",
@@ -2103,9 +2123,10 @@
      "id": "2027-01-15-threads-2",
      "platform": "threads",
      "time": "2027-01-15T17:00:00Z",
-     "text": "Code review comment that helps: “What happens if this list is empty?”\n\nCode review comment that doesn’t: “Hmm.”\n\nWhat is your most used review comment?",
-     "topic": "Web Development",
-     "textOnly": true
+     "text": "Why monsters?\n\nBecause they are different moods of the same brain. One feels. One solves. One explains. One plays.\n\nIt is easier to remember a face than a menu.\n\nWhich one is you today?",
+     "topic": "Art",
+     "textOnly": true,
+     "story": "Founder story"
     },
     {
      "id": "2027-01-15-pinterest-2",
@@ -2122,8 +2143,9 @@
      "id": "2027-01-15-x-2",
      "platform": "x",
      "time": "2027-01-15T18:00:00Z",
-     "text": "Code review comment that helps: “What happens if this list is empty?”\n\nCode review comment that doesn’t: “Hmm.”\n\nWhat is your most used review comment?",
-     "textOnly": true
+     "text": "Why monsters?\n\nBecause they are different moods of the same brain. One feels. One solves. One explains. One plays.\n\nIt is easier to remember a face than a menu.\n\nWhich one is you today?",
+     "textOnly": true,
+     "story": "Founder story"
     },
     {
      "id": "2027-01-15-pinterest-3",
@@ -2380,9 +2402,10 @@
      "id": "2027-01-17-threads-2",
      "platform": "threads",
      "time": "2027-01-17T17:00:00Z",
-     "text": "Try this on your homepage: blur your eyes.\n\nCan you still tell what the most important thing is?\n\nIf not, that is the first thing to fix.",
-     "topic": "Design",
-     "textOnly": true
+     "text": "A monster here is not a mascot for an empty page.\n\nFirst it needs a real job. Then something finished that proves it. Only then does it get a name.\n\nWhat job would you give a new one?",
+     "topic": "Art",
+     "textOnly": true,
+     "story": "Future monsters"
     },
     {
      "id": "2027-01-17-pinterest-2",
@@ -2399,8 +2422,9 @@
      "id": "2027-01-17-x-2",
      "platform": "x",
      "time": "2027-01-17T18:00:00Z",
-     "text": "Try this on your homepage: blur your eyes.\n\nCan you still tell what the most important thing is?\n\nIf not, that is the first thing to fix.",
-     "textOnly": true
+     "text": "A monster here is not a mascot for an empty page.\n\nFirst it needs a real job. Then something finished that proves it. Only then does it get a name.\n\nWhat job would you give a new one?",
+     "textOnly": true,
+     "story": "Future monsters"
     },
     {
      "id": "2027-01-17-pinterest-3",
@@ -2517,9 +2541,10 @@
      "id": "2027-01-18-threads-2",
      "platform": "threads",
      "time": "2027-01-18T17:00:00Z",
-     "text": "“It works on my machine” is not a joke. It is a clue.\n\nCompare the versions, the data and the settings. The difference is the bug.\n\nWhat was yours?",
-     "topic": "Web Development",
-     "textOnly": true
+     "text": "What makes a good page to print?\n\nMy list so far: it works in black and white, it needs only one pen, and it doesn’t waste ink.\n\nWhat would you add for Printooo?",
+     "topic": "Drawing",
+     "textOnly": true,
+     "story": "Printooo"
     },
     {
      "id": "2027-01-18-pinterest-2",
@@ -2536,8 +2561,9 @@
      "id": "2027-01-18-x-2",
      "platform": "x",
      "time": "2027-01-18T18:00:00Z",
-     "text": "“It works on my machine” is not a joke. It is a clue.\n\nCompare the versions, the data and the settings. The difference is the bug.\n\nWhat was yours?",
-     "textOnly": true
+     "text": "What makes a good page to print?\n\nMy list so far: it works in black and white, it needs only one pen, and it doesn’t waste ink.\n\nWhat would you add for Printooo?",
+     "textOnly": true,
+     "story": "Printooo"
     },
     {
      "id": "2027-01-18-instagram-2",
@@ -2810,9 +2836,10 @@
      "id": "2027-01-20-threads-2",
      "platform": "threads",
      "time": "2027-01-20T17:00:00Z",
-     "text": "You learn faster when you guess first and check second, even when the guess is wrong.\n\nWhat did you learn by being wrong?",
-     "topic": "Learning",
-     "textOnly": true
+     "text": "My questions before something goes on the site:\n\nDoes it help?\nIs it honest?\nCan people understand it?\nDoes it feel like it belongs here?\n\nOne “no” and it waits.\n\nWhat is your test for “ready”?",
+     "topic": "Web Development",
+     "textOnly": true,
+     "story": "Build in public"
     },
     {
      "id": "2027-01-20-pinterest-2",
@@ -2829,8 +2856,9 @@
      "id": "2027-01-20-x-2",
      "platform": "x",
      "time": "2027-01-20T18:00:00Z",
-     "text": "You learn faster when you guess first and check second, even when the guess is wrong.\n\nWhat did you learn by being wrong?",
-     "textOnly": true
+     "text": "My questions before something goes on the site:\n\nDoes it help?\nIs it honest?\nCan people understand it?\nDoes it feel like it belongs here?\n\nOne “no” and it waits.\n\nWhat is your test for “ready”?",
+     "textOnly": true,
+     "story": "Build in public"
     },
     {
      "id": "2027-01-20-pinterest-3",
@@ -2947,9 +2975,10 @@
      "id": "2027-01-21-threads-2",
      "platform": "threads",
      "time": "2027-01-21T17:00:00Z",
-     "text": "A 20% rise and then a 20% cut does not bring you back.\n\n100 → 120 → 96.\n\nWhich percentage trick has caught you?",
-     "topic": "Life Hacks",
-     "textOnly": true
+     "text": "The rule I want for every Gameooo game: you should be playing within seconds.\n\nNo download. No account. Just start.\n\nHow long do you give a new game before you close it?",
+     "topic": "Gaming",
+     "textOnly": true,
+     "story": "Gameooo"
     },
     {
      "id": "2027-01-21-pinterest-2",
@@ -2966,8 +2995,9 @@
      "id": "2027-01-21-x-2",
      "platform": "x",
      "time": "2027-01-21T18:00:00Z",
-     "text": "A 20% rise and then a 20% cut does not bring you back.\n\n100 → 120 → 96.\n\nWhich percentage trick has caught you?",
-     "textOnly": true
+     "text": "The rule I want for every Gameooo game: you should be playing within seconds.\n\nNo download. No account. Just start.\n\nHow long do you give a new game before you close it?",
+     "textOnly": true,
+     "story": "Gameooo"
     },
     {
      "id": "2027-01-21-instagram-2",
@@ -3103,9 +3133,10 @@
      "id": "2027-01-22-threads-2",
      "platform": "threads",
      "time": "2027-01-22T17:00:00Z",
-     "text": "A question for artists:\n\nDo you name a piece before you draw it, or after?",
+     "text": "Drawing helps me notice things. Code helps me give them a shape that works.\n\nI don’t really switch between the two. One usually starts what the other finishes.\n\nWhat hobby makes you better at your job?",
      "topic": "Art",
-     "textOnly": true
+     "textOnly": true,
+     "story": "Founder story"
     },
     {
      "id": "2027-01-22-pinterest-2",
@@ -3122,8 +3153,9 @@
      "id": "2027-01-22-x-2",
      "platform": "x",
      "time": "2027-01-22T18:00:00Z",
-     "text": "A question for artists:\n\nDo you name a piece before you draw it, or after?",
-     "textOnly": true
+     "text": "Drawing helps me notice things. Code helps me give them a shape that works.\n\nI don’t really switch between the two. One usually starts what the other finishes.\n\nWhat hobby makes you better at your job?",
+     "textOnly": true,
+     "story": "Founder story"
     },
     {
      "id": "2027-01-22-pinterest-3",
@@ -3380,9 +3412,10 @@
      "id": "2027-01-24-threads-2",
      "platform": "threads",
      "time": "2027-01-24T17:00:00Z",
-     "text": "Draw the same cup every day for a week.\n\nBy day five you stop drawing “a cup” and start seeing it.\n\nWhat would you draw seven times?",
+     "text": "Pick one:\n\n🎨 a drawing to look at\n🧰 a tool to use\n🌍 a world to explore\n🎮 a game to play\n\nWhat do you want more of here?",
      "topic": "Art",
-     "textOnly": true
+     "textOnly": true,
+     "story": "Community"
     },
     {
      "id": "2027-01-24-pinterest-2",
@@ -3399,8 +3432,9 @@
      "id": "2027-01-24-x-2",
      "platform": "x",
      "time": "2027-01-24T18:00:00Z",
-     "text": "Draw the same cup every day for a week.\n\nBy day five you stop drawing “a cup” and start seeing it.\n\nWhat would you draw seven times?",
-     "textOnly": true
+     "text": "Pick one:\n\n🎨 a drawing to look at\n🧰 a tool to use\n🌍 a world to explore\n🎮 a game to play\n\nWhat do you want more of here?",
+     "textOnly": true,
+     "story": "Community"
     },
     {
      "id": "2027-01-24-pinterest-3",
@@ -3517,9 +3551,10 @@
      "id": "2027-01-25-threads-2",
      "platform": "threads",
      "time": "2027-01-25T17:00:00Z",
-     "text": "Hardest things in programming:\n\n1. Naming things\n2. Cache invalidation\n3. Explaining why the small change is not small\n\nWhat is your number 4?",
-     "topic": "Web Development",
-     "textOnly": true
+     "text": "Help me choose. Which printable would you really use?\n\nA colouring page\nA drawing exercise\nA planner\nA bookmark\n\nPrintooo is taking notes.",
+     "topic": "Drawing",
+     "textOnly": true,
+     "story": "Printooo"
     },
     {
      "id": "2027-01-25-pinterest-2",
@@ -3536,8 +3571,9 @@
      "id": "2027-01-25-x-2",
      "platform": "x",
      "time": "2027-01-25T18:00:00Z",
-     "text": "Hardest things in programming:\n\n1. Naming things\n2. Cache invalidation\n3. Explaining why the small change is not small\n\nWhat is your number 4?",
-     "textOnly": true
+     "text": "Help me choose. Which printable would you really use?\n\nA colouring page\nA drawing exercise\nA planner\nA bookmark\n\nPrintooo is taking notes.",
+     "textOnly": true,
+     "story": "Printooo"
     },
     {
      "id": "2027-01-25-instagram-2",
@@ -3810,9 +3846,10 @@
      "id": "2027-01-27-threads-2",
      "platform": "threads",
      "time": "2027-01-27T17:00:00Z",
-     "text": "The big pack is not always cheaper.\n\nDivide the price by the weight and compare. It takes ten seconds.\n\nWhat is always more expensive than it looks?",
-     "topic": "Life Hacks",
-     "textOnly": true
+     "text": "Why is there no sign-up on Khizooology?\n\nBecause most things there take two minutes. Asking for your email first would take longer than the tool.\n\nWhat was the most annoying sign-up you met this month?",
+     "topic": "Web Development",
+     "textOnly": true,
+     "story": "Build in public"
     },
     {
      "id": "2027-01-27-pinterest-2",
@@ -3829,8 +3866,9 @@
      "id": "2027-01-27-x-2",
      "platform": "x",
      "time": "2027-01-27T18:00:00Z",
-     "text": "The big pack is not always cheaper.\n\nDivide the price by the weight and compare. It takes ten seconds.\n\nWhat is always more expensive than it looks?",
-     "textOnly": true
+     "text": "Why is there no sign-up on Khizooology?\n\nBecause most things there take two minutes. Asking for your email first would take longer than the tool.\n\nWhat was the most annoying sign-up you met this month?",
+     "textOnly": true,
+     "story": "Build in public"
     },
     {
      "id": "2027-01-27-pinterest-3",
@@ -3947,9 +3985,10 @@
      "id": "2027-01-28-threads-2",
      "platform": "threads",
      "time": "2027-01-28T17:00:00Z",
-     "text": "Delete code the way you clean a kitchen: a little, every day.\n\nWhat is the best thing you have ever deleted?",
-     "topic": "Web Development",
-     "textOnly": true
+     "text": "Losing in a game should be a little bit funny.\n\nThat is an idea for Gameooo. If you laugh, you press “again”.\n\nWhich game made losing fun for you?",
+     "topic": "Gaming",
+     "textOnly": true,
+     "story": "Gameooo"
     },
     {
      "id": "2027-01-28-pinterest-2",
@@ -3966,8 +4005,9 @@
      "id": "2027-01-28-x-2",
      "platform": "x",
      "time": "2027-01-28T18:00:00Z",
-     "text": "Delete code the way you clean a kitchen: a little, every day.\n\nWhat is the best thing you have ever deleted?",
-     "textOnly": true
+     "text": "Losing in a game should be a little bit funny.\n\nThat is an idea for Gameooo. If you laugh, you press “again”.\n\nWhich game made losing fun for you?",
+     "textOnly": true,
+     "story": "Gameooo"
     },
     {
      "id": "2027-01-28-instagram-2",
@@ -4103,9 +4143,10 @@
      "id": "2027-01-29-threads-2",
      "platform": "threads",
      "time": "2027-01-29T17:00:00Z",
-     "text": "Real content breaks designs.\n\nTest with the longest name, the empty list and the ugly photo.\n\nWhat broke your last layout?",
-     "topic": "Design",
-     "textOnly": true
+     "text": "Khizooology is not exactly a portfolio.\n\nIt is a place to try an idea, make it useful, and share what survives. Some ideas don’t.\n\nWhat idea did you let go, and were you glad?",
+     "topic": "Art",
+     "textOnly": true,
+     "story": "Founder story"
     },
     {
      "id": "2027-01-29-pinterest-2",
@@ -4122,8 +4163,9 @@
      "id": "2027-01-29-x-2",
      "platform": "x",
      "time": "2027-01-29T18:00:00Z",
-     "text": "Real content breaks designs.\n\nTest with the longest name, the empty list and the ugly photo.\n\nWhat broke your last layout?",
-     "textOnly": true
+     "text": "Khizooology is not exactly a portfolio.\n\nIt is a place to try an idea, make it useful, and share what survives. Some ideas don’t.\n\nWhat idea did you let go, and were you glad?",
+     "textOnly": true,
+     "story": "Founder story"
     },
     {
      "id": "2027-01-29-pinterest-3",
@@ -4380,9 +4422,10 @@
      "id": "2027-01-31-threads-2",
      "platform": "threads",
      "time": "2027-01-31T17:00:00Z",
-     "text": "One month done.\n\nWhat did you make in January? Small counts. Unfinished counts.",
+     "text": "Something is hiding inside Khizooology.\n\nIt has no name yet. No date either. I only know which question it should answer: what is still missing here?\n\nWhat do you think?",
      "topic": "Art",
-     "textOnly": true
+     "textOnly": true,
+     "story": "Future monsters"
     },
     {
      "id": "2027-01-31-pinterest-2",
@@ -4399,8 +4442,9 @@
      "id": "2027-01-31-x-2",
      "platform": "x",
      "time": "2027-01-31T18:00:00Z",
-     "text": "One month done.\n\nWhat did you make in January? Small counts. Unfinished counts.",
-     "textOnly": true
+     "text": "Something is hiding inside Khizooology.\n\nIt has no name yet. No date either. I only know which question it should answer: what is still missing here?\n\nWhat do you think?",
+     "textOnly": true,
+     "story": "Future monsters"
     },
     {
      "id": "2027-01-31-pinterest-3",
@@ -4489,6 +4533,21 @@
      "title": "Portal To The Past | Ink drawing by khizooo",
      "board": "Original Ink Art",
      "link": "https://khizooology.com/artworks/portal-to-the-past/"
+    },
+    {
+     "id": "2027-02-02-threads-2",
+     "platform": "threads",
+     "time": "2027-02-02T17:00:00Z",
+     "text": "New year, small rule: make one tiny thing a day.\n\nOne drawing. One function. One paragraph.\n\nWhat is your tiny thing for 2027?",
+     "topic": "Art",
+     "textOnly": true
+    },
+    {
+     "id": "2027-02-02-x-2",
+     "platform": "x",
+     "time": "2027-02-02T18:00:00Z",
+     "text": "New year, small rule: make one tiny thing a day.\n\nOne drawing. One function. One paragraph.\n\nWhat is your tiny thing for 2027?",
+     "textOnly": true
     }
    ]
   },
@@ -4667,6 +4726,21 @@
      "title": "One image, every crop",
      "board": "Tools for Artists and Designers",
      "link": "https://khizooology.com/toolbox/crop-guardian/"
+    },
+    {
+     "id": "2027-02-06-threads-2",
+     "platform": "threads",
+     "time": "2027-02-06T17:00:00Z",
+     "text": "Pick one and defend it:\n\nTabs\nSpaces\n“Whatever the formatter does”",
+     "topic": "Web Development",
+     "textOnly": true
+    },
+    {
+     "id": "2027-02-06-x-2",
+     "platform": "x",
+     "time": "2027-02-06T18:00:00Z",
+     "text": "Pick one and defend it:\n\nTabs\nSpaces\n“Whatever the formatter does”",
+     "textOnly": true
     }
    ]
   },
@@ -4784,6 +4858,21 @@
      "title": "Dreamer | Ink drawing by khizooo",
      "board": "Original Ink Art",
      "link": "https://khizooology.com/artworks/#art-dreamer"
+    },
+    {
+     "id": "2027-02-09-threads-2",
+     "platform": "threads",
+     "time": "2027-02-09T17:00:00Z",
+     "text": "A bug you can reproduce is half fixed.\n\nBefore changing any code, write down the exact steps that break it.\n\nWhat is the strangest step you ever had to write down?",
+     "topic": "Web Development",
+     "textOnly": true
+    },
+    {
+     "id": "2027-02-09-x-2",
+     "platform": "x",
+     "time": "2027-02-09T18:00:00Z",
+     "text": "A bug you can reproduce is half fixed.\n\nBefore changing any code, write down the exact steps that break it.\n\nWhat is the strangest step you ever had to write down?",
+     "textOnly": true
     }
    ]
   },
@@ -4968,6 +5057,21 @@
      "title": "A wide photo loses more than half in a portrait post",
      "board": "Tools for Artists and Designers",
      "link": "https://khizooology.com/toolbox/aspect-ratio-calculator/"
+    },
+    {
+     "id": "2027-02-13-threads-2",
+     "platform": "threads",
+     "time": "2027-02-13T17:00:00Z",
+     "text": "Your body has 206 bones as an adult.\n\nA baby starts with more, because some join together while growing.\n\nWhat is a body fact you still can’t believe?",
+     "topic": "Learning",
+     "textOnly": true
+    },
+    {
+     "id": "2027-02-13-x-2",
+     "platform": "x",
+     "time": "2027-02-13T18:00:00Z",
+     "text": "Your body has 206 bones as an adult.\n\nA baby starts with more, because some join together while growing.\n\nWhat is a body fact you still can’t believe?",
+     "textOnly": true
     }
    ]
   },
@@ -5085,6 +5189,21 @@
      "title": "Blooming Genetics | Ink drawing by khizooo",
      "board": "Original Ink Art",
      "link": "https://khizooology.com/artworks/#art-blooming-genetics"
+    },
+    {
+     "id": "2027-02-16-threads-2",
+     "platform": "threads",
+     "time": "2027-02-16T17:00:00Z",
+     "text": "Before you cancel anything, list every subscription you pay for from memory. Then check your bank statement.\n\nHow many did you miss?",
+     "topic": "Life Hacks",
+     "textOnly": true
+    },
+    {
+     "id": "2027-02-16-x-2",
+     "platform": "x",
+     "time": "2027-02-16T18:00:00Z",
+     "text": "Before you cancel anything, list every subscription you pay for from memory. Then check your bank statement.\n\nHow many did you miss?",
+     "textOnly": true
     }
    ]
   },
@@ -5263,6 +5382,21 @@
      "title": "Sticky notes, but make it a gallery",
      "board": "Tools for Artists and Designers",
      "link": "https://khizooology.com/toolbox/sticky-note-frame-planner/"
+    },
+    {
+     "id": "2027-02-20-threads-2",
+     "platform": "threads",
+     "time": "2027-02-20T17:00:00Z",
+     "text": "HTTP status codes as people:\n\n200: “Done.”\n404: “Never heard of it.”\n403: “I know. I won’t tell you.”\n500: “I need a minute.”\n\nWhich one are you today?",
+     "topic": "Web Development",
+     "textOnly": true
+    },
+    {
+     "id": "2027-02-20-x-2",
+     "platform": "x",
+     "time": "2027-02-20T18:00:00Z",
+     "text": "HTTP status codes as people:\n\n200: “Done.”\n404: “Never heard of it.”\n403: “I know. I won’t tell you.”\n500: “I need a minute.”\n\nWhich one are you today?",
+     "textOnly": true
     }
    ]
   },
@@ -5380,6 +5514,21 @@
      "title": "Life Within The Jar | Ink drawing by khizooo",
      "board": "Original Ink Art",
      "link": "https://khizooology.com/artworks/life-within-the-jar/"
+    },
+    {
+     "id": "2027-02-23-threads-2",
+     "platform": "threads",
+     "time": "2027-02-23T17:00:00Z",
+     "text": "Unfinished drawings are not failures. They show where you stopped being curious.\n\nDo you go back to old sketches or start new ones?",
+     "topic": "Art",
+     "textOnly": true
+    },
+    {
+     "id": "2027-02-23-x-2",
+     "platform": "x",
+     "time": "2027-02-23T18:00:00Z",
+     "text": "Unfinished drawings are not failures. They show where you stopped being curious.\n\nDo you go back to old sketches or start new ones?",
+     "textOnly": true
     }
    ]
   },
@@ -5564,6 +5713,21 @@
      "title": "Bleed, trim, safe area",
      "board": "Tools for Artists and Designers",
      "link": "https://khizooology.com/toolbox/bleed-safe-area-builder/"
+    },
+    {
+     "id": "2027-02-27-threads-2",
+     "platform": "threads",
+     "time": "2027-02-27T17:00:00Z",
+     "text": "The most useful error message says three things:\n\nwhat happened,\nwhy,\nwhat to do next.\n\nWhat is the worst one you have ever seen?",
+     "topic": "Web Development",
+     "textOnly": true
+    },
+    {
+     "id": "2027-02-27-x-2",
+     "platform": "x",
+     "time": "2027-02-27T18:00:00Z",
+     "text": "The most useful error message says three things:\n\nwhat happened,\nwhy,\nwhat to do next.\n\nWhat is the worst one you have ever seen?",
+     "textOnly": true
     }
    ]
   },
@@ -5681,6 +5845,21 @@
      "title": "Captured Mermaid | Ink drawing by khizooo",
      "board": "Original Ink Art",
      "link": "https://khizooology.com/artworks/captured-mermaid/"
+    },
+    {
+     "id": "2027-03-02-threads-2",
+     "platform": "threads",
+     "time": "2027-03-02T17:00:00Z",
+     "text": "Good test for an AI answer: ask it what would make it wrong.\n\nIf it can’t say, check it yourself.\n\nHow do you check AI answers?",
+     "topic": "AI",
+     "textOnly": true
+    },
+    {
+     "id": "2027-03-02-x-2",
+     "platform": "x",
+     "time": "2027-03-02T18:00:00Z",
+     "text": "Good test for an AI answer: ask it what would make it wrong.\n\nIf it can’t say, check it yourself.\n\nHow do you check AI answers?",
+     "textOnly": true
     }
    ]
   },
@@ -5859,6 +6038,21 @@
      "title": "One more small change",
      "board": "Tools for Artists and Designers",
      "link": "https://khizooology.com/toolbox/scope-creep-visualizer/"
+    },
+    {
+     "id": "2027-03-06-threads-2",
+     "platform": "threads",
+     "time": "2027-03-06T17:00:00Z",
+     "text": "The Rule of 72: divide 72 by the yearly rate to guess how long money takes to double.\n\n6% is about 12 years.\n\nWhat money rule do you wish school had taught you?",
+     "topic": "Life Hacks",
+     "textOnly": true
+    },
+    {
+     "id": "2027-03-06-x-2",
+     "platform": "x",
+     "time": "2027-03-06T18:00:00Z",
+     "text": "The Rule of 72: divide 72 by the yearly rate to guess how long money takes to double.\n\n6% is about 12 years.\n\nWhat money rule do you wish school had taught you?",
+     "textOnly": true
     }
    ]
   },
@@ -5976,6 +6170,21 @@
      "title": "Lost And Found | Ink drawing by khizooo",
      "board": "Original Ink Art",
      "link": "https://khizooology.com/artworks/#art-lost-and-found"
+    },
+    {
+     "id": "2027-03-09-threads-2",
+     "platform": "threads",
+     "time": "2027-03-09T17:00:00Z",
+     "text": "Code review comment that helps: “What happens if this list is empty?”\n\nCode review comment that doesn’t: “Hmm.”\n\nWhat is your most used review comment?",
+     "topic": "Web Development",
+     "textOnly": true
+    },
+    {
+     "id": "2027-03-09-x-2",
+     "platform": "x",
+     "time": "2027-03-09T18:00:00Z",
+     "text": "Code review comment that helps: “What happens if this list is empty?”\n\nCode review comment that doesn’t: “Hmm.”\n\nWhat is your most used review comment?",
+     "textOnly": true
     }
    ]
   },
@@ -6154,6 +6363,21 @@
      "title": "Waste less paper",
      "board": "Tools for Artists and Designers",
      "link": "https://khizooology.com/toolbox/paper-nesting-planner/"
+    },
+    {
+     "id": "2027-03-13-threads-2",
+     "platform": "threads",
+     "time": "2027-03-13T17:00:00Z",
+     "text": "Try this on your homepage: blur your eyes.\n\nCan you still tell what the most important thing is?\n\nIf not, that is the first thing to fix.",
+     "topic": "Design",
+     "textOnly": true
+    },
+    {
+     "id": "2027-03-13-x-2",
+     "platform": "x",
+     "time": "2027-03-13T18:00:00Z",
+     "text": "Try this on your homepage: blur your eyes.\n\nCan you still tell what the most important thing is?\n\nIf not, that is the first thing to fix.",
+     "textOnly": true
     }
    ]
   },
@@ -6271,6 +6495,21 @@
      "title": "Stylish Rooster | Ink drawing by khizooo",
      "board": "Original Ink Art",
      "link": "https://khizooology.com/artworks/#art-stylish-rooster"
+    },
+    {
+     "id": "2027-03-16-threads-2",
+     "platform": "threads",
+     "time": "2027-03-16T17:00:00Z",
+     "text": "“It works on my machine” is not a joke. It is a clue.\n\nCompare the versions, the data and the settings. The difference is the bug.\n\nWhat was yours?",
+     "topic": "Web Development",
+     "textOnly": true
+    },
+    {
+     "id": "2027-03-16-x-2",
+     "platform": "x",
+     "time": "2027-03-16T18:00:00Z",
+     "text": "“It works on my machine” is not a joke. It is a clue.\n\nCompare the versions, the data and the settings. The difference is the bug.\n\nWhat was yours?",
+     "textOnly": true
     }
    ]
   },
@@ -6455,6 +6694,21 @@
      "title": "A 4-metre wall in 8 centimetres",
      "board": "Tools for Artists and Designers",
      "link": "https://khizooology.com/toolbox/scale-calculator/"
+    },
+    {
+     "id": "2027-03-20-threads-2",
+     "platform": "threads",
+     "time": "2027-03-20T17:00:00Z",
+     "text": "You learn faster when you guess first and check second, even when the guess is wrong.\n\nWhat did you learn by being wrong?",
+     "topic": "Learning",
+     "textOnly": true
+    },
+    {
+     "id": "2027-03-20-x-2",
+     "platform": "x",
+     "time": "2027-03-20T18:00:00Z",
+     "text": "You learn faster when you guess first and check second, even when the guess is wrong.\n\nWhat did you learn by being wrong?",
+     "textOnly": true
     }
    ]
   },
@@ -6572,6 +6826,21 @@
      "title": "Suspended High-Tops | Ink drawing by khizooo",
      "board": "Original Ink Art",
      "link": "https://khizooology.com/artworks/#art-hanging-kicls"
+    },
+    {
+     "id": "2027-03-23-threads-2",
+     "platform": "threads",
+     "time": "2027-03-23T17:00:00Z",
+     "text": "A 20% rise and then a 20% cut does not bring you back.\n\n100 → 120 → 96.\n\nWhich percentage trick has caught you?",
+     "topic": "Life Hacks",
+     "textOnly": true
+    },
+    {
+     "id": "2027-03-23-x-2",
+     "platform": "x",
+     "time": "2027-03-23T18:00:00Z",
+     "text": "A 20% rise and then a 20% cut does not bring you back.\n\n100 → 120 → 96.\n\nWhich percentage trick has caught you?",
+     "textOnly": true
     }
    ]
   },
@@ -6750,6 +7019,21 @@
      "title": "Design fewer masters, publish more formats",
      "board": "Tools for Artists and Designers",
      "link": "https://khizooology.com/toolbox/multi-format-campaign-planner/"
+    },
+    {
+     "id": "2027-03-27-threads-2",
+     "platform": "threads",
+     "time": "2027-03-27T17:00:00Z",
+     "text": "A question for artists:\n\nDo you name a piece before you draw it, or after?",
+     "topic": "Art",
+     "textOnly": true
+    },
+    {
+     "id": "2027-03-27-x-2",
+     "platform": "x",
+     "time": "2027-03-27T18:00:00Z",
+     "text": "A question for artists:\n\nDo you name a piece before you draw it, or after?",
+     "textOnly": true
     }
    ]
   },
@@ -6867,6 +7151,21 @@
      "title": "Ancient Treehouse | Ink drawing by khizooo",
      "board": "Original Ink Art",
      "link": "https://khizooology.com/artworks/#art-tree-house-02"
+    },
+    {
+     "id": "2027-03-30-threads-2",
+     "platform": "threads",
+     "time": "2027-03-30T17:00:00Z",
+     "text": "Draw the same cup every day for a week.\n\nBy day five you stop drawing “a cup” and start seeing it.\n\nWhat would you draw seven times?",
+     "topic": "Art",
+     "textOnly": true
+    },
+    {
+     "id": "2027-03-30-x-2",
+     "platform": "x",
+     "time": "2027-03-30T18:00:00Z",
+     "text": "Draw the same cup every day for a week.\n\nBy day five you stop drawing “a cup” and start seeing it.\n\nWhat would you draw seven times?",
+     "textOnly": true
     }
    ]
   },
@@ -7051,6 +7350,21 @@
      "title": "Which part of your quote is the riskiest?",
      "board": "Tools for Artists and Designers",
      "link": "https://khizooology.com/toolbox/project-quote-risk-planner/"
+    },
+    {
+     "id": "2027-04-03-threads-2",
+     "platform": "threads",
+     "time": "2027-04-03T17:00:00Z",
+     "text": "Hardest things in programming:\n\n1. Naming things\n2. Cache invalidation\n3. Explaining why the small change is not small\n\nWhat is your number 4?",
+     "topic": "Web Development",
+     "textOnly": true
+    },
+    {
+     "id": "2027-04-03-x-2",
+     "platform": "x",
+     "time": "2027-04-03T18:00:00Z",
+     "text": "Hardest things in programming:\n\n1. Naming things\n2. Cache invalidation\n3. Explaining why the small change is not small\n\nWhat is your number 4?",
+     "textOnly": true
     }
    ]
   },
@@ -7168,6 +7482,21 @@
      "title": "Bearded Titan | Ink drawing by khizooo",
      "board": "Original Ink Art",
      "link": "https://khizooology.com/artworks/bearded-titan/"
+    },
+    {
+     "id": "2027-04-06-threads-2",
+     "platform": "threads",
+     "time": "2027-04-06T17:00:00Z",
+     "text": "The big pack is not always cheaper.\n\nDivide the price by the weight and compare. It takes ten seconds.\n\nWhat is always more expensive than it looks?",
+     "topic": "Life Hacks",
+     "textOnly": true
+    },
+    {
+     "id": "2027-04-06-x-2",
+     "platform": "x",
+     "time": "2027-04-06T18:00:00Z",
+     "text": "The big pack is not always cheaper.\n\nDivide the price by the weight and compare. It takes ten seconds.\n\nWhat is always more expensive than it looks?",
+     "textOnly": true
     }
    ]
   },
@@ -7346,6 +7675,21 @@
      "title": "Your headline fits. Until it does not",
      "board": "Tools for Artists and Designers",
      "link": "https://khizooology.com/toolbox/responsive-content-fit-lab/"
+    },
+    {
+     "id": "2027-04-10-threads-2",
+     "platform": "threads",
+     "time": "2027-04-10T17:00:00Z",
+     "text": "Delete code the way you clean a kitchen: a little, every day.\n\nWhat is the best thing you have ever deleted?",
+     "topic": "Web Development",
+     "textOnly": true
+    },
+    {
+     "id": "2027-04-10-x-2",
+     "platform": "x",
+     "time": "2027-04-10T18:00:00Z",
+     "text": "Delete code the way you clean a kitchen: a little, every day.\n\nWhat is the best thing you have ever deleted?",
+     "textOnly": true
     }
    ]
   },
@@ -7463,6 +7807,21 @@
      "title": "Flying Key | Ink drawing by khizooo",
      "board": "Original Ink Art",
      "link": "https://khizooology.com/artworks/#art-flying-key"
+    },
+    {
+     "id": "2027-04-13-threads-2",
+     "platform": "threads",
+     "time": "2027-04-13T17:00:00Z",
+     "text": "Real content breaks designs.\n\nTest with the longest name, the empty list and the ugly photo.\n\nWhat broke your last layout?",
+     "topic": "Design",
+     "textOnly": true
+    },
+    {
+     "id": "2027-04-13-x-2",
+     "platform": "x",
+     "time": "2027-04-13T18:00:00Z",
+     "text": "Real content breaks designs.\n\nTest with the longest name, the empty list and the ugly photo.\n\nWhat broke your last layout?",
+     "textOnly": true
     }
    ]
   },
@@ -7641,6 +8000,21 @@
      "title": "100 Mbps is not 100 MB per second",
      "board": "Tools for Artists and Designers",
      "link": "https://khizooology.com/toolbox/download-time-calculator/"
+    },
+    {
+     "id": "2027-04-17-threads-2",
+     "platform": "threads",
+     "time": "2027-04-17T17:00:00Z",
+     "text": "One month done.\n\nWhat did you make in January? Small counts. Unfinished counts.",
+     "topic": "Art",
+     "textOnly": true
+    },
+    {
+     "id": "2027-04-17-x-2",
+     "platform": "x",
+     "time": "2027-04-17T18:00:00Z",
+     "text": "One month done.\n\nWhat did you make in January? Small counts. Unfinished counts.",
+     "textOnly": true
     }
    ]
   },
