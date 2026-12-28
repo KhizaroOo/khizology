@@ -2,13 +2,13 @@ name: Publish social posts
 
 on:
   schedule:
-    - cron: '7 * * * *'
+    - cron: '13,43 * * * *'
   workflow_dispatch:
     inputs:
       mode:
-        description: check tests the connections, dry-run lists what is due, test publishes test-post.json once, publish posts what is due
+        description: check tests the connections, dry-run lists what is due, rehearse sends a carousel and a Reel without publishing, test publishes test-post.json once, publish posts what is due
         type: choice
-        options: [check, dry-run, test, publish]
+        options: [check, dry-run, rehearse, test, publish]
         default: check
 
 permissions:

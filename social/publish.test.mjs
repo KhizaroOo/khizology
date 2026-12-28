@@ -55,9 +55,19 @@ test('the plan covers every day and every image exists', () => {
   const ids = plan.days.flatMap((d) => d.posts.map((p) => p.id));
   assert.equal(new Set(ids).size, ids.length);
   for (const day of plan.days) {
-    const file = fs.readFileSync(new URL(day.image, images));
-    assert.equal(file.subarray(0, 2).toString('hex'), 'ffd8', `${day.image} must be a JPEG`);
-    assert.ok(day.posts.every((p) => META.includes(p.platform) || p.platform in BUFFER));
+    for (const post of day.posts) {
+      assert.ok(META.includes(post.platform) || post.platform in BUFFER);
+      assert.ok(post.id.startsWith(`${day.date}-${post.platform}`) && post.time.startsWith(day.date));
+      for (const name of post.images ?? [post.cover ?? post.image ?? day.image]) {
+        const file = fs.readFileSync(name.startsWith('media/') ? new URL(name, import.meta.url) : new URL(name, images));
+        assert.equal(file.subarray(0, 2).toString('hex'), 'ffd8', `${name} must be a JPEG`);
+        // Meta downloads its files from the website, so they must be in public/social.
+        assert.ok(!META.includes(post.platform) || !name.startsWith('media/'), post.id);
+      }
+      assert.ok((post.images?.length ?? 2) >= 2 && (post.images?.length ?? 2) <= 10);
+      if (post.video) assert.equal(fs.readFileSync(new URL(post.video, images)).subarray(4, 8).toString(), 'ftyp');
+      if (post.document) assert.equal(fs.readFileSync(new URL(post.document, import.meta.url)).subarray(0, 4).toString(), '%PDF');
+    }
   }
 });
 
@@ -80,6 +90,7 @@ test('Meta posts wait for their time and old ones are dropped', () => {
   assert.equal(meta('2027-01-01T12:59:00Z').length, 0);
   assert.equal(meta('2027-01-01T13:07:00Z').length, 1);
   assert.equal(meta('2027-01-01T15:07:00Z').length, 3);
+  assert.equal(meta('2027-01-01T17:07:00Z').length, 4);
   assert.equal(meta('2027-01-02T09:00:00Z').length, 0);
 });
 
@@ -95,21 +106,53 @@ test('an hourly run sends all posts exactly once', async () => {
 test('Buffer never holds more than 10 posts for a channel', async () => {
   const log = {};
   await start({ log, now: at('2027-01-01T00:00:00Z') });
-  for (const p of Object.keys(BUFFER)) assert.ok(Object.keys(log).filter((id) => id.endsWith(p)).length <= 10);
+  for (const p of Object.keys(BUFFER)) assert.ok(Object.keys(log).filter((id) => id.slice(11).split('-')[0] === p).length <= 10);
 });
 
-test('each platform gets the request its API expects', async () => {
+const bodies = (part) => calls.filter((c) => c.url.endsWith(part)).map((c) => new URLSearchParams(c.options.body));
+const inputs = () => calls.filter((c) => c.options.body?.includes?.('CreatePostInput')).map((c) => JSON.parse(c.options.body).variables.input);
+
+test('carousels, text posts and pins get the request their API expects', async () => {
   await start({ settings: { approvedThrough: '2027-01-01' }, now: at('2027-01-01T18:00:00Z') });
-  const body = (part) => new URLSearchParams(calls.find((c) => c.url.endsWith(part)).options.body);
-  assert.equal(body('/IG/media').get('image_url'), 'https://khizooology.com/social/2027-01-01-intro.jpg');
-  assert.equal(body('/IG/media_publish').get('creation_id'), 'made');
-  assert.match(body('/PAGE/photos').get('message'), /Where art meets code/);
-  assert.equal(calls.find((c) => c.url.endsWith('/PAGE/photos')).options.headers.Authorization, 'Bearer pagetoken');
-  assert.equal(body('/me/threads').get('media_type'), 'IMAGE');
-  const inputs = calls.filter((c) => c.options.body?.includes?.('CreatePostInput')).map((c) => JSON.parse(c.options.body).variables.input);
-  assert.deepEqual(inputs.map((i) => i.channelId).sort(), ['li', 'pi', 'tw']);
-  const pin = inputs.find((i) => i.channelId === 'pi');
-  assert.ok(pin.metadata.pinterest.boardServiceId && pin.metadata.pinterest.url && pin.assets[0].image.id === 'asset1');
+  const ig = bodies('/IG/media');
+  assert.equal(ig[0].get('image_url'), 'https://khizooology.com/social/2027-01/01-1.jpg');
+  assert.ok(ig[0].get('alt_text') && ig[0].get('is_carousel_item') === 'true' && !ig[0].has('caption'));
+  assert.equal(ig.at(-1).get('media_type'), 'CAROUSEL');
+  assert.equal(ig.at(-1).get('children').split(',').length, 5);
+  assert.match(ig.at(-1).get('caption'), /Which door/);
+  assert.equal(bodies('/IG/media_publish').length, 1);
+  assert.ok(bodies('/PAGE/photos').every((b) => b.get('published') === 'false'));
+  assert.match(bodies('/PAGE/feed')[0].get('message'), /three doors/);
+  assert.equal(bodies('/PAGE/feed')[0].get('attached_media[4]'), '{"media_fbid":"made"}');
+  assert.equal(calls.find((c) => c.url.endsWith('/PAGE/feed')).options.headers.Authorization, 'Bearer pagetoken');
+  const threads = bodies('/me/threads').map((b) => b.get('media_type'));
+  assert.deepEqual(threads, [...Array(5).fill('IMAGE'), 'CAROUSEL', 'TEXT']);
+  const pins = inputs().filter((i) => i.channelId === 'pi');
+  assert.equal(pins.length, 3);
+  assert.ok(pins.every((i) => i.metadata.pinterest.boardServiceId && i.metadata.pinterest.url && i.assets[0].image.id === 'asset1'));
+  assert.equal(inputs().filter((i) => i.channelId === 'tw' && !i.assets).length, 1);
+});
+
+test('Reels go out as video and LinkedIn slides as a document', async () => {
+  const day = plan.days.find((d) => d.date === '2027-01-07');
+  await start({ plan: { ...plan, days: [day] }, now: at('2027-01-07T19:00:00Z') });
+  const reel = bodies('/IG/media').at(-1);
+  assert.equal(reel.get('media_type'), 'REELS');
+  assert.equal(reel.get('video_url'), 'https://khizooology.com/social/2027-01/reel-07.mp4');
+  assert.ok(reel.get('cover_url') && reel.get('caption'));
+  assert.equal(bodies('/PAGE/videos')[0].get('file_url'), reel.get('video_url'));
+  assert.equal(bodies('/me/threads').at(-1).get('media_type'), 'VIDEO');
+  const [doc] = inputs().filter((i) => i.channelId === 'li');
+  assert.deepEqual(doc.assets, [{ document: { id: 'asset1', title: day.title } }]);
+});
+
+test('a rehearsal never publishes', async () => {
+  const day = plan.days.find((d) => d.date === '2027-01-07');
+  const { rehearse } = createSenders(env, plan, async () => {});
+  for (const post of day.posts.filter((p) => META.includes(p.platform))) await rehearse[post.platform](day, post);
+  assert.equal(calls.filter((c) => /publish$|\/feed$/.test(c.url)).length, 0);
+  assert.ok([...bodies('/PAGE/photos'), ...bodies('/PAGE/videos')].every((b) => b.get('published') === 'false'));
+  assert.equal(calls.filter((c) => c.options.method === 'DELETE').length, 1);
 });
 
 test('a refused image is retried, at most three times', async () => {

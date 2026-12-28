@@ -1,11 +1,16 @@
 # Automatic social posting
 
-`plan.json` holds every post from 1 January to 31 May 2027. An hourly GitHub Actions run
+`plan.json` holds every post from 1 January to 31 May 2027. A GitHub Actions run twice an hour
 (`.github/workflows/social.yml`) sends what is approved and due.
 
 - Instagram, Facebook and Threads go out through Meta's APIs at the first run after their time.
 - LinkedIn, Pinterest and X are queued in Buffer up to 7 days ahead (Buffer Free, 10 per channel).
-- Medium and CodePen are not automated.
+- Medium and CodePen have no posting API, so they are not in this job.
+
+A post can carry `images` (a carousel), `video` (a Reel), `document` (a LinkedIn PDF) or `textOnly`.
+Files for Meta must be public, so they live in `public/social/<month>/`. Pins and PDFs go straight to
+Buffer and live in `social/media/<month>/`. A month's files can be deleted once its posts are out,
+which keeps the website well under GitHub Pages' 1 GB limit.
 
 ## Control it with `settings.json`
 
@@ -29,6 +34,11 @@ A post already queued in Buffer must be changed or removed in Buffer.
 5. Set `approvedThrough`, then run `dry-run` to see what is due.
 6. Add the variable `SOCIAL_POSTING` with the value `on`. The hourly run starts only then.
    Set it to `off` to stop everything. Platforms without keys wait.
+
+## Try new formats without posting
+
+The `rehearse` mode sends one carousel and one Reel to Instagram, Facebook and Threads and stops
+before the publish step. Nothing becomes public.
 
 ## Send a test post
 

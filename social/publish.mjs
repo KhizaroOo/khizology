@@ -3,6 +3,9 @@
 //   node social/publish.mjs --dry-run  print what would be sent, call nothing
 //   node social/publish.mjs --check    test every account connection, post nothing
 //   node social/publish.mjs --test     publish test-post.json once, print the links
+//   node social/publish.mjs --rehearse send the next carousel and Reel to Meta without publishing them
+// A post has one image, several `images` (a carousel), a `video` (a Reel), a `document` (a LinkedIn PDF)
+// or `textOnly`. Images and videos come from public/social, documents and pins from social/media.
 // Instagram, Facebook and Threads are posted at their time through Meta's APIs.
 // LinkedIn, Pinterest and X are queued in Buffer up to a week ahead.
 import fs from 'node:fs';
@@ -75,18 +78,21 @@ async function publishStep(work) {
   }
 }
 
-async function waitReady(url, token, field, pause) {
-  for (let i = 0; i < 10; i++) {
+async function waitReady(url, token, field, pause, minutes = 1) {
+  for (let i = 0; i < minutes * 10; i++) {
     const body = await call(url, { headers: { Authorization: `Bearer ${token}` } });
     if (body[field] === 'FINISHED') return;
-    if (['ERROR', 'EXPIRED'].includes(body[field])) throw new Error(`Image was rejected (${body[field]})`);
+    if (['ERROR', 'EXPIRED'].includes(body[field])) throw new Error(`Media was rejected (${body[field]})`);
     await pause(6000);
   }
-  throw new Error('Image was not ready after one minute');
+  throw new Error(`Media was not ready after ${minutes} minute(s)`);
 }
 
 export function createSenders(env, plan, pause = (ms) => new Promise((r) => setTimeout(r, ms))) {
-  const imageUrl = (day) => `${plan.imageBase}${day.image}`;
+  const url = (file) => `${plan.imageBase}${file}`;
+  /** The pictures of a post, with their alt texts. */
+  const pictures = (day, post) =>
+    (post.images ?? [post.image ?? day.image]).map((file, i) => ({ file, alt: post.alts?.[i] ?? post.alt ?? day.alt }));
   const cache = {};
   const once = (key, load) => (cache[key] ??= load());
 
@@ -124,10 +130,11 @@ export function createSenders(env, plan, pause = (ms) => new Promise((r) => setT
     return matches[0];
   };
 
-  const uploadToBuffer = (day) =>
-    once(`asset:${day.image}`, async () => {
+  const uploadToBuffer = (file) =>
+    once(`asset:${file}`, async () => {
       const { organizationId } = await bufferAccount();
-      const bytes = fs.readFileSync(path.join(env.IMAGE_DIR ?? path.join(HERE, '../public/social'), day.image));
+      const folder = file.startsWith('media/') ? HERE : (env.IMAGE_DIR ?? path.join(HERE, '../public/social'));
+      const bytes = fs.readFileSync(path.join(folder, file));
       const b64 = (text) => Buffer.from(text).toString('base64');
       const asset = await call('https://uploads.buffer.com/uploads', {
         method: 'POST',
@@ -135,7 +142,7 @@ export function createSenders(env, plan, pause = (ms) => new Promise((r) => setT
           Authorization: `Bearer ${env.BUFFER_API_KEY}`,
           'Tus-Resumable': '1.0.0',
           'Content-Type': 'application/offset+octet-stream',
-          'Upload-Metadata': `filename ${b64(day.image)},organizationId ${b64(organizationId)}`,
+          'Upload-Metadata': `filename ${b64(path.basename(file))},organizationId ${b64(organizationId)}`,
           'Upload-Length': String(bytes.length),
         },
         body: bytes,
@@ -158,7 +165,13 @@ export function createSenders(env, plan, pause = (ms) => new Promise((r) => setT
       if (!board) throw new Error(`Pinterest board "${post.board}" was not found in Buffer`);
       input.metadata = { pinterest: { boardServiceId: board.serviceId, title: post.title, url: post.link } };
     }
-    input.assets = [{ image: { id: await uploadToBuffer(day), metadata: { altText: day.alt } } }];
+    if (post.document) {
+      input.assets = [{ document: { id: await uploadToBuffer(post.document), title: post.title } }];
+    } else if (!post.textOnly) {
+      input.assets = [];
+      for (const { file, alt } of pictures(day, post))
+        input.assets.push({ image: { id: await uploadToBuffer(file), metadata: { altText: alt } } });
+    }
     const data = await publishStep(() =>
       buffer(
         `mutation ($input: CreatePostInput!) { createPost(input: $input) {
@@ -171,46 +184,97 @@ export function createSenders(env, plan, pause = (ms) => new Promise((r) => setT
     return data.createPost.post.id;
   }
 
+  /** Makes the hidden container that a publish call then turns into a post. */
+  async function instagramContainer(day, post) {
+    const token = env.META_SYSTEM_TOKEN;
+    const make = async (fields, minutes) => {
+      const { id } = await call(`${GRAPH}/${env.INSTAGRAM_USER_ID}/media`, form(token, fields));
+      await waitReady(`${GRAPH}/${id}?fields=status_code`, token, 'status_code', pause, minutes);
+      return id;
+    };
+    if (post.video)
+      return make({ media_type: 'REELS', video_url: url(post.video), cover_url: url(post.cover), caption: post.text, share_to_feed: 'true' }, 5);
+    const items = pictures(day, post);
+    if (items.length === 1) return make({ image_url: url(items[0].file), caption: post.text, alt_text: items[0].alt });
+    const children = [];
+    for (const { file, alt } of items) children.push(await make({ image_url: url(file), is_carousel_item: 'true', alt_text: alt }));
+    return make({ media_type: 'CAROUSEL', children: children.join(','), caption: post.text });
+  }
+
+  async function threadsContainer(day, post) {
+    const token = env.THREADS_TOKEN;
+    const make = async (fields, minutes) => {
+      const { id } = await call(`${THREADS}/v1.0/me/threads`, form(token, fields));
+      await waitReady(`${THREADS}/v1.0/${id}?fields=status`, token, 'status', pause, minutes);
+      return id;
+    };
+    const words = { text: post.text, topic_tag: post.topic };
+    if (post.textOnly) return make({ media_type: 'TEXT', ...words });
+    if (post.video) return make({ media_type: 'VIDEO', video_url: url(post.video), ...words }, 5);
+    const items = pictures(day, post);
+    const image = ({ file, alt }) => ({ media_type: 'IMAGE', image_url: url(file), alt_text: alt });
+    if (items.length === 1) return make({ ...image(items[0]), ...words });
+    const children = [];
+    for (const item of items) children.push(await make({ ...image(item), is_carousel_item: 'true' }));
+    return make({ media_type: 'CAROUSEL', children: children.join(','), ...words });
+  }
+
+  /** Photos that nobody sees until a post uses them. */
+  async function facebookPhotos(day, post, token) {
+    const ids = [];
+    for (const { file, alt } of pictures(day, post)) {
+      const fields = { url: url(file), alt_text_custom: alt, published: 'false', temporary: 'true' };
+      ids.push((await call(`${GRAPH}/${env.FACEBOOK_PAGE_ID}/photos`, form(token, fields))).id);
+    }
+    return ids;
+  }
+
+  const facebookVideo = (post, token, extra) =>
+    call(`${GRAPH}/${env.FACEBOOK_PAGE_ID}/videos`, form(token, { file_url: url(post.video), description: post.text, ...extra }));
+
   return {
     async instagram(day, post) {
-      const token = env.META_SYSTEM_TOKEN;
-      const { id } = await call(
-        `${GRAPH}/${env.INSTAGRAM_USER_ID}/media`,
-        form(token, { image_url: imageUrl(day), caption: post.text, alt_text: day.alt }),
-      );
-      await waitReady(`${GRAPH}/${id}?fields=status_code`, token, 'status_code', pause);
+      const creation_id = await instagramContainer(day, post);
       const done = await publishStep(() =>
-        call(`${GRAPH}/${env.INSTAGRAM_USER_ID}/media_publish`, form(token, { creation_id: id })),
+        call(`${GRAPH}/${env.INSTAGRAM_USER_ID}/media_publish`, form(env.META_SYSTEM_TOKEN, { creation_id })),
       );
       return done.id;
     },
     async facebook(day, post) {
       const token = await pageToken();
+      if (post.video) return (await publishStep(() => facebookVideo(post, token))).id;
+      const items = pictures(day, post);
+      if (items.length > 1) {
+        const ids = await facebookPhotos(day, post, token);
+        const media = Object.fromEntries(ids.map((id, i) => [`attached_media[${i}]`, JSON.stringify({ media_fbid: id })]));
+        return (await publishStep(() => call(`${GRAPH}/${env.FACEBOOK_PAGE_ID}/feed`, form(token, { message: post.text, ...media })))).id;
+      }
       const done = await publishStep(() =>
         call(
           `${GRAPH}/${env.FACEBOOK_PAGE_ID}/photos`,
-          form(token, { url: imageUrl(day), message: post.text, alt_text_custom: day.alt }),
+          form(token, { url: url(items[0].file), message: post.text, alt_text_custom: items[0].alt }),
         ),
       );
       return done.post_id ?? done.id;
     },
     async threads(day, post) {
-      const token = env.THREADS_TOKEN;
-      const { id } = await call(
-        `${THREADS}/v1.0/me/threads`,
-        form(token, {
-          media_type: 'IMAGE',
-          image_url: imageUrl(day),
-          text: post.text,
-          alt_text: day.alt,
-          topic_tag: post.topic,
-        }),
-      );
-      await waitReady(`${THREADS}/v1.0/${id}?fields=status`, token, 'status', pause);
+      const creation_id = await threadsContainer(day, post);
       const done = await publishStep(() =>
-        call(`${THREADS}/v1.0/me/threads_publish`, form(token, { creation_id: id })),
+        call(`${THREADS}/v1.0/me/threads_publish`, form(env.THREADS_TOKEN, { creation_id })),
       );
       return done.id;
+    },
+    /** Everything except the publish call, so new formats can be proved without a public post. */
+    rehearse: {
+      instagram: instagramContainer,
+      threads: threadsContainer,
+      async facebook(day, post) {
+        const token = await pageToken();
+        if (!post.video) return (await facebookPhotos(day, post, token)).join(', ');
+        const { id } = await facebookVideo(post, token, { published: 'false' });
+        await call(`${GRAPH}/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+        return `${id}, deleted again`;
+      },
     },
     linkedin: sendWithBuffer,
     pinterest: sendWithBuffer,
@@ -258,7 +322,7 @@ export async function run({ plan, settings, log, senders, save, now = Date.now()
   let problems = 0;
   const waiting = {};
   for (const [id, entry] of Object.entries(log)) {
-    const platform = id.slice(11);
+    const platform = id.slice(11).split('-')[0]; // ids look like 2027-01-05-x or 2027-01-05-x-2
     if (platform in BUFFER && entry.status === 'done' && Date.parse(entry.time) > now)
       waiting[platform] = (waiting[platform] ?? 0) + 1;
   }
@@ -364,6 +428,24 @@ async function main() {
       const link = await senders.link(platform, log[id].remoteId).catch((error) => error.message);
       console.log(`live    ${platform}: ${link}`);
     }
+    return;
+  }
+
+  if (process.argv.includes('--rehearse')) {
+    // Reads the files from this commit on GitHub, so it also works before they are on the website.
+    if (env.GITHUB_SHA) plan.imageBase = `https://raw.githubusercontent.com/${env.GITHUB_REPOSITORY}/${env.GITHUB_SHA}/public/social/`;
+    const posts = plan.days.flatMap((day) => day.posts.map((post) => ({ day, post })));
+    for (const platform of META)
+      for (const [name, wanted] of [['carousel', (p) => p.images], ['Reel', (p) => p.video]]) {
+        const found = posts.find(({ post }) => post.platform === platform && wanted(post));
+        if (!found) continue;
+        try {
+          console.log(`ok      ${platform} ${name}: ${await senders.rehearse[platform](found.day, found.post)}`);
+        } catch (error) {
+          console.log(`failed  ${platform} ${name}: ${error.message}`);
+          process.exitCode = 1;
+        }
+      }
     return;
   }
 
