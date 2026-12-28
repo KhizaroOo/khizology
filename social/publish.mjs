@@ -58,7 +58,7 @@ async function call(url, options = {}) {
   const res = await fetch(url, { ...options, signal: AbortSignal.timeout(60_000) });
   const body = await res.json().catch(() => ({}));
   if (!res.ok || body.error || body.errors) {
-    const reason = body.error?.message ?? body.errors?.[0]?.message ?? body.error ?? res.statusText;
+    const reason = [body.error?.message, body.error?.error_user_msg].filter(Boolean).join(': ') || (body.errors?.[0]?.message ?? body.error ?? res.statusText);
     throw new Error(`${res.status} ${typeof reason === 'string' ? reason : JSON.stringify(reason)}`);
   }
   return body;
