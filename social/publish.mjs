@@ -229,8 +229,15 @@ export function createSenders(env, plan, pause = (ms) => new Promise((r) => setT
     return ids;
   }
 
-  const facebookVideo = (post, token, extra) =>
-    call(`${GRAPH}/${env.FACEBOOK_PAGE_ID}/videos`, form(token, { file_url: url(post.video), description: post.text, ...extra }));
+  /** Uploads a Reel to the Page. It stays hidden until the finish step. */
+  async function facebookReel(post, token) {
+    const { video_id } = await call(`${GRAPH}/${env.FACEBOOK_PAGE_ID}/video_reels`, form(token, { upload_phase: 'start' }));
+    await call(`https://rupload.facebook.com/video-upload/${GRAPH.split('/').at(-1)}/${video_id}`, {
+      method: 'POST',
+      headers: { Authorization: `OAuth ${token}`, file_url: url(post.video) },
+    });
+    return video_id;
+  }
 
   return {
     async instagram(day, post) {
@@ -242,7 +249,12 @@ export function createSenders(env, plan, pause = (ms) => new Promise((r) => setT
     },
     async facebook(day, post) {
       const token = await pageToken();
-      if (post.video) return (await publishStep(() => facebookVideo(post, token))).id;
+      if (post.video) {
+        const video_id = await facebookReel(post, token);
+        const fields = { upload_phase: 'finish', video_id, video_state: 'PUBLISHED', description: post.text };
+        await publishStep(() => call(`${GRAPH}/${env.FACEBOOK_PAGE_ID}/video_reels`, form(token, fields)));
+        return video_id;
+      }
       const items = pictures(day, post);
       if (items.length > 1) {
         const ids = await facebookPhotos(day, post, token);
@@ -271,9 +283,7 @@ export function createSenders(env, plan, pause = (ms) => new Promise((r) => setT
       async facebook(day, post) {
         const token = await pageToken();
         if (!post.video) return (await facebookPhotos(day, post, token)).join(', ');
-        const { id } = await facebookVideo(post, token, { published: 'false' });
-        await call(`${GRAPH}/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
-        return `${id}, deleted again`;
+        return facebookReel(post, token);
       },
     },
     linkedin: sendWithBuffer,

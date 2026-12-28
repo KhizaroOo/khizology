@@ -32,7 +32,7 @@ function reply(url, options) {
     ] } };
     return { data: { createPost: { post: { id: 'bufpost' } } } };
   }
-  return { id: 'made' };
+  return { id: 'made', video_id: 'made' };
 }
 beforeEach(() => {
   calls = []; answers = {};
@@ -140,7 +140,10 @@ test('Reels go out as video and LinkedIn slides as a document', async () => {
   assert.equal(reel.get('media_type'), 'REELS');
   assert.equal(reel.get('video_url'), 'https://khizooology.com/social/2027-01/reel-07.mp4');
   assert.ok(reel.get('cover_url') && reel.get('caption'));
-  assert.equal(bodies('/PAGE/videos')[0].get('file_url'), reel.get('video_url'));
+  const page = bodies('/PAGE/video_reels');
+  assert.deepEqual(page.map((b) => b.get('upload_phase')), ['start', 'finish']);
+  assert.equal(page[1].get('video_state'), 'PUBLISHED');
+  assert.equal(calls.find((c) => c.url.startsWith('https://rupload')).options.headers.file_url, reel.get('video_url'));
   assert.equal(bodies('/me/threads').at(-1).get('media_type'), 'VIDEO');
   const [doc] = inputs().filter((i) => i.channelId === 'li');
   assert.deepEqual(doc.assets, [{ document: { id: 'asset1', title: day.title } }]);
@@ -151,8 +154,8 @@ test('a rehearsal never publishes', async () => {
   const { rehearse } = createSenders(env, plan, async () => {});
   for (const post of day.posts.filter((p) => META.includes(p.platform))) await rehearse[post.platform](day, post);
   assert.equal(calls.filter((c) => /publish$|\/feed$/.test(c.url)).length, 0);
-  assert.ok([...bodies('/PAGE/photos'), ...bodies('/PAGE/videos')].every((b) => b.get('published') === 'false'));
-  assert.equal(calls.filter((c) => c.options.method === 'DELETE').length, 1);
+  assert.ok(bodies('/PAGE/photos').every((b) => b.get('published') === 'false'));
+  assert.deepEqual(bodies('/PAGE/video_reels').map((b) => b.get('upload_phase')), ['start']);
 });
 
 test('a refused image is retried, at most three times', async () => {
