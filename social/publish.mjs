@@ -2,6 +2,7 @@
 //   node social/publish.mjs            publish what is due
 //   node social/publish.mjs --dry-run  print what would be sent, call nothing
 //   node social/publish.mjs --check    test every account connection, post nothing
+//   node social/publish.mjs --test     publish test-post.json once, print the links
 // Instagram, Facebook and Threads are posted at their time through Meta's APIs.
 // LinkedIn, Pinterest and X are queued in Buffer up to a week ahead.
 import fs from 'node:fs';
@@ -215,6 +216,17 @@ export function createSenders(env, plan, pause = (ms) => new Promise((r) => setT
     pinterest: sendWithBuffer,
     x: sendWithBuffer,
 
+    /** The public link of a finished Meta post. */
+    async link(platform, id) {
+      const [base, field, token] = {
+        instagram: [GRAPH, 'permalink', env.META_SYSTEM_TOKEN],
+        facebook: [GRAPH, 'permalink_url', platform === 'facebook' && (await pageToken())],
+        threads: [`${THREADS}/v1.0`, 'permalink', env.THREADS_TOKEN],
+      }[platform];
+      const body = await call(`${base}/${id}?fields=${field}`, { headers: { Authorization: `Bearer ${token}` } });
+      return body[field];
+    },
+
     /** Reads each account without posting. */
     checks: {
       instagram: async () =>
@@ -339,6 +351,21 @@ async function main() {
   const env = { ...process.env };
   env.THREADS_TOKEN = await threadsToken(env, path.join(logDir, 'threads-token.json'), save);
   const senders = createSenders(env, plan);
+
+  if (process.argv.includes('--test')) {
+    // Same senders and log as a scheduled run, so it proves the real path and cannot post twice.
+    const test = read('test-post.json');
+    const now = Date.now();
+    for (const day of test.days) for (const post of day.posts) post.time = new Date(now).toISOString();
+    const settings = { approvedThrough: test.days.at(-1).date };
+    if (await run({ plan: test, settings, log, senders, save, now })) process.exitCode = 1;
+    for (const { id, platform } of test.days.flatMap((day) => day.posts)) {
+      if (log[id]?.status !== 'done') continue;
+      const link = await senders.link(platform, log[id].remoteId).catch((error) => error.message);
+      console.log(`live    ${platform}: ${link}`);
+    }
+    return;
+  }
 
   if (process.argv.includes('--check')) {
     for (const [platform, check] of Object.entries(senders.checks)) {

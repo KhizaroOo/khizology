@@ -30,6 +30,11 @@ A post already queued in Buffer must be changed or removed in Buffer.
 6. Add the variable `SOCIAL_POSTING` with the value `on`. The hourly run starts only then.
    Set it to `off` to stop everything. Platforms without keys wait.
 
+## Send a test post
+
+The `test` mode publishes `test-post.json` once to the platforms in it and prints the live links.
+It does not start the hourly schedule. Give a new test new ids.
+
 ## When something goes wrong
 
 A run with a problem fails, so GitHub emails you. The log is `log.json` on the `social-log` branch.

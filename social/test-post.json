@@ -1,0 +1,27 @@
+{
+  "days": [
+    {
+      "date": "2026-12-28",
+      "image": "2026-12-28-test.jpg",
+      "alt": "Card with the headline \"The monsters are moving in\" above four cartoon monsters on a red floor, and khizooology.com.",
+      "posts": [
+        {
+          "id": "2026-12-28-threads",
+          "platform": "threads",
+          "text": "The monsters are moving in\n\nFrom 1 January, Khizooology shares one small thing a day: a piece of original art, a free browser tool or a small world to explore.\n\nWhich one should go first?\n\nhttps://khizooology.com/",
+          "topic": "Art"
+        },
+        {
+          "id": "2026-12-28-instagram",
+          "platform": "instagram",
+          "text": "The monsters are moving in\n\nFrom 1 January, Khizooology shares one small thing a day: a piece of original art, a free browser tool or a small world to explore.\n\nWhich one should go first?\n\nkhizooology.com\n\n#khizooology #artandcode #originalart"
+        },
+        {
+          "id": "2026-12-28-facebook",
+          "platform": "facebook",
+          "text": "The monsters are moving in\n\nFrom 1 January, Khizooology shares one small thing a day: a piece of original art, a free browser tool or a small world to explore.\n\nWhich one should go first?\n\nhttps://khizooology.com/"
+        }
+      ]
+    }
+  ]
+}

@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: check tests the connections, dry-run lists what is due, publish posts it
+        description: check tests the connections, dry-run lists what is due, test publishes test-post.json once, publish posts what is due
         type: choice
-        options: [check, dry-run, publish]
+        options: [check, dry-run, test, publish]
         default: check
 
 permissions:
