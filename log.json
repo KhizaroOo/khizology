@@ -1,7 +1,8 @@
 {
  "2026-12-28-threads": {
-  "status": "sending",
+  "status": "done",
   "time": "2026-12-28T13:32:55.773Z",
-  "tries": 1
+  "tries": 1,
+  "remoteId": "18175849465476056"
  }
 }
