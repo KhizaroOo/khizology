@@ -160,10 +160,10 @@ test('the test post is ready, separate from the plan and sent once', async () =>
   for (const post of day.posts) post.time = new Date(now).toISOString();
   const sent = [];
   const send = async (_, post) => sent.push(post.platform);
-  const senders = Object.fromEntries(META.map((p) => [p, send]));
+  const senders = Object.fromEntries([...META, ...Object.keys(BUFFER)].map((p) => [p, send]));
   const log = {};
   const once = { plan: testPlan, settings: { approvedThrough: day.date }, log, senders, save: async () => {}, now, print() {} };
   await run(once);
   await run(once);
-  assert.deepEqual(sent.sort(), [...META].sort());
+  assert.deepEqual(sent.sort(), [...META, ...Object.keys(BUFFER)].sort());
 });

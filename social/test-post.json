@@ -20,6 +20,24 @@
           "id": "2026-12-28-facebook",
           "platform": "facebook",
           "text": "The monsters are moving in\n\nFrom 1 January, Khizooology shares one small thing a day: a piece of original art, a free browser tool or a small world to explore.\n\nWhich one should go first?\n\nhttps://khizooology.com/"
+        },
+        {
+          "id": "2026-12-28-linkedin",
+          "platform": "linkedin",
+          "text": "The monsters are moving in\n\nFrom 1 January, this page shares small, useful things from Khizooology: free developer tools you can open in a browser, and interactive worlds that explain hard topics.\n\nNo sign-up and nothing to install. What topic would you like to see explained?\n\nhttps://khizooology.com/\n\n#khizooology #webdev #softwareengineering"
+        },
+        {
+          "id": "2026-12-28-x",
+          "platform": "x",
+          "text": "The monsters are moving in\n\nFrom 1 January, Khizooology shares one small thing a day: a piece of original art, a free browser tool or a small world to explore.\n\nWhich one should go first?\n\nhttps://khizooology.com/"
+        },
+        {
+          "id": "2026-12-28-pinterest",
+          "platform": "pinterest",
+          "text": "Khizooology is where art meets code: original art, free browser tools and small interactive worlds, each looked after by its own monster. New pins start on 1 January.",
+          "title": "The monsters are moving in",
+          "board": "Original Ink Art",
+          "link": "https://khizooology.com/"
         }
       ]
     }

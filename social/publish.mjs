@@ -357,10 +357,10 @@ async function main() {
     const test = read('test-post.json');
     const now = Date.now();
     for (const day of test.days) for (const post of day.posts) post.time = new Date(now).toISOString();
-    const settings = { approvedThrough: test.days.at(-1).date };
+    const settings = { approvedThrough: test.days.at(-1).date, pausedPlatforms: notConnected(env) };
     if (await run({ plan: test, settings, log, senders, save, now })) process.exitCode = 1;
     for (const { id, platform } of test.days.flatMap((day) => day.posts)) {
-      if (log[id]?.status !== 'done') continue;
+      if (log[id]?.status !== 'done' || !META.includes(platform)) continue;
       const link = await senders.link(platform, log[id].remoteId).catch((error) => error.message);
       console.log(`live    ${platform}: ${link}`);
     }
