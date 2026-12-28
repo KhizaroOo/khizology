@@ -30,3 +30,7 @@ Local review candidate. The calculator social card and family/detail metadata al
 Claude’s December handoff records completed distribution preparation and Zoho delivery and authentication checks. Khizar reported MFA enabled. SaaSHub verified the submission on December 16, with public listing approval pending. Search Console’s Google Generative AI baseline for September 9 to December 8 was 37 impressions and zero clicks. Recheck January 8, 2027. These are dated handoff figures.
 
 Atlas promotion and performance R&D remain paused. See [the performance decision](HUMAN-ATLAS-PERFORMANCE.md). The homepage H1 remains separate pending approval.
+
+## 2026-12-28 · main · Automatic social posting
+
+Khizar approved installing this directly on main: `social/`, `public/social/` and `.github/workflows/social.yml`. No page or site code changed. Codex: sync main into the other worktrees before the next promotion. See `social/README.md`.
