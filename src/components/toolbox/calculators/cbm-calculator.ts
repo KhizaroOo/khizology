@@ -7,7 +7,7 @@ import {
 export default {
   prompt: "How much sea freight space do your cartons need?",
   hint: "Measure each packed carton. Use metric for cm and kg or US customary for inches and pounds.",
-  core: 27,
+  core: 28,
   fields: [
     f("count", "Carton types", 1, "", { integer: true, max: 5 }),
     f("container", "Container example", 33.2, "", {

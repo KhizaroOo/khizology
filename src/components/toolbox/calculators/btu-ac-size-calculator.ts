@@ -1,11 +1,11 @@
 import { field, length, width, type Calculator } from './measurement.ts';
 
 // Lower edges in square feet, then cooling capacity in BTU/h.
-const bands = [[100,5000],[150,6000],[250,7000],[300,8000],[350,9000],[400,10000],
+export const bands = [[100,5000],[150,6000],[250,7000],[300,8000],[350,9000],[400,10000],
   [450,12000],[550,14000],[700,18000],[1000,21000],[1200,23000],[1400,24000],[1500,30000],[2000,34000]];
 
 export default {
-  prompt: 'What cooling capacity suits this single room?',
+  prompt: 'What size air conditioner or aircon does this room need?',
   core: 3,
   fields: [length, width,
     field('people', 'Regular occupants', 2, '', { integer: true, zero: true }),
@@ -23,7 +23,7 @@ export default {
     const total = base * v.sun + people + v.kitchen * 4000;
     return {
       headline: ['Estimated room cooling', total, 'BTU/h'],
-      rows: [['Room area', area, 'area'], ['Chart capacity', base, 'BTU/h'], ['Sun adjustment', base * (v.sun - 1), 'BTU/h'],
+      rows: [['Same capacity in kilowatts', total * 0.00029307107, 'kW'], ['Room area', area, 'area'], ['Chart capacity', base, 'BTU/h'], ['Sun adjustment', base * (v.sun - 1), 'BTU/h'],
         ['Extra occupants', people, 'BTU/h'], ['Kitchen adjustment', v.kitchen * 4000, 'BTU/h']],
       action: 'Compare cooling ratings at this capacity. Use the appliance input watts for running cost, never the cooling rating.',
     };

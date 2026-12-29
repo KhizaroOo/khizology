@@ -404,7 +404,7 @@ const toolTitleQualifiers: Partial<Record<string, string>> = {
   'stamp-duty-calculator': "England & NI SDLT Rates",
   'standard-deviation-calculator': "Average & Sample SD",
   'volume-calculator': "Shapes & Tank Fill",
-  'slope-calculator': "Two Points, Rise & Run, % Grade",
+  'slope-calculator': "Percent, Degrees & Ratio",
   'time-zone-converter-calculator': "Meeting Planner",
   'tip-calculator': "Split Bill & Service",
   'download-time-calculator': "Speed & Upload",
@@ -446,7 +446,7 @@ const toolTitleQualifiers: Partial<Record<string, string>> = {
   'dimensional-weight-calculator': "DIM & Volumetric Weight",
   'profit-margin-markup-calculator': 'Price After Fees',
   'stair-calculator': 'Rise, Run & Tread Depth',
-  'btu-ac-size-calculator': 'Room Size to BTU/h',
+  'btu-ac-size-calculator': 'Aircon Size by Room',
   'canada-sales-tax-calculator': 'Add or Reverse Tax',
   'board-foot-calculator': 'Compare Piece Prices',
   'brick-block-calculator': 'Wall Area & Pack Cost',
@@ -489,6 +489,38 @@ function toolTitle(tool: Tool): string {
   return qualifier ? withQualifier(qualifier) : `${tool.name}${suffix}`;
 }
 
+// Extra visible answers, each with its own anchor. Add one only for a question people really search.
+const moreQuestions: Record<string, ToolSeoContent['questions']> = {
+  'percentage-calculator': [
+    ['percent-of', 'How much is 20% of 150?', 'Multiply 150 by 0.20 to get 30.'],
+    ['part-as-percent', 'What percent is X of Y?', 'Divide X by Y and multiply by 100. For example, 30 out of 120 is 25%.'],
+    ['undo-increase', 'How do I reverse a percentage increase?', 'Divide by one plus the increase as a decimal. A total of 120 after a 20% increase started at 100.'],
+    ['undo-discount', 'How do I find the price before a discount?', 'Divide the reduced price by the share left. At 20% off, divide 80 by 0.8 to recover 100.'],
+    ['percentage-points', 'How do percentage points differ from percent change?', 'Going from 20% to 25% adds five percentage points. Relative to the original 20%, the increase is 25%.'],
+  ],
+  'slope-calculator': [
+    ['slope-in-degrees', 'How do I convert a slope to degrees?', 'Take the inverse tangent of rise divided by run. A 1:10 slope is 10%, which is about 5.71 degrees. A 2% slope is only about 1.15 degrees.'],
+    ['two-to-one', 'What angle is a 2:1 slope?', 'It depends on which number comes first. Earthwork drawings often write run to rise, so 2:1 means 2 across for 1 up: 50%, or about 26.57 degrees. Read as rise to run, the same 2:1 is 200%, or about 63.43 degrees. Check the convention on your drawing.'],
+    ['slope-length', 'How do I find the length of a slope?', 'Use the square root of rise squared plus run squared. A rise of 3 over a run of 4 has a slope length of 5. If you know the grade and the rise, choose Percent grade and set the known distance to the rise.'],
+    ['slope-terms', 'Are slope, grade, gradient and fall the same thing?', 'They describe the same steepness. Grade is common in the US and is written as a percent. Gradient is common in the UK, Australia and New Zealand and is often written as 1 in N. Fall usually describes drains and paving, in millimetres per metre or inches per foot.'],
+  ],
+  'canada-sales-tax-calculator': [
+    ['add-tax', 'How do I add GST and PST to a price?', 'Work out each tax on the price before tax, then add both. In British Columbia, CAD 250 plus 5% GST (CAD 12.50) and 7% PST (CAD 17.50) comes to CAD 280.'],
+    ['reverse-tax', 'How do I find the price before tax?', 'Divide the total by one plus the combined rate. In Ontario, CAD 113 divided by 1.13 is CAD 100. Taking 13% off CAD 113 gives CAD 98.31, which is too low because the tax was charged on the smaller amount.'],
+    ['gst-hst-pst', 'What is the difference between GST, HST and PST?', 'GST is the 5% federal tax. HST joins it with a provincial part in one rate. PST, called RST in Manitoba and QST in Quebec, is a separate provincial tax charged beside GST.'],
+  ],
+  'btu-ac-size-calculator': [
+    ['aircon-size', 'What size aircon do I need for my room?', 'Start from the floor area. In this chart a 15 m² room needs about 6,000 BTU/h (1.8 kW) and a 40 m² room about 10,000 BTU/h (2.9 kW). Add capacity for strong sun, more than two people or a kitchen.'],
+    ['btu-to-kw', 'How do I convert BTU to kW for an air conditioner?', 'Divide BTU per hour by 3,412. A 12,000 BTU/h unit gives about 3.5 kW of cooling. The electrical input on the label is a different, lower figure.'],
+  ],
+  'jwt-time-machine': [
+    ['exp-to-date', 'How do I convert a JWT exp or iat value to a date?', 'The value counts seconds since 1 January 1970 in UTC. Multiply it by 1,000 for a JavaScript date. For example, an exp of 1798761600 means 1 January 2027 at 00:00 UTC.'],
+  ],
+  'structured-output-json-schema-builder': [
+    ['schema-dialect', 'Which JSON Schema version does this builder use?', 'It writes and checks a practical subset of JSON Schema Draft 2020-12, using the dialect https://json-schema.org/draft/2020-12/schema. A pasted schema that declares another draft gets a warning instead of a silent rewrite.'],
+  ],
+};
+
 export function getToolSeo(tool: Tool, family: Family): ToolSeoContent {
   const primaryProblem = tool.keywords[0] || tool.name;
   const relatedPhrases = tool.keywords.slice(1, 4);
@@ -499,13 +531,7 @@ export function getToolSeo(tool: Tool, family: Family): ToolSeoContent {
     title: toolTitle(tool),
     faq: toolQuestions[tool.slug],
     followUp: followUps[tool.slug],
-    questions: tool.slug === 'percentage-calculator' ? [
-      ['percent-of', 'How much is 20% of 150?', 'Multiply 150 by 0.20 to get 30.'],
-      ['part-as-percent', 'What percent is X of Y?', 'Divide X by Y and multiply by 100. For example, 30 out of 120 is 25%.'],
-      ['undo-increase', 'How do I reverse a percentage increase?', 'Divide by one plus the increase as a decimal. A total of 120 after a 20% increase started at 100.'],
-      ['undo-discount', 'How do I find the price before a discount?', 'Divide the reduced price by the share left. At 20% off, divide 80 by 0.8 to recover 100.'],
-      ['percentage-points', 'How do percentage points differ from percent change?', 'Going from 20% to 25% adds five percentage points. Relative to the original 20%, the increase is 25%.'],
-    ] : undefined,
+    questions: moreQuestions[tool.slug],
     description: tool.seoDescription || tool.shortDescription,
     primaryProblem,
     relatedPhrases,

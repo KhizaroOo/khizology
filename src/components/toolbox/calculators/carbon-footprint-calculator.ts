@@ -3,7 +3,7 @@ const z = { zero: true };
 export default {
   hint: "Choose a region before entering annual totals. Re-enter gas use if switching between kWh and therms.",
   prompt: "Which annual activities contribute most to this estimate?",
-  core: 9,
+  core: 10,
   fields: [
     f("set", "Factor set", 1, "", {
       choices: [

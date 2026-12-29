@@ -11,6 +11,7 @@ import ToolCard from '../../components/toolbox/ToolCard.astro';
 import PrivacyNotice from '../../components/toolbox/PrivacyNotice.astro';
 import ToolKnowledge from '../../components/toolbox/ToolKnowledge.astro';
 import ToolTruth from '../../components/toolbox/ToolTruth.astro';
+import ToolReference from '../../components/toolbox/ToolReference.astro';
 import TechnicalClarityOffer from '../../components/shared/TechnicalClarityOffer.astro';
 import ShareResultFoundation from '../../components/toolbox/ShareResultFoundation';
 import ToolWorkspaceTracker from '../../components/toolbox/lv3/ToolWorkspaceTracker';
@@ -327,6 +328,8 @@ const jsonLd = pageSchema({
               icon={tool.icon}
             />
           )}
+
+          <ToolReference slug={tool.slug} />
 
           {tool.status === 'active' && (
             <details class="tp-depth">

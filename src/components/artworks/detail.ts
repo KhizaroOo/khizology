@@ -35,6 +35,8 @@ function reset() { scale = 1; x = y = 0; render(); }
 opener.addEventListener('click', event => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
+  // The page shows a screen-size copy. Fullscreen loads the original from src.
+  image.removeAttribute('srcset');
   stage.append(image);
   viewer.showModal();
   reset();

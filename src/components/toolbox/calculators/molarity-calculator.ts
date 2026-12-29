@@ -8,7 +8,7 @@ export default {
   prompt:
     "What mass, concentration or stock volume matches the final solution?",
   hint: "Choose the unknown first. Use one concentration unit throughout. For dilution, expand assumptions to split the change into equal stages.",
-  core: 10,
+  core: 11,
   fields: [
     f("mode", "Solve for", 1, "", {
       choices: [

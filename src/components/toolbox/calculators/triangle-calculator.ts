@@ -15,7 +15,7 @@ const angle = (x: number, y: number, z: number) =>
 export default {
   prompt: "Which triangle fits your three measurements?",
   hint: "Each side is opposite its matching angle. Use one length unit throughout. Area uses that unit squared.",
-  core: 6,
+  core: 7,
   fields: [
     f("mode", "Known measurements", 1, "", {
       choices: [

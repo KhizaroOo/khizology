@@ -1126,7 +1126,16 @@ describe('Batch 10 reference cases',async()=>{
        assert.deepEqual(run({x1:4,y1:y2,x2:0,y2:0}).plots![0].points,[a,b]);
      }
      close(value(),.75);close(row('Straight distance'),5);close(value({mode:4}),1);close(value({mode:5}),1/12);
-     assert.match(run({x2:0}).action,/undefined/);assert.throws(()=>run({x2:0,y2:0}));break;
+     assert.match(run({x2:0}).action,/undefined/);assert.throws(()=>run({x2:0,y2:0}));
+     // Reverse calculations from a known rise or slope length, checked with a 1:12 ramp and a 30° right triangle.
+     close(row('Run',{mode:5,known:2}),12);close(row('Slope length',{mode:5,known:2}),Math.sqrt(145));
+     close(row('Rise',{mode:4,angle:30,known:3,incline:10}),5);close(row('Run',{mode:4,angle:30,known:3,incline:10}),Math.sqrt(75));
+     close(row('Run',{mode:3,grade:-8,known:2,drop:2}),25);close(row('Rise',{mode:3,grade:-8,known:2,drop:2}),-2);
+     close(row('Grade',{mode:2,run:3,rise:6}),200);close(row('One in (absolute)',{mode:3,grade:4}),25);
+     assert.throws(()=>run({mode:3,grade:0,known:2}),/no rise/);
+     assert.equal(detail('Ratio, rise to run'),'1:1.333');assert.equal(detail('Ratio, rise to run',{mode:2,run:3,rise:6}),'2:1');
+     assert.equal(detail('Ratio, rise to run',{mode:3,grade:0}),'Level');
+     assert.equal(detail('Fall per metre or foot',{mode:3,grade:-10}),'100 mm per m, 1.2 in per ft');break;
     case 'time-zone-converter':{
      const day=Date.UTC(2026,10,1)/86400000;
      assert.equal(detail('UTC',{day,clock:90}),'2026-11-01 05:30');
@@ -1156,4 +1165,22 @@ describe('Batch 10 reference cases',async()=>{
    }
   });
  }
+});
+
+describe('Inputs a chosen method needs',()=>{
+ // Usual values that people adjust only sometimes may stay in the panel.
+ const assumptions=['mortgage-affordability multiple','mortgage-affordability budget','raid groups','salary-increase weeks','salary-increase hours'];
+ it('stay outside the collapsed assumptions panel',async()=>{
+  const {readdirSync}=await import('node:fs');
+  const folder=new URL('../src/components/toolbox/calculators/',import.meta.url);
+  for(const file of readdirSync(folder).filter(name=>name.endsWith('-calculator.ts'))){
+   const spec:Calculator=(await import(new URL(file,folder).href)).default;
+   const defaults=Object.fromEntries(spec.fields.map(f=>[f.key,f.initial]));
+   for(const choice of spec.fields.slice(0,spec.core).filter(f=>f.choices)) for(const [option] of choice.choices!){
+    const values={...defaults,[choice.key]:option};
+    const hidden=spec.fields.slice(spec.core).filter(f=>f.visible&&!f.visible(defaults)&&f.visible(values)&&!assumptions.includes(file.replace('-calculator.ts',' ')+f.key));
+    assert.deepEqual(hidden.map(f=>f.key),[],`${file}: ${choice.label} ${option}`);
+   }
+  }
+ });
 });

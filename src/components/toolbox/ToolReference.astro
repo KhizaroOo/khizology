@@ -1,0 +1,108 @@
+---
+import { rates } from './calculators/canada-sales-tax-calculator';
+import { bands } from './calculators/btu-ac-size-calculator';
+
+interface Props { slug: string }
+const { slug } = Astro.props;
+
+const format = (value: number, digits = 2) => value.toLocaleString('en', { maximumFractionDigits: digits });
+const rate = (value: number) => (value ? `${format(value / 1000, 3)}%` : '—');
+
+interface Reference { id: string; title: string; intro: string; head: string[]; rows: string[][]; note?: string }
+
+// Tables are computed from the same data the calculators use, so the two cannot drift apart.
+const references: Record<string, () => Reference> = {
+  'slope-calculator': () => ({
+    id: 'slope-table',
+    title: 'Slope conversion table: ratio, percent and degrees',
+    intro: 'Ratios are written rise to run, so 1:12 means 1 up for every 12 across.',
+    head: ['Rise : run', 'Percent', 'Degrees', 'mm per metre', 'Inches per foot'],
+    rows: ([[1, 100], [1, 50], [1, 20], [1, 12], [1, 10], [1, 8], [1, 5], [1, 4], [1, 3], [1, 2], [1, 1.5], [1, 1], [2, 1]] as const)
+      .map(([rise, run]) => [
+        `${rise}:${run}`,
+        `${format(100 * rise / run)}%`,
+        `${format(Math.atan2(rise, run) * 180 / Math.PI)}°`,
+        format(1000 * rise / run, 0),
+        format(12 * rise / run),
+      ]),
+    note: 'These are shapes, not building rules. Check local requirements before you build a ramp, stair or drain.',
+  }),
+  'canada-sales-tax-calculator': () => ({
+    id: 'canada-rates',
+    title: 'GST, HST and PST rates by province and territory',
+    intro: 'General rates effective 1 April 2025, checked against the Canada Revenue Agency and the provinces on 29 December 2026.',
+    head: ['Province or territory', 'GST or HST', 'Provincial', 'Combined', 'CAD 100 becomes'],
+    rows: rates.map(([place, federal, regional]) => [
+      place,
+      `${rate(federal)} ${federal === 5000 ? 'GST' : 'HST'}`,
+      regional ? `${rate(regional)} ${place === 'Quebec' ? 'QST' : place === 'Manitoba' ? 'RST' : 'PST'}` : '—',
+      rate(federal + regional),
+      // Each tax is rounded to the cent on its own, as on a receipt.
+      (100 + Math.round(federal / 10) / 100 + Math.round(regional / 10) / 100).toFixed(2),
+    ]),
+    note: 'Some goods and services are exempt, zero-rated or taxed at another rate.',
+  }),
+  'btu-ac-size-calculator': () => ({
+    id: 'aircon-chart',
+    title: 'Aircon size chart by room area',
+    intro: 'Starting cooling capacity for one room with an 8 ft (2.4 m) ceiling, from the ENERGY STAR chart. Sun, people and kitchen use change it.',
+    head: ['Room area', 'In square metres', 'BTU/h', 'Cooling kW'],
+    rows: bands.map(([from, capacity], index) => {
+      const to = bands[index + 1]?.[0] ?? 2500;
+      return [
+        `${format(from)}–${format(to)} ft²`,
+        `${format(from * 0.09290304, 0)}–${format(to * 0.09290304, 0)} m²`,
+        format(capacity),
+        format(capacity * 0.00029307107, 1),
+      ];
+    }),
+  }),
+  'rest-vs-graphql-decision-lab': () => ({
+    id: 'rest-graphql-table',
+    title: 'REST vs GraphQL at a glance',
+    intro: 'Both can serve the same data. The difference is who decides the response shape and where the work moves.',
+    head: ['Question', 'REST', 'GraphQL'],
+    rows: [
+      ['Endpoints', 'One URL per resource', 'Usually one endpoint'],
+      ['Response shape', 'Set by the server', 'Chosen by each query'],
+      ['Caching', 'Standard HTTP caching for GET requests', 'Usually a client cache or persisted queries'],
+      ['Errors', 'HTTP status codes', 'An errors list that can sit beside partial data'],
+      ['Change over time', 'Often a new version', 'Add fields, deprecate old ones'],
+      ['Main risk', 'Too much or too little data per call', 'Costly nested queries and N+1 lookups'],
+      ['Often fits', 'Public APIs and simple resources', 'Many clients that need different fields'],
+    ],
+  }),
+};
+
+const reference = references[slug]?.();
+---
+{reference && (
+  <section class="tool-reference" id={reference.id} aria-labelledby={`${reference.id}-title`}>
+    <h2 id={`${reference.id}-title`}>{reference.title}</h2>
+    <p>{reference.intro}</p>
+    <div class="tool-reference-scroll" role="region" aria-labelledby={`${reference.id}-title`} tabindex="0">
+      <table>
+        <thead><tr>{reference.head.map(cell => <th scope="col">{cell}</th>)}</tr></thead>
+        <tbody>
+          {reference.rows.map(([first, ...cells]) => (
+            <tr><th scope="row">{first}</th>{cells.map(cell => <td>{cell}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    {reference.note && <p class="tool-reference-note">{reference.note}</p>}
+  </section>
+)}
+<style>
+  .tool-reference { margin: 1.25rem 0; padding: 1.1rem; border: 1px solid var(--k-border); border-radius: 1rem; background: var(--k-bg-card); color: var(--k-text); }
+  h2 { margin: 0 0 .5rem; font: 800 1.1rem/1.35 Poppins, sans-serif; }
+  p { margin: 0; color: var(--k-text-muted); font-size: .9rem; line-height: 1.6; }
+  .tool-reference-scroll { overflow-x: auto; margin-top: .9rem; }
+  .tool-reference-scroll:focus-visible { outline: 3px solid var(--k-accent); outline-offset: 3px; }
+  .tool-reference-note { margin-top: .8rem; font-size: .84rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
+  th, td { padding: .55rem .7rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--k-border); }
+  thead th { font: 700 .76rem/1.4 Poppins, sans-serif; color: var(--k-text-muted); }
+  tbody th { font-weight: 700; }
+  tbody tr:last-child > * { border-bottom: 0; }
+</style>

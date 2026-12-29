@@ -1,7 +1,7 @@
 import { field, type Calculator } from './measurement.ts';
 
 // Thousandths of a percent. CRA general rates effective 1 April 2025.
-const rates = [
+export const rates = [
   ['Alberta', 5000, 0], ['British Columbia', 5000, 7000], ['Manitoba', 5000, 7000],
   ['New Brunswick', 15000, 0], ['Newfoundland and Labrador', 15000, 0],
   ['Northwest Territories', 5000, 0], ['Nova Scotia', 14000, 0], ['Nunavut', 5000, 0],
@@ -15,11 +15,17 @@ export default {
   fields: [
     field('amount', 'Amount', 100, 'money', { zero: true, max: 10000000 }),
     field('province', 'Place of supply', 8, '', { zero: true, choices: rates.map(([name], i) => [i, name]) }),
-    field('included', 'Amount entered', 0, '', { zero: true, choices: [[0,'Before tax'],[1,'Tax included']] }),
+    field('included', 'Amount entered', 0, '', { zero: true, choices: [[0,'Before tax, add tax'],[1,'Tax included, work backwards']] }),
   ],
-  formula: 'Standard rates effective 1 April 2025, checked 17 December 2026. Reverse by dividing by one plus the combined rate. Round each tax separately and check adjacent cents for an exact match.',
+  formula: 'Standard rates effective 1 April 2025, checked 29 December 2026. Reverse by dividing by one plus the combined rate. Round each tax separately and check adjacent cents for an exact match.',
   limit: 'CAD only. Assumes one fully taxable purchase under general rates. Check place of supply, exemptions, special rates and invoice rounding with the relevant authority.',
   source: ['Canada Revenue Agency · GST, HST and provincial rates', 'https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html'],
+  references: [
+    ['British Columbia · PST', 'https://www2.gov.bc.ca/gov/content/taxes/sales-taxes/pst'],
+    ['Manitoba · Retail Sales Tax', 'https://www.gov.mb.ca/finance/taxation/taxes/retail.html'],
+    ['Saskatchewan · PST', 'https://www.saskatchewan.ca/business/taxes-licensing-and-reporting/provincial-taxes-policies-and-bulletins/provincial-sales-tax'],
+    ['Revenu Québec · GST and QST rates', 'https://www.revenuquebec.ca/en/businesses/consumption-taxes/gsthst-and-qst/basic-rules-for-applying-the-gsthst-and-qst/tables-of-gst-and-qst-rates/'],
+  ],
   calculate(v) {
     const [place, federal, regional] = rates[v.province];
     const cents = Math.round(v.amount * 100);

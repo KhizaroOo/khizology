@@ -62,6 +62,7 @@ export const GET: APIRoute = async ({ site }) => {
     link('Artooo — Original Art', hub('artooo')!.route, `Explore ${artworks.length} original artworks by ${SITE.artistName} in the public gallery.`),
   );
   lines.push('', '## Optional', '',
+    link('Changelog', '/changelog', 'Tools, calculators, artworks and fixes by release date.'),
     link('Privacy', '/privacy', 'How browser tools and optional analytics handle data.'),
     link('Drop a Vibe', '/drop-a-vibe', `Contact ${SITE.author}.`),
   );

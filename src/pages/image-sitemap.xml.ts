@@ -19,7 +19,6 @@ export const GET: APIRoute = ({ site }) => {
   const imageEntry = (artwork: typeof artworks[number]) => [
     '    <image:image>',
     `      <image:loc>${xml(absoluteUrl(`/images/artworks/${artwork.filename}`, context))}</image:loc>`,
-    `      <image:title>${xml(artwork.title)}</image:title>`,
     '    </image:image>',
   ].join('\n');
 

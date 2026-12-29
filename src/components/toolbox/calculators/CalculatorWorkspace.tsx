@@ -241,6 +241,7 @@ export default function CalculatorWorkspace({
       </label>
     );
   }
+  const settings = spec.fields.slice(spec.core).filter((f) => !f.visible || f.visible(values));
   const rows = result ? [result.headline, ...(result.summaryRows ?? []), ...result.rows] : [];
   const split = result?.split;
   const total = split?.parts.reduce((sum, [, value]) => sum + value, 0) ?? 0;
@@ -357,18 +358,17 @@ export default function CalculatorWorkspace({
               .filter((f) => !extended || f.key !== 'box')
               .map(renderField)}
           </div>
-          {spec.fields.length > spec.core && (
+          {settings.length > 0 && (
             <details className="calc-settings" open={snapshot ? true : undefined}>
               <summary>
                 Adjust estimate assumptions
                 <span className="calc-preview">
-                  {spec.fields
-                    .slice(spec.core)
+                  {settings
                     .map((f) => f.label)
                     .join(' · ')}
                 </span>
               </summary>
-              <div className="calc-fields">{spec.fields.slice(spec.core).map(renderField)}</div>
+              <div className="calc-fields">{settings.map(renderField)}</div>
             </details>
           )}
           {plan && <label className="calc-switch">

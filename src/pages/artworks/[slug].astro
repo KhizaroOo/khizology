@@ -25,13 +25,20 @@ const position = artworkPages.findIndex(page => page.path === path);
 const previous = artworkPages[(position + artworkPages.length - 1) % artworkPages.length];
 const next = artworkPages[(position + 1) % artworkPages.length];
 const canonical = absoluteUrl(path, context);
+// Phones and laptops get a screen-size copy; the viewer and the link still open the original.
+const screen = Math.round(art.width * Math.min(1, 1600 / Math.max(art.width, art.height)));
+const srcset = [previewSrcset(original), `${preview(original, true)} ${screen}w`].filter(Boolean).join(', ');
 const pin = 'https://www.pinterest.com/pin/create/button/?' + new URLSearchParams({
   url: canonical, media: absoluteUrl(original, context), description: title,
 });
 const jsonLd = pageSchema({
   path, name: title, description: caption, primaryImage: original,
   breadcrumbs: [{ name: 'Home', path: '/' }, ...crumbs],
-  extra: { mainEntity: {
+  extra: { primaryImageOfPage: {
+    '@type': 'ImageObject', url: absoluteUrl(original, context), contentUrl: absoluteUrl(original, context),
+    width: art.width, height: art.height, caption,
+    creator: { '@type': 'Person', name: art.artistName ?? SITE.author }, creditText: art.artistName ?? SITE.author,
+  }, mainEntity: {
     '@type': 'VisualArtwork',
     '@id': `${absoluteUrl('/artworks', context)}#art-${art.slug}`,
     url: absoluteUrl(path, context), name: art.title, description: caption,
@@ -55,7 +62,7 @@ const jsonLd = pageSchema({
     <div class="work">
       <figure>
         <a id="enlarge" href={img(original)} aria-haspopup="dialog">
-          <img id="original" src={img(original)} width={art.width} height={art.height} alt={imageAlt} fetchpriority="high" />
+          <img id="original" src={img(original)} srcset={srcset} sizes="(min-width: 900px) 55vw, 100vw" width={art.width} height={art.height} alt={imageAlt} fetchpriority="high" />
           <span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/></svg> Fullscreen</span>
         </a>
       </figure>
