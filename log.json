@@ -178,5 +178,10 @@
   "time": "2027-01-04T18:00:00Z",
   "tries": 1,
   "remoteId": "6b34247a929979eff77323ee"
+ },
+ "2027-01-05-linkedin": {
+  "status": "sending",
+  "time": "2027-01-05T13:30:00Z",
+  "tries": 1
  }
 }
