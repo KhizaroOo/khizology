@@ -94,5 +94,10 @@
   "time": "2027-01-01T15:15:00Z",
   "tries": 1,
   "remoteId": "6b342449ee76f8b08e274fa6"
+ },
+ "2027-01-01-pinterest-new": {
+  "status": "sending",
+  "time": "2027-01-01T16:00:00Z",
+  "tries": 1
  }
 }
