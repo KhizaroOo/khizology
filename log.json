@@ -162,8 +162,9 @@
   "remoteId": "6b34246e816c717eb750dae5"
  },
  "2027-01-04-linkedin-new": {
-  "status": "sending",
+  "status": "done",
   "time": "2027-01-04T13:30:00Z",
-  "tries": 1
+  "tries": 1,
+  "remoteId": "6b342472f825697b227157cf"
  }
 }
