@@ -392,22 +392,22 @@ export default function CorsDoctor() {
 
   return (
     <div style={{ background: 'var(--k-bg-card)', border: '1px solid var(--k-border)', borderRadius: '1rem', padding: '1.5rem' }}>
-      <label style={labelStyle}>Try a scenario</label>
+      <div style={labelStyle}>Try a scenario</div>
       <PresetBar presets={PRESETS} activeLabel={activePreset} onSelect={applyPreset} accent="#F7933C" />
 
       <h2 style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700, fontSize: '1.1rem', color: 'var(--k-text)', marginTop: '.5rem', marginBottom: '1rem' }}>
         Your request
       </h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
-        <div><label style={labelStyle}>Your page's origin</label><input style={inputStyle} value={pageOrigin} onChange={(e) => setPageOriginEdit(e.target.value)} /></div>
-        <div><label style={labelStyle}>Request URL</label><input style={inputStyle} value={requestUrl} onChange={(e) => setRequestUrlEdit(e.target.value)} /></div>
+        <div><label htmlFor="cors-origin" style={labelStyle}>Your page's origin</label><input id="cors-origin" style={inputStyle} value={pageOrigin} onChange={(e) => setPageOriginEdit(e.target.value)} /></div>
+        <div><label htmlFor="cors-url" style={labelStyle}>Request URL</label><input id="cors-url" style={inputStyle} value={requestUrl} onChange={(e) => setRequestUrlEdit(e.target.value)} /></div>
         <div>
-          <label style={labelStyle}>Method</label>
-          <select style={inputStyle} value={method} onChange={(e) => setMethodEdit(e.target.value)}>
+          <label htmlFor="cors-method" style={labelStyle}>Method</label>
+          <select id="cors-method" style={inputStyle} value={method} onChange={(e) => setMethodEdit(e.target.value)}>
             {['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
         </div>
-        <div><label style={labelStyle}>Custom headers (comma-separated)</label><input style={inputStyle} value={customHeaders} onChange={(e) => setCustomHeadersEdit(e.target.value)} placeholder="Authorization, X-Api-Key" /></div>
+        <div><label htmlFor="cors-headers" style={labelStyle}>Custom headers (comma-separated)</label><input id="cors-headers" style={inputStyle} value={customHeaders} onChange={(e) => setCustomHeadersEdit(e.target.value)} placeholder="Authorization, X-Api-Key" /></div>
       </div>
       <label style={{ display: 'flex', alignItems: 'center', gap: '.5rem', fontSize: '.85rem', fontWeight: 700, color: 'var(--k-text)', cursor: 'pointer', fontFamily: "'Poppins', sans-serif", marginBottom: '1.25rem' }}>
         <input type="checkbox" checked={withCredentials} onChange={(e) => setWithCredentialsEdit(e.target.checked)} style={{ accentColor: '#DF78A0', width: '16px', height: '16px' }} />
@@ -417,8 +417,8 @@ export default function CorsDoctor() {
       {method === 'POST' && (
         <AdvancedDisclosure summary="Advanced request options">
           <div>
-            <label style={labelStyle}>Content-Type</label>
-            <select style={inputStyle} value={contentType} onChange={(e) => setContentTypeEdit(e.target.value)}>
+            <label htmlFor="cors-content-type" style={labelStyle}>Content-Type</label>
+            <select id="cors-content-type" style={inputStyle} value={contentType} onChange={(e) => setContentTypeEdit(e.target.value)}>
               {['application/json', 'application/x-www-form-urlencoded', 'multipart/form-data', 'text/plain'].map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
@@ -429,29 +429,29 @@ export default function CorsDoctor() {
         What the server responded with
       </h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
-        <div><label style={labelStyle}>Access-Control-Allow-Origin</label><input style={inputStyle} value={allowOrigin} onChange={(e) => setAllowOriginEdit(e.target.value)} placeholder="e.g. https://myapp.com or *" /></div>
-        <div><label style={labelStyle}>Access-Control-Allow-Methods</label><input style={inputStyle} value={allowMethods} onChange={(e) => setAllowMethodsEdit(e.target.value)} /></div>
-        <div><label style={labelStyle}>Access-Control-Allow-Headers</label><input style={inputStyle} value={allowHeaders} onChange={(e) => setAllowHeadersEdit(e.target.value)} /></div>
+        <div><label htmlFor="cors-allow-origin" style={labelStyle}>Access-Control-Allow-Origin</label><input id="cors-allow-origin" style={inputStyle} value={allowOrigin} onChange={(e) => setAllowOriginEdit(e.target.value)} placeholder="e.g. https://myapp.com or *" /></div>
+        <div><label htmlFor="cors-allow-methods" style={labelStyle}>Access-Control-Allow-Methods</label><input id="cors-allow-methods" style={inputStyle} value={allowMethods} onChange={(e) => setAllowMethodsEdit(e.target.value)} /></div>
+        <div><label htmlFor="cors-allow-headers" style={labelStyle}>Access-Control-Allow-Headers</label><input id="cors-allow-headers" style={inputStyle} value={allowHeaders} onChange={(e) => setAllowHeadersEdit(e.target.value)} /></div>
       </div>
 
       <AdvancedDisclosure summary="Advanced response options">
         <div>
-          <label style={labelStyle}>Access-Control-Allow-Credentials</label>
-          <select style={inputStyle} value={allowCredentials ? 'true' : 'false'} onChange={(e) => setAllowCredentialsEdit(e.target.value === 'true')}>
+          <label htmlFor="cors-allow-credentials" style={labelStyle}>Access-Control-Allow-Credentials</label>
+          <select id="cors-allow-credentials" style={inputStyle} value={allowCredentials ? 'true' : 'false'} onChange={(e) => setAllowCredentialsEdit(e.target.value === 'true')}>
             <option value="false">not present / false</option>
             <option value="true">true</option>
           </select>
         </div>
       </AdvancedDisclosure>
 
-      <label style={{ ...labelStyle, marginTop: '.5rem' }}>Request flow</label>
+      <div style={{ ...labelStyle, marginTop: '.5rem' }}>Request flow</div>
       <VisualizationContainer minHeight={130}>
         <div style={{ display: 'flex', alignItems: 'center', minWidth: 'max-content', padding: '.25rem .5rem' }}>
           {flow.map((n, i) => (n.kind === 'box' ? <FlowBox key={i} label={n.label} sublabel={n.sublabel} tone={n.tone} /> : <FlowArrow key={i} label={n.label} />))}
         </div>
       </VisualizationContainer>
 
-      <label style={{ ...labelStyle, marginTop: '1.5rem' }}>Step-by-step (supporting detail)</label>
+      <div style={{ ...labelStyle, marginTop: '1.5rem' }}>Step-by-step (supporting detail)</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '.625rem', marginBottom: '1.25rem' }}>
         {result.steps.map((s, i) => (
           <Warning key={i} level={s.status === 'pass' ? 'good' : s.status === 'fail' ? 'danger' : 'info'} title={s.title}>

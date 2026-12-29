@@ -224,12 +224,13 @@ export default function DrawingGridMaker() {
   return (
     <div style={{ background: 'var(--k-bg-card)', border: '1px solid var(--k-border)', borderRadius: '1rem', padding: '1.5rem' }}>
       <div style={{ marginBottom: '1.25rem' }}>
-        <label style={LABEL_STYLE}>Reference image (optional)</label>
+        <label htmlFor="grid-reference-image" style={LABEL_STYLE}>Reference image (optional)</label>
         <p style={{ fontSize: '.85rem', color: 'var(--k-text-muted)', marginTop: 0, marginBottom: '.5rem', lineHeight: 1.5 }}>
           Upload a photo to grid it directly for copying — or leave this empty for a blank proportion grid.
         </p>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
           <input
+            id="grid-reference-image"
             type="file"
             accept="image/*"
             onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
@@ -273,8 +274,9 @@ export default function DrawingGridMaker() {
           </>
         )}
         <div>
-          <label style={LABEL_STYLE}>Line color</label>
+          <label htmlFor="grid-line-color" style={LABEL_STYLE}>Line color</label>
           <input
+            id="grid-line-color"
             type="color"
             value={lineColor}
             onChange={(e) => setLineColor(e.target.value)}
@@ -313,7 +315,7 @@ export default function DrawingGridMaker() {
             accent="#93B96A"
           />
           <div style={{ gridColumn: '1 / -1' }}>
-            <label style={LABEL_STYLE}>Focus (progressive reference)</label>
+            <div style={LABEL_STYLE}>Focus (progressive reference)</div>
             <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', marginTop: '.375rem' }}>
               {(['cell', 'row', 'column'] as const).map((mode) => (
                 <button

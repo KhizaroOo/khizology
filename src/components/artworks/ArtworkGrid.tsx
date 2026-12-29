@@ -16,14 +16,12 @@ interface Props {
 function ArtworkModal({
   artwork,
   detailLink,
-  base,
   onClose,
   related,
   onSelect,
 }: {
   artwork: Artwork;
   detailLink?: string;
-  base: string;
   onClose: () => void;
   related: Artwork[];
   onSelect: (artwork: Artwork) => void;
@@ -86,7 +84,7 @@ function ArtworkModal({
             <p>Image unavailable.</p>
             <button className="k-button k-button--secondary" onClick={() => setFailed(false)}>Retry image</button>
           </div> : <img key={artwork.slug} onError={() => setFailed(true)}
-            src={`${base}/images/artworks/${artwork.filename}`}
+            src={preview(`/images/artworks/${artwork.filename}`, true)}
             alt={artwork.alt}
             width={artwork.width}
             height={artwork.height}
@@ -271,7 +269,7 @@ export default function ArtworkGrid({ artworks, detailLinks, base, emptyStateTex
       )}
 
       {selected && (
-        <ArtworkModal detailLink={detailLinks?.[selected.slug]} artwork={selected} base={base} onClose={handleClose} related={related} onSelect={selectArtwork} />
+        <ArtworkModal detailLink={detailLinks?.[selected.slug]} artwork={selected} onClose={handleClose} related={related} onSelect={selectArtwork} />
       )}
 
       <style>{`

@@ -3,7 +3,7 @@ import { url } from '../../utils/url';
 ---
 <section id="analytics-consent" aria-labelledby="analytics-consent-title" hidden>
   <h2 id="analytics-consent-title">Help me understand what people use</h2>
-  <p>If you accept, optional analytics measures visits, public interactions and referrals from selected public websites to help us understand what people use. We may also send three validated public campaign labels. We exclude the rest of the page query, URL fragments and referring-page paths. Your tool inputs, files, JWTs, JSON and image uploads are never sent to analytics. <a href={url('/privacy')}>Privacy</a></p>
+  <p>If you accept, analytics counts visits, public actions and referrals from selected public websites. Your files and tool inputs are never sent. <a href={url('/privacy')}>Privacy details</a></p>
   <p id="analytics-unconfigured" hidden>Analytics is not configured yet. You can still save your preference.</p>
   <div class="consent-actions">
     <button type="button" id="analytics-accept" class="k-button k-button--secondary">Accept analytics</button>
@@ -42,6 +42,12 @@ import { url } from '../../utils/url';
   p { font-size:.875rem; line-height:1.5; margin:.5rem 0; }
   a { color:inherit; text-decoration:underline; }
   .consent-actions { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:.75rem; }
-  button { flex: 1 1 10rem; }
+  button { flex:1 1 8rem; }
+  @media(max-width:600px) {
+    #analytics-consent { bottom:.5rem; left:.5rem; right:.5rem; padding:.75rem; }
+    p { font-size:.8125rem; margin:.25rem 0; }
+    .consent-actions { flex-wrap:nowrap; gap:.5rem; margin-top:.5rem; }
+    button { flex-basis:0; min-width:0; padding-inline:.5rem; white-space:nowrap; }
+  }
   button:focus-visible, a:focus-visible { outline:3px solid var(--k-accent); outline-offset:3px; }
 </style>

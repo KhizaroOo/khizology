@@ -2,6 +2,7 @@ import { artworks, type Artwork } from './artworks';
 
 // Image observations for the selected works. Artist notes stay in the gallery registry.
 const captions = {
+  'the-silent-summit': 'Explore The Silent Summit by KhizoOo, a hand-drawn mountain sketch featuring rugged textures, earthy colours and a soft blue sky.',
   'portal-to-the-past': 'A pair of weathered green doors sits in a broken brick wall. A small dark latch joins the two doors against the yellow background.',
   'blooming-frog': 'A single red flower grows from the head of a green frog. Its tall stem rises between the eyes, above the frog’s wide, low pose.',
   'captured-mermaid': 'A mermaid curls inside a green glass bottle. Her tail reaches up toward the narrow neck, just below the cork.',

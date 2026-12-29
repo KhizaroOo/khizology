@@ -126,8 +126,14 @@ for (const artwork of featuredArtworks.slice(0, 8)) {
 }
 // All canonical identities and objective assets remain valid; related results are stable and unique.
 const { rankRelatedArtworks, artworkRelationshipReason } = load('src/utils/artworkRelations.ts');
-assert.equal(artworks.length, 170);
-assert.equal(artworks.filter(a => a.story && a.whatIWasThinking && a.behindTheSketch).length, 20, 'Artist-supplied batch retains all three fields');
+assert.equal(artworks.length, 171);
+const summit = artworks.find(a => a.slug === 'the-silent-summit');
+assert.ok(rankRelatedArtworks(summit, artworks).every(item => item.tags.includes('landscape')));
+assert.equal(summit.title, 'The Silent Summit');
+assert.match(summit.alt, /mountain peak/);
+assert.equal(summit.year, undefined, 'Publication is not a creation date');
+assert.equal(summit.instagramPublished, '2026-11-06');
+assert.equal(artworks.filter(a => a.story && a.whatIWasThinking && a.behindTheSketch).length, 21, 'Artist-supplied batch retains all three fields');
 assert.equal(artworks.find(a => a.slug === 'portal-to-the-past').story, 'I like old doors because they always make me think about the past. So many people may have used the same door before us.');
 assert.equal(artworks.find(a => a.slug === 'big-slave').whatIWasThinking, 'Power does not always mean freedom.');
 assert.equal(new Set(artworks.map(a => a.id)).size, artworks.length);
