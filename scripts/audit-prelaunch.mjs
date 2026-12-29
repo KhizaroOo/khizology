@@ -173,7 +173,10 @@ const toolRoutes = [...htmlByRoute.keys()].filter((route) => /^\/toolbox\/[^/]+\
 const familyRoutes = [...htmlByRoute.keys()].filter((route) => /^\/toolbox\/family\/[^/]+\/$/.test(route));
 const noteRoutes = [...htmlByRoute.keys()].filter((route) => /^\/notes\/[^/]+\/$/.test(route));
 const artworkRoutes = indexableRoutes.filter(route => /^\/artworks\/[^/]+\/$/.test(route));
-const expectedSitePages = walk(path.join(root, 'src/pages')).filter(file => file.endsWith('.astro') && !file.includes('[')).length + toolRoutes.length + familyRoutes.length + noteRoutes.length + artworkRoutes.length;
+const { templates, groups } = await import(`data:text/javascript,${encodeURIComponent(stripTypeScriptTypes(fs.readFileSync(path.join(root, 'src/print/model.ts'), 'utf8')))}`);
+const printRoutes = ['/print/', ...Object.keys(groups).map(id => `/print/category/${id}/`), ...templates.map(t => `/print/${t.id}/`)];
+for (const route of printRoutes) if (!indexableRoutes.includes(route)) errors.push(`Missing indexable Printooo route: ${route}`);
+const expectedSitePages = walk(path.join(root, 'src/pages')).filter(file => file.endsWith('.astro') && !file.includes('[')).length + toolRoutes.length + familyRoutes.length + noteRoutes.length + artworkRoutes.length + printRoutes.length;
 const expectedHtmlPages = expectedSitePages + 1;
 const notesIndexIsNoindex = noindexRoutes.includes('/notes/');
 const expectedSiteNoindexPages = 5 + Number(notesIndexIsNoindex);

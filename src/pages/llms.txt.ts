@@ -1,3 +1,4 @@
+import { templates, groups } from '../print/model';
 import type { APIRoute } from 'astro';
 import { SITE } from '../data/site';
 import { activeMonsters } from '../data/monsters';
@@ -41,6 +42,11 @@ export const GET: APIRoute = async ({ site }) => {
     ...activeMonsters.filter(monster => monster.id !== 'gameooo').map((monster) => hubLink(monster.id)),
   ];
 
+  if (hub('printooo')) lines.push(
+    '', '## Printooo — Printable paper', '',
+    ...Object.entries(groups).map(([id, name]) => link(name, '/print/category/' + id, templates.filter(t => t.group === id).map(t => t.name).join(', '))),
+    ...templates.map(t => link(t.name, '/print/' + t.id, t.tip)),
+  );
   if (hub('toolooo')) lines.push(
     '', '## Toolooo — Visual Browser Tools', '', hubLink('toolooo'),
     ...publicTools.map((tool) => link(tool.name, `/toolbox/${tool.slug}`, `${getFamilyById(tool.family)!.name} — ${tool.shortDescription}`)),

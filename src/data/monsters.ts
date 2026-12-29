@@ -11,7 +11,7 @@ export interface Monster {
   route: string;
   image: string;
   status: MonsterStatus;
-  role?: 'FEEL' | 'USE' | 'UNDERSTAND' | 'PLAY';
+  role?: 'FEEL' | 'USE' | 'UNDERSTAND' | 'PLAY' | 'PRINT';
   tagline: string;
 }
 
@@ -76,18 +76,18 @@ export const monsters: Monster[] = [
     tagline: 'Play. Think. Challenge.',
   },
   {
-    id: 'future-5',
-    name: '???ooo',
-    module: 'Unknown',
-    description:
-      'A mystery still taking shape in the Khizooology lab.',
-    color: '#E38D7C',
-    colorLight: '#FED7AA',
+    id: 'printooo',
+    name: 'Printooo',
+    module: 'Print',
+    description: 'Customize printable paper, calendars and worksheets. Save sheets and combine them into a PDF.',
+    color: '#E58D79',
+    colorLight: '#FFCEC2',
     textColor: '#2A3439',
-    route: '/future-monsters',
-    image: '/images/Monsters/ff-04.png',
-    status: 'coming-soon',
-    tagline: 'Still forming.',
+    route: '/print',
+    image: '/images/Monsters/printooo.webp',
+    status: 'active',
+    role: 'PRINT',
+    tagline: 'Design it. Print it. Use it.',
   },
   {
     id: 'future-2',

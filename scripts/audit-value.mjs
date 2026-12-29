@@ -43,12 +43,13 @@ assert.equal(activeMonsterRoles.get('artooo'), 'FEEL', 'Artooo must retain the F
 assert.equal(activeMonsterRoles.get('toolooo'), 'USE', 'Toolooo must retain the USE role');
 assert.equal(activeMonsterRoles.get('infooo'), 'UNDERSTAND', 'Infooo must retain the UNDERSTAND role');
 const activeMonsters = monsterRegistry.monsters.filter((monster) => monster.status === 'active');
-assert.deepEqual(activeMonsters.map(monster => monster.id), ['artooo', 'toolooo', 'infooo', 'gameooo'], 'Keep the four approved monster identities');
-const retainedMystery = monsterRegistry.getMonsterById('future-5');
-assert.equal(retainedMystery?.status, 'coming-soon', 'The retained mascot must remain locked');
-assert.equal(retainedMystery?.image, '/images/Monsters/ff-04.png', 'Preserve the original mascot asset');
-assert.equal(retainedMystery?.color, '#E38D7C', 'Preserve the original mascot color');
-assert.ok(fs.existsSync(path.join(root, 'public', retainedMystery.image)), 'The retained mascot must exist');
+assert.deepEqual(activeMonsters.map(monster => monster.id), ['artooo', 'toolooo', 'infooo', 'gameooo', 'printooo'], 'Keep the five monster identities');
+const printooo = monsterRegistry.getMonsterById('printooo');
+assert.equal(printooo.image, '/images/Monsters/printooo.webp');
+assert.equal(printooo.color, '#E58D79', 'Preserve the original mascot color');
+assert.ok(fs.existsSync(path.join(root, 'public', printooo.image)));
+assert.ok(fs.existsSync(path.join(root, 'public/images/Monsters/ff-04.png')), 'Preserve the original mascot source');
+assert.ok(!monsterRegistry.getMonsterById('future-5'), 'Printooo must not also appear as a mystery');
 assert.equal(new Set(monsterRegistry.monsters.map(monster => monster.id)).size, monsterRegistry.monsters.length, 'All monster IDs must be unique');
 assert.equal(new Set(activeMonsters.map((monster) => monster.id)).size, activeMonsters.length, 'Active monsters must have unique canonical IDs');
 assert.equal(new Set(activeMonsters.map((monster) => monster.route)).size, activeMonsters.length, 'Active monsters must have unique public routes');
@@ -317,6 +318,7 @@ for (const monster of activeMonsters) {
   const routeDirectory = monster.route === '/' ? dist : path.join(dist, monster.route.slice(1));
   assert.ok(fs.existsSync(path.join(routeDirectory, 'index.html')), `${monster.id}: active monster needs a generated public route`);
 }
+assert.equal(activeMonsterRoles.get('printooo'), 'PRINT');
 const gamesHtml = fs.readFileSync(path.join(dist, 'games/index.html'), 'utf8');
 assert.equal(activeMonsterRoles.get('gameooo'), 'PLAY');
 assert.match(gamesHtml, /<meta[^>]*name="robots"[^>]*noindex/i);

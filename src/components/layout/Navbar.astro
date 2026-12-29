@@ -7,12 +7,14 @@ import { SITE } from '../../data/site';
 import { getMonsterById } from '../../data/monsters';
 
 const games = getMonsterById('gameooo')!;
+const paper = getMonsterById('printooo')!;
 const navLinks = [
   { label: 'Home', href: url('/') },
   { label: 'Artworks', href: url('/artworks'), accent: '#F5CF5C' },
   { label: 'Toolbox', href: url('/toolbox'), accent: '#F7933C' },
   { label: 'Infooo', href: url('/infooo'), accent: '#5CCFAF' },
   { label: games.module, href: url(games.route), accent: games.color },
+  { label: paper.module, href: url(paper.route), accent: paper.color },
 ];
 
 const currentPath = Astro.url.pathname;

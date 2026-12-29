@@ -1,0 +1,209 @@
+// Run with Playwright installed in a QA workspace and an Astro preview server.
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const require = createRequire(import.meta.url);
+const pw = require(process.env.PLAYWRIGHT_PATH || "playwright");
+const home = process.env.PRINT_URL || "http://localhost:4398/print/";
+for (const engine of (process.env.ENGINES || "chromium firefox webkit").split(
+  " ",
+)) {
+  const b = await pw[engine].launch();
+  try {
+    const p = await b.newPage({
+      viewport: { width: 375, height: 820 },
+      hasTouch: true,
+      reducedMotion: "reduce",
+    });
+    p.setDefaultTimeout(12000);
+    const errors = [],
+      leaks = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    p.on("request", (r) => {
+      if ((r.url() + r.postData()).includes("PrivateTest"))
+        leaks.push(r.method());
+    });
+    const open = async (id = "") => {
+      await p.goto(home + (id ? id + "/" : ""), {
+        waitUntil: "domcontentloaded",
+      });
+      if (id) {
+        await p.locator(".desk").scrollIntoViewIfNeeded();
+        await p
+          .locator(".printooo astro-island:not([ssr])")
+          .waitFor({ state: "attached" });
+      }
+    };
+    const click = (name) =>
+      p
+        .getByRole("button", {
+          name: name === "Add to PDF pack" ? /Add to PDF pack/ : name,
+          exact: true,
+        })
+        .first()
+        .click();
+    const save = async (name, file) => {
+      const [download] = await Promise.all([
+        p.waitForEvent("download"),
+        click(name),
+      ]);
+      await download.saveAs(join(tmpdir(), file));
+    };
+    await open();
+    await p
+      .getByRole("button", { name: "Decline", exact: true })
+      .click({ timeout: 3500 })
+      .catch(() => {});
+    const ids = await p
+      .locator(".sheet")
+      .evaluateAll((nodes) => nodes.map((n) => n.dataset.id));
+    assert.equal(ids.length, 101);
+    await p.waitForTimeout(600);
+    await p.getByRole("searchbox").last().fill("polar");
+    await p.waitForTimeout(500);
+    assert.equal(await p.locator(".sheet:visible").count(), 1);
+    await p.getByRole("searchbox").last().fill("music guitar");
+    assert.equal(await p.locator(".sheet:visible").count(), 2);
+    await click("Reset filters");
+    await p.locator(".categories summary").click();
+    assert.equal(await p.locator(".categories nav a").count(), 15);
+    await p.locator(".filters select").selectOption({ label: "Play" });
+    assert.equal(await p.locator(".sheet:visible").count(), 8);
+    await open("graph-paper");
+    await p.waitForTimeout(800);
+    await p.emulateMedia({ colorScheme: "dark" });
+    await p.keyboard.press("Tab");
+    await p.locator(".fields input[type=number]").first().fill("0");
+    await p.locator(".desk [role=alert]").waitFor();
+    await click("Reset");
+    await p.emulateMedia({ colorScheme: "light" });
+    for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
+      await p.setViewportSize({ width, height: 850 });
+      const over = await p.evaluate(
+        () => document.documentElement.scrollWidth - innerWidth,
+      );
+      assert(over <= 1, engine + " overflow at " + width);
+    }
+    await p.getByText("Appearance and text", { exact: true }).first().click();
+    await p.locator(".fields input[maxlength]").first().fill("PrivateTest");
+    await p.getByRole("button", { name: "Save for later" }).tap();
+    await click("Add to PDF pack");
+    await click("Undo");
+    await click("Redo");
+    await p.reload();
+    await p.getByText(/My saved sheets \(1\)/).click();
+    await click("Reopen");
+    assert((await p.locator(".stage").innerText()).includes("PrivateTest"));
+    if (engine === "chromium") {
+      await click("More options");
+      await save("Download settings", "printooo-test.json");
+      await click("Reset");
+      await p
+        .locator(".printooo input[type=file]")
+        .setInputFiles(join(tmpdir(), "printooo-test.json"));
+      await p.locator(".stage").getByText("PrivateTest").waitFor();
+      await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+      await click("Share settings");
+      const href = await p.evaluate(() => navigator.clipboard.readText());
+      assert(href.includes("#setup=") && !href.includes("PrivateTest"));
+    }
+    await click("Reset");
+    await save("Download PDF", engine + ".pdf");
+    if (engine !== "chromium") await click("More options");
+    await save("SVG", engine + ".svg");
+    await save("PNG", engine + ".png");
+    const png = readFileSync(join(tmpdir(), engine + ".png"));
+    assert.equal(png.readUInt32BE(16), 2480);
+    assert.equal(png.readUInt32BE(20), 3508);
+    const phys = png.indexOf("pHYs");
+    assert(phys > 0);
+    assert.equal(png.readUInt32BE(phys + 4), 11811);
+    assert.equal(png.readUInt32BE(phys + 8), 11811);
+    await p.locator(".fields select").first().selectOption("Letter");
+    await click("Add to PDF pack");
+    await p.getByText(/My PDF pack · 2/).click();
+    await click("Preview pack");
+    await click("Next");
+    await p.getByText(/2 of 2/).waitFor();
+    await save("Download pack PDF", engine + "pack.pdf");
+    if (engine === "chromium") {
+      await p.pdf({
+        path: join(tmpdir(), "browserprint.pdf"),
+        preferCSSPageSize: true,
+      });
+      await p.setViewportSize({ width: 320, height: 800 });
+      for (const id of ids) {
+        await open(id);
+        await p.locator(".stage svg").waitFor();
+        if (process.env.PROOF) {
+          await save("Download PDF", "print-v2/" + id + ".pdf");
+          await p
+            .locator(".stage")
+            .screenshot({ path: join(tmpdir(), "print-v2/" + id + ".png") });
+        }
+        await p.waitForTimeout(120);
+        if (
+          await p.evaluate(
+            () => document.documentElement.scrollWidth > innerWidth + 1,
+          )
+        )
+          assert.fail("overflow " + id);
+        if (id === "urdu-handwriting-practice")
+          await save("Download PDF", "urdu.pdf");
+      }
+    }
+    await open("dot-grid-paper");
+    await p.locator(".stage svg path").waitFor();
+    assert.equal(await p.locator(".stage svg path").count(), 1);
+    // Rasterize the downloaded SVG at 5 px/mm to catch missing round-capped dots.
+    const dots = await p.locator(".stage svg").evaluate(async (svg) => {
+      const img = new Image();
+      img.src =
+        "data:image/svg+xml;charset=utf-8," +
+        encodeURIComponent(new XMLSerializer().serializeToString(svg));
+      await img.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = 1050;
+      canvas.height = 1485;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, 1050, 1485);
+      return [
+        ctx.getImageData(60, 60, 1, 1).data[0],
+        ctx.getImageData(70, 70, 1, 1).data[0],
+      ];
+    });
+    assert(dots[0] < 200 && dots[1] === 255, engine + " dot contrast " + dots);
+    await p.getByRole("region", { name: "Sheet preview" }).focus();
+    await p.keyboard.press("ArrowDown");
+    await p.setViewportSize({ width: 768, height: 1024 });
+    await p.evaluate(() => (document.documentElement.style.zoom = "200%"));
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+      engine + " 200% overflow",
+    );
+    await p.evaluate(() => (document.documentElement.style.zoom = ""));
+    await p.getByLabel("Preview zoom").selectOption("100");
+    await p.waitForFunction(
+      () => document.querySelector(".stage .paper")?.style.width === "100%",
+    );
+    const originalWidth = await p
+      .locator(".stage .paper")
+      .evaluate((s) => s.clientWidth);
+    await click("Zoom in");
+    await p.waitForFunction(
+      (width) => document.querySelector(".stage .paper").clientWidth > width,
+      originalWidth,
+    );
+    assert.equal(await p.locator(".stage svg").getAttribute("width"), "210mm");
+    await p.getByLabel("Preview zoom").selectOption("0");
+    assert.deepEqual(errors, []);
+    assert.deepEqual(leaks, []);
+    console.log(engine, "passed");
+  } finally {
+    await b.close();
+  }
+}
