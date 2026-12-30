@@ -994,6 +994,10 @@ export function habitLayout(c: Config, W: number, H: number) {
   const blocks = Math.min(3, Math.ceil((days * 4) / (W * 0.76)));
   return { days, blocks, height: (H - 12 - (blocks - 1) * 5) / blocks };
 }
+export function isHexColor(value: string) {
+  return /^#[a-f0-9]{6}$/i.test(value);
+}
+
 export function validate(c: Config) {
   if (!c || !find(c.id) || c.version !== 1)
     return "Unsupported sheet version or template.";
@@ -1009,7 +1013,7 @@ export function validate(c: Config) {
     return "Incomplete settings.";
   if (
     (!Object.hasOwn(sizes, c.size) && c.size !== "Custom") ||
-    ![c.ink, c.paper].every((v) => /^#[a-f0-9]{6}$/i.test(v)) ||
+    ![c.ink, c.paper].every(isHexColor) ||
     !["solid", "dashed", "dotted"].includes(c.style)
   )
     return "Check paper, colors and line style.";

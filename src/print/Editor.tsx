@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import {
   alphabet,
   months,
+  isHexColor,
   defaults,
   dimensions,
   find,
@@ -21,6 +22,50 @@ import {
 } from "./storage.ts";
 import { svg } from "./draw.ts";
 import { url } from "../utils/url";
+
+const inkColors = {
+  Black: "#000000", Charcoal: "#303547", Gray: "#9198a7",
+  Navy: "#203b72", Blue: "#426894", Green: "#40836e",
+  Ochre: "#a25f09", Coral: "#bd5042", Berry: "#a53269", Violet: "#7549ac",
+};
+
+function CustomInk({ ink, apply }: { ink: string; apply: (ink: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <div className="custom-ink">
+      <label>
+        <span style={{ backgroundColor: ink }} />
+        Pick color
+        <input
+          aria-label="Choose custom ink"
+          type="color"
+          value={ink}
+          onChange={(e) => apply(e.target.value)}
+        />
+      </label>
+      <input
+        aria-label="Ink HEX"
+        title="Six hexadecimal digits, for example #426894"
+        onFocus={(e) => e.currentTarget.select()}
+        placeholder="#RRGGBB"
+        spellCheck={false}
+        value={draft ?? ink.toUpperCase()}
+        aria-invalid={draft !== null}
+        onBlur={() => setDraft(null)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape" || e.key === "Enter") e.currentTarget.blur();
+        }}
+        onChange={(e) => {
+          const raw = e.target.value.trim();
+          const hex = raw.startsWith("#") ? raw : "#" + raw;
+          if (!isHexColor(hex)) return setDraft(raw);
+          setDraft(null);
+          if (hex.toLowerCase() !== ink.toLowerCase()) apply(hex.toLowerCase());
+        }}
+      />
+    </div>
+  );
+}
 
 function download(blob: Blob, name: string) {
   const a = document.createElement("a");
@@ -482,22 +527,29 @@ export default function Editor({ id, mascot }: { id: string; mascot: string }) {
                 </button>
               ))}
             </div>
-            <strong>Ink color</strong>
-            <div className="row palette">
-              {["#426894", "#303547", "#9198a7", "#40836e", "#bd5042"].map(
-                (ink, i) => (
-                  <button
-                    key={ink}
-                    aria-label={
-                      ["Blue", "Charcoal", "Gray", "Green", "Coral"][i]
-                    }
-                    aria-pressed={ink === c.ink}
-                    style={{ background: ink }}
-                    onClick={() => change({ ink })}
-                  />
-                ),
-              )}
+            <div className="ink-heading">
+              <strong>Ink color</strong>
+              <span aria-live="polite">
+                {
+                  Object.entries(inkColors).find(([, hex]) => hex === c.ink.toLowerCase())?.[0] ?? "Custom"}
+              </span>
             </div>
+            <div className="palette" role="group" aria-label="Ink presets">
+              {Object.entries(inkColors).map(([name, ink]) => (
+                <button
+                  type="button"
+                  key={ink}
+                  title={name}
+                  aria-label={name}
+                  aria-pressed={ink === c.ink.toLowerCase()}
+                  onClick={() => change({ ink })}
+                >
+                  <span style={{ backgroundColor: ink }} />
+                </button>
+              ))}
+            </div>
+            <CustomInk ink={c.ink} apply={(ink) => change({ ink })} />
+            {c.economy && <small>Save ink prints in gray. Turn it off in Appearance and text to use this color.</small>}
             <details>
               <summary>Margins and binding</summary>
               <div className="fields">
@@ -560,14 +612,6 @@ export default function Editor({ id, mascot }: { id: string; mascot: string }) {
             <details>
               <summary>Appearance and text</summary>
               <div className="fields">
-                <label>
-                  Ink
-                  <input
-                    type="color"
-                    value={c.ink}
-                    onChange={(e) => change({ ink: e.target.value })}
-                  />
-                </label>
                 {toggle("economy", "Save ink")}
                 <label>
                   Background

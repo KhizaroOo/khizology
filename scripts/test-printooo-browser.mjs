@@ -73,19 +73,35 @@ for (const engine of (process.env.ENGINES || "chromium firefox webkit").split(
     assert.equal(await p.locator(".sheet:visible").count(), 8);
     await open("graph-paper");
     await p.waitForTimeout(800);
+    await click("More settings ⌄");
+    const hex = p.getByLabel("Ink HEX");
+    assert.equal(await p.locator(".palette button").count(), 10);
+    await click("Violet");
+    assert.equal(await hex.inputValue(), "#7549AC");
+    await hex.fill("123abc");
+    await hex.press("Enter");
+    assert.equal(await hex.inputValue(), "#123ABC");
+    await hex.fill("#zzz");
+    await hex.press("Tab");
+    assert.equal(await hex.inputValue(), "#123ABC");
+    await click("Undo");
+    assert.equal(await hex.inputValue(), "#7549AC");
+    await click("Redo");
+    assert.equal(await hex.inputValue(), "#123ABC");
     await p.emulateMedia({ colorScheme: "dark" });
     await p.keyboard.press("Tab");
     await p.locator(".fields input[type=number]").first().fill("0");
     await p.locator(".desk [role=alert]").waitFor();
     await click("Reset");
     await p.emulateMedia({ colorScheme: "light" });
-    for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
+    for (const width of [320, 375, 390, 430, 768, 820, 960, 961, 1024, 1280, 1440, 1920]) {
       await p.setViewportSize({ width, height: 850 });
       const over = await p.evaluate(
         () => document.documentElement.scrollWidth - innerWidth,
       );
       assert(over <= 1, engine + " overflow at " + width);
     }
+    await hex.fill("#123abc");
     await p.getByText("Appearance and text", { exact: true }).first().click();
     await p.locator(".fields input[maxlength]").first().fill("PrivateTest");
     await p.getByRole("button", { name: "Save for later" }).tap();
@@ -95,6 +111,7 @@ for (const engine of (process.env.ENGINES || "chromium firefox webkit").split(
     await p.reload();
     await p.getByText(/My saved sheets \(1\)/).click();
     await click("Reopen");
+    assert.equal(await hex.inputValue(), "#123ABC");
     assert((await p.locator(".stage").innerText()).includes("PrivateTest"));
     if (engine === "chromium") {
       await click("More options");
@@ -110,9 +127,14 @@ for (const engine of (process.env.ENGINES || "chromium firefox webkit").split(
       assert(href.includes("#setup=") && !href.includes("PrivateTest"));
     }
     await click("Reset");
+    assert.equal(await hex.inputValue(), "#426894");
+    await hex.fill("#123abc");
     await save("Download PDF", engine + ".pdf");
     if (engine !== "chromium") await click("More options");
     await save("SVG", engine + ".svg");
+    // Default 85% opacity blends the ink with white paper.
+    assert.match(await p.locator(".stage").innerHTML(), /#3658c6/i);
+    assert.match(readFileSync(join(tmpdir(), engine + ".svg"), "utf8"), /#3658c6/i);
     await save("PNG", engine + ".png");
     const png = readFileSync(join(tmpdir(), engine + ".png"));
     assert.equal(png.readUInt32BE(16), 2480);
