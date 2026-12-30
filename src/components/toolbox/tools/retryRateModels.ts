@@ -5,26 +5,39 @@ export interface RetryTick { original: number; retry: number; total: number; }
 const TICKS = 24;
 // Educational bands, based on modeled headroom rather than a production safety limit.
 export const RETRY_PRESSURE_THRESHOLDS = { near: 0.9, severe: 1.25 } as const;
-const random = (seed: number) => { const x = Math.sin(seed * 12.9898) * 43758.5453; return x - Math.floor(x); };
-export function retryDelay(attempt: number, input: RetryInputs, seed: number): number {
-  if (input.strategy === 'immediate') return 0;
-  const base = input.strategy === 'fixed' ? input.initialDelay : Math.min(input.maxDelay, input.initialDelay * input.multiplier ** (attempt - 1));
-  return Math.max(0, input.jitter ? Math.round(base * (0.35 + random(seed) * 0.65)) : Math.round(base));
+// A uniform wait from 35% to 100% of the base rounds into one-second
+// buckets. The two end buckets can cover less than a full second.
+function retryDelays(attempt: number, input: RetryInputs) {
+  const base = input.strategy === 'immediate' ? 0 : input.strategy === 'fixed' ? input.initialDelay
+    : Math.min(input.maxDelay, input.initialDelay * input.multiplier ** (attempt - 1));
+  if (!input.jitter || !base) return [{ delay: Math.round(base), share: 1 }];
+  const low = base * 0.35;
+  const delays = [];
+  for (let delay = Math.round(low); delay <= Math.round(base); delay++) {
+    const width = Math.min(base, delay + .5) - Math.max(low, delay - .5);
+    if (width > 0) delays.push({ delay, share: width / (base - low) });
+  }
+  return delays;
 }
 export function simulateRetry(input: RetryInputs) {
   const ticks: RetryTick[] = Array.from({ length: TICKS }, () => ({ original: input.originalRps, retry: 0, total: input.originalRps }));
   let budget = input.originalRps * TICKS * input.retryBudgetPercent / 100;
   if (input.errorKind === 'transient') {
-    for (let origin = 0; origin < input.failureDuration; origin++) {
-      let at = origin;
-      for (let attempt = 1; attempt < input.maxAttempts; attempt++) {
-        const planned = input.originalRps * (input.failureRate / 100) ** attempt;
-        if (planned < .1 || at >= input.failureDuration || budget <= 0) break;
-        at += retryDelay(attempt, input, origin * 19 + attempt);
-        if (at >= TICKS) break;
-        const sent = Math.min(planned, budget);
-        ticks[at].retry += sent;
-        budget -= sent;
+    const delays = Array.from({ length: input.maxAttempts - 1 }, (_, i) => retryDelays(i + 1, input));
+    const due = ticks.map(() => Array<number>(input.maxAttempts).fill(0));
+    // Spend the shared budget when retries arrive, not when scheduled.
+    // Process attempts in order so a zero-second wait stays in this bucket.
+    for (let at = 0; at < TICKS && budget > 0; at++) {
+      for (let attempt = 0; attempt < input.maxAttempts; attempt++) {
+        const sent = attempt === 0 ? input.originalRps : Math.min(due[at][attempt], budget);
+        if (attempt > 0) {
+          ticks[at].retry += sent;
+          budget -= sent;
+        }
+        if (!sent || at >= input.failureDuration || !delays[attempt]) continue;
+        for (const { delay, share } of delays[attempt]) {
+          if (at + delay < TICKS) due[at + delay][attempt + 1] += sent * (input.failureRate / 100) * share;
+        }
       }
     }
   }

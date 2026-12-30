@@ -77,6 +77,14 @@ for (const name of ['RetryStormSimulator', 'RateLimitPlayground']) {
   };
   compare();
   const presets = f.find(n => isComponent(n, 'PresetBar')).props.presets;
+  if (retry) {
+    f.action(f.find(n => n.type === 'button' && n.props.children === 'Exponential'), 'onClick');
+    assert.match(result().why, /259 req\/s/);
+    f.action(f.find(n => n.type === 'input' && n.props.type === 'checkbox'), 'onChange', { target: { checked: true } });
+    assert.ok(!withinDepth(f, f.find(n => n.type === 'p' && String(n.props.children).includes('The peak can rise'))));
+    assert.match(result().why, /276 req\/s/);
+    assert.match(f.find(n => isComponent(n, 'ShareResultFoundation')).props.result.summary, /exponential \+ jitter.*276 req\/s/);
+  }
   for (const preset of presets) {
     f.action(f.find(n => isComponent(n, 'PresetBar')), 'onSelect', preset.values, preset.label);
     for (const [key, value] of Object.entries(preset.values)) assert.equal(f.input()[key], value, 'Preset semantics retained');
