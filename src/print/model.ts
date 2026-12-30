@@ -123,12 +123,12 @@ export const templates = [
   family(
     "planning",
     "Daily Planner",
-    "Block out appointments by hour. Reserve an empty slot after lunch for unexpected work.",
+    "Block out appointments by hour. Keep a slot free for unexpected work. Add a date, or leave it blank.",
   ),
   family(
     "planning",
     "Weekly Planner",
-    "Assign one priority to each day. Start on Sunday for a family schedule or Monday for a work week.",
+    "Assign one priority to each day. Start on Sunday or Monday. Add dates for any week, or leave it blank.",
   ),
   family(
     "planning",
@@ -944,7 +944,8 @@ export const find = (id: string) => templates.find((t) => t.id === id)!;
 export function defaults(id: string) {
   const now = new Date();
   return {
-    version: 1,
+    version: 2,
+    date: "",
     id,
     size: "A4",
     width: 210,
@@ -998,8 +999,39 @@ export function isHexColor(value: string) {
   return /^#[a-f0-9]{6}$/i.test(value);
 }
 
+export function localDay(now = new Date()) {
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()))
+    .toISOString().slice(0, 10);
+}
+
+export function validDay(day: string) {
+  if (!/^(19|20|21)\d{2}-\d{2}-\d{2}$/.test(day)) return false;
+  const date = new Date(day);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day;
+}
+
+export function shiftDay(day: string, offset: number) {
+  const date = new Date(day);
+  date.setUTCDate(date.getUTCDate() + offset);
+  return date.toISOString().slice(0, 10);
+}
+
+export function weekStart(day: string, monday: boolean) {
+  return shiftDay(day, -((new Date(day).getUTCDay() + 7 - Number(monday)) % 7));
+}
+
+export function plannerHeading(c: Config) {
+  const weekly = c.id === "weekly-planner";
+  const date = new Date(weekly ? weekStart(c.date, c.monday) : c.date);
+  const text = date.toLocaleDateString("en-GB", {
+    timeZone: "UTC", weekday: weekly ? undefined : "long",
+    day: "numeric", month: weekly ? "short" : "long", year: "numeric",
+  });
+  return weekly ? "Week of " + text : text.replace(",", "");
+}
+
 export function validate(c: Config) {
-  if (!c || !find(c.id) || c.version !== 1)
+  if (!c || !find(c.id) || c.version !== 2)
     return "Unsupported sheet version or template.";
   const d = defaults(c.id);
   if (
@@ -1011,6 +1043,8 @@ export function validate(c: Config) {
     )
   )
     return "Incomplete settings.";
+  if (c.date && (!["weekly-planner", "daily-planner"].includes(c.id) || !validDay(c.date)))
+    return "Choose a valid planner date from 1900 to 2199.";
   if (
     (!Object.hasOwn(sizes, c.size) && c.size !== "Custom") ||
     ![c.ink, c.paper].every(isHexColor) ||
@@ -1102,7 +1136,11 @@ export function validate(c: Config) {
 }
 export function restore(value: unknown) {
   const c = value as Config;
-  const result = c?.version === 0 ? { ...defaults(c.id), ...c, version: 1 } : c;
+  const legacy = c?.version === 0 || c?.version === 1;
+  if (legacy && Object.hasOwn(c, "date")) throw Error("Invalid legacy settings.");
+  const result = legacy
+    ? { ...(c.version === 0 ? defaults(c.id) : {}), ...c, date: "", version: 2 }
+    : c;
   const error = validate(result);
   if (error) throw Error(error);
   return result;

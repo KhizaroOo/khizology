@@ -440,6 +440,21 @@ body:has(.printooo) {
   & .fields label:has(input[type="checkbox"]) {
     grid-column: 1/-1;
   }
+  & .planner-dates label {
+    grid-column: 1 / -1;
+  }
+  & .planner-dates label:has(input[type="checkbox"]) {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+  }
+  & .planner-dates :is(button, input[type="date"]) {
+    min-height: 44px;
+    min-width: 0;
+    padding-inline: 6px;
+    white-space: normal;
+  }
   & .ink-heading {
     display: flex;
     align-items: baseline;

@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import {
   templates,
   defaults,
+  localDay,
+  shiftDay,
+  plannerHeading,
   calendar,
   dimensions,
   validate,
@@ -21,7 +24,42 @@ assert.deepEqual(calendar(2100, 2, false), { days: 28, offset: 1 });
 const base = defaults("graph-paper");
 assert.equal(dimensions({ ...base, binding: 6 }).W, 180);
 assert.equal(dimensions({ ...base, landscape: true }).w, 297);
-assert.equal(restore({ ...base, version: 0 }).version, 1);
+const { date: omitted, ...legacy } = base;
+for (const version of [0, 1]) {
+  assert.deepEqual(restore({ ...legacy, version }), base);
+  assert.throws(() => restore({ ...legacy, version, date: "2027-01-01" }));
+}
+assert.throws(() => restore({ ...legacy, version: 1, size: undefined }));
+assert.throws(() => restore({ ...base, version: 3 }));
+assert.throws(() => restore({ ...base, date: "2027-01-04" }));
+const week = { ...defaults("weekly-planner"), date: shiftDay("2026-12-28", 7) };
+assert.equal(week.date, "2027-01-04");
+assert.equal(plannerHeading(week), "Week of 4 Jan 2027");
+assert.equal(plannerHeading({ ...week, monday: false }), "Week of 3 Jan 2027");
+assert(svg(week).includes("Monday 4"));
+assert(svg({ ...week, monday: false }).includes("Sunday 3"));
+assert(!share(week).includes(week.date));
+assert.equal(localDay(new Date(2027, 0, 4, 0, 1)), week.date);
+for (const [a,b] of [["2028-02-28","2028-02-29"],["2028-02-29","2028-03-01"],
+  ["2027-03-14","2027-03-15"],["2027-11-07","2027-11-08"]]) {
+  assert.equal(shiftDay(a, 1), b);
+  assert.equal(shiftDay(b, -1), a);
+}
+for (const date of ["2027-02-29","2028-02-30","2026-1-01","1899-12-31","2200-01-01","2027-13-01"])
+  assert.throws(() => restore({ ...week, date }));
+for (const id of ["daily-planner", "weekly-planner"]) {
+  const c = { ...defaults(id), date: "2027-01-04" };
+  const heading = id === "daily-planner" ? "Monday 4 January 2027" : "Week of 4 Jan 2027";
+  for (const size of ["A4","Letter"]) for (const landscape of [true,false]) {
+    const sheet = { ...c, size, landscape };
+    assert(svg(sheet).includes(heading));
+    assert((await (await pdf([sheet])).text()).includes("(" + heading + ") Tj"));
+  }
+  const narrow = { ...c, date: "2027-09-29", size: "Custom", width: 99 };
+  assert.equal(dimensions(narrow).W, 75);
+  for (const m of draw(narrow).marks) if ("text" in m)
+    assert(m.x + m.size * m.text.length * 0.8 <= 87.001, m.text);
+}
 assert.throws(() => restore({}));
 assert(
   !share({ ...base, title: "SECRET", footer: "SECRET" }).includes("SECRET"),

@@ -49,5 +49,5 @@ export function clear() {
 }
 export const share = (c: Config) =>
   encodeURIComponent(
-    JSON.stringify({ ...c, title: "", header: "", footer: "" }),
+    JSON.stringify({ ...c, date: "", title: "", header: "", footer: "" }),
   );

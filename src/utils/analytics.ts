@@ -111,6 +111,21 @@ function emit(name: string, params: Record<string, string | number>) {
   if (!configured() || consent() !== 'accepted' || !loaded || (window as unknown as AnalyticsWindow)[`ga-disable-${measurementId}`]) return;
   return command('event', name, { ...pageMetadata(), ...params });
 }
+// The Printooo editor supplies its registry so other pages never load the print model.
+export function printAnalytics(templates: readonly { id: string }[]) {
+  const ids = new Set(templates.map(t => t.id));
+  return {
+    exported(template_id: string, export_kind: 'pdf' | 'print', dated: boolean) {
+      if (template_id === 'pack' ? export_kind !== 'pdf' : !ids.has(template_id)) return;
+      if (!['pdf', 'print'].includes(export_kind) || typeof dated !== 'boolean') return;
+      emit('print_export', { template_id, export_kind, dated: dated ? 'yes' : 'no' });
+    },
+    nextWeek() {
+      emit('print_next_week', { template_id: 'weekly-planner' });
+    },
+  };
+}
+
 // Read only static offer/canonical metadata, never tool controls or link contents.
 function earningSurface(offer: Element | null) {
   const surface = (offer as HTMLElement | null)?.dataset.earningSurface;

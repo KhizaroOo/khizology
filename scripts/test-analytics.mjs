@@ -43,6 +43,25 @@ for (const family of [...familyIds, 'unknown-family']) {
   else assert.equal(event[2].tool_family, family);
 }
 const missing = fixture('', 'accepted'); missing.run('initializeAnalytics(); trackToolStart()'); assert.equal(missing.scripts.length, 0);
+// Printooo accepts registry IDs and fixed event values only, even with private URL state.
+{
+  const f = fixture('G-TESTONLY00', null, false, 'https://khizooology.com/print/weekly-planner/#setup=NEVER_SEND',
+    'https://khizooology.com/print/weekly-planner/');
+  const send = 'print.nextWeek(); print.exported("weekly-planner","print",true); print.exported("pack","pdf",false)';
+  f.run('initializeAnalytics(); const print = printAnalytics([{id:"weekly-planner"}]);' + send);
+  assert.equal(f.events().length, 0);
+  f.run('setConsent("accepted");' + send);
+  f.run('print.exported("NEVER_SEND","pdf",true); print.exported("pack","print",true); print.exported("weekly-planner","svg",false); print.exported("weekly-planner","pdf","2027-01-04")');
+  const events = Array.from(f.events()).filter(([,name]) => name.startsWith('print_'));
+  assert.deepEqual(events.map(([,name,{page_location,page_title,page_referrer,...params}]) => [name,params]), [
+    ['print_next_week',{template_id:'weekly-planner'}],
+    ['print_export',{template_id:'weekly-planner',export_kind:'print',dated:'yes'}],
+    ['print_export',{template_id:'pack',export_kind:'pdf',dated:'no'}]
+  ]);
+  assert(!JSON.stringify(f.win.dataLayer).includes('NEVER_SEND'));
+  f.run('setConsent("declined");' + send);
+  assert.equal(f.events().length, 0);
+}
 // F11: browser-local referral checks are not analytics transmission or storage.
 for (const saved of [null, 'declined']) {
   const referral = fixture('G-TESTONLY00', saved, false, undefined, undefined, 'https://github.com/private-project?token=NEVER_SEND#private');

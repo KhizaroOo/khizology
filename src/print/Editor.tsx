@@ -1,5 +1,11 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import {
+  localDay,
+  plannerHeading,
+  shiftDay,
+  templates,
+  validDay,
+  weekStart,
   alphabet,
   months,
   isHexColor,
@@ -22,6 +28,9 @@ import {
 } from "./storage.ts";
 import { svg } from "./draw.ts";
 import { url } from "../utils/url";
+import { printAnalytics } from "../utils/analytics";
+
+const tracking = printAnalytics(templates);
 
 const inkColors = {
   Black: "#000000", Charcoal: "#303547", Gray: "#9198a7",
@@ -135,7 +144,7 @@ export default function Editor({ id, mascot }: { id: string; mascot: string }) {
       const hash = location.hash;
       if (hash.startsWith("#sheet=")) {
         const item = data.saved[Number(hash.slice(7))];
-        if (item?.c.id === id) set(item.c);
+        if (item?.c.id === id) applyConfig(item.c);
       }
       const updated = {
         ...data,
@@ -151,7 +160,7 @@ export default function Editor({ id, mascot }: { id: string; mascot: string }) {
       const hash = location.hash;
       if (hash.startsWith("#setup=") && hash.length < 8192) {
         const next = restore(JSON.parse(decodeURIComponent(hash.slice(7))));
-        if (next.id === id) set({ ...next, title: "", header: "", footer: "" });
+        if (next.id === id) set({ ...next, date: "", title: "", header: "", footer: "" });
       }
     } catch {
       say("Invalid shared settings.");
@@ -168,8 +177,12 @@ export default function Editor({ id, mascot }: { id: string; mascot: string }) {
   function change(p: Partial<Config>) {
     back([...past.slice(-39), c]);
     forward([]);
-    set({ ...c, ...p });
-    say("");
+    applyConfig({ ...c, ...p });
+  }
+  function applyConfig(next: Config) {
+    set(next);
+    say(next.date && validDay(next.date) && (next.date !== c.date || next.monday !== c.monday)
+      ? plannerHeading(next) : "");
   }
   function number(key: keyof Config, name: string, measure = true) {
     const factor = measure ? units[unit] : 1;
@@ -220,6 +233,8 @@ export default function Editor({ id, mascot }: { id: string; mascot: string }) {
           : kind === "PDF"
             ? await mod.pdf([c])
             : await mod.image(c, kind === "PNG" ? dpi : 0);
+      if (kind === "PDF") tracking.exported(id, "pdf", !!c.date);
+      if (kind === "Pack") tracking.exported("pack", "pdf", lib.pack.some(s => !!s.c.date));
       download(
         blob,
         kind === "Pack" ? "printooo-pack.pdf" : id + "." + kind.toLowerCase(),
@@ -343,6 +358,11 @@ export default function Editor({ id, mascot }: { id: string; mascot: string }) {
   const saved = lib.saved.some(
     (item) => JSON.stringify(item.c) === JSON.stringify(c),
   );
+  const weekly = id === "weekly-planner";
+  const step = weekly ? 7 : 1;
+  const hasDay = validDay(c.date);
+  const previous = hasDay ? shiftDay(c.date, -step) : "";
+  const nextDay = hasDay ? shiftDay(c.date, step) : "";
   const [moreOptions, options] = useState(false);
   const [more, setMore] = useState(false);
   return (
@@ -385,7 +405,10 @@ export default function Editor({ id, mascot }: { id: string; mascot: string }) {
             </svg>
             Download PDF
           </button>
-          <button onClick={() => window.print()}>
+          <button onClick={() => {
+            tracking.exported(id, "print", !!c.date);
+            window.print();
+          }}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6Z" />
             </svg>
@@ -402,7 +425,7 @@ export default function Editor({ id, mascot }: { id: string; mascot: string }) {
               title="Undo"
               disabled={!past.length}
               onClick={() => {
-                set(past.at(-1)!);
+                applyConfig(past.at(-1)!);
                 back(past.slice(0, -1));
                 forward([c, ...future]);
               }}
@@ -414,7 +437,7 @@ export default function Editor({ id, mascot }: { id: string; mascot: string }) {
               title="Redo"
               disabled={!future.length}
               onClick={() => {
-                set(future[0]);
+                applyConfig(future[0]);
                 back([...past, c]);
                 forward(future.slice(1));
               }}
@@ -424,6 +447,42 @@ export default function Editor({ id, mascot }: { id: string; mascot: string }) {
             <button onClick={() => change(defaults(id))}>Reset</button>
           </div>
 
+          {(weekly || id === "daily-planner") && (
+            <div className="fields planner-dates">
+              <label>
+                <input type="checkbox" checked={!!c.date}
+                  onChange={e => change({ date: e.target.checked ? localDay() : "" })} />
+                Add dates
+              </label>
+              {c.date && <>
+                <label>
+                  {weekly ? "Day in week" : "Planner date"}
+                  <input type="date" min="1900-01-01" max="2199-12-31"
+                    value={c.date} aria-invalid={!hasDay}
+                    onChange={e => {
+                      if (e.target.value) change({ date: e.target.value });
+                    }} />
+                </label>
+                <button type="button" disabled={!validDay(previous)}
+                  onClick={() => change({ date: previous })}>
+                  {weekly ? "Previous week" : "Previous day"}
+                </button>
+                <button type="button" disabled={!validDay(nextDay)}
+                  onClick={() => {
+                    change({ date: nextDay });
+                    if (weekly) tracking.nextWeek();
+                  }}>
+                  {weekly ? "Next week" : "Next day"}
+                </button>
+                {weekly && hasDay && weekStart(c.date, c.monday) < weekStart(localDay(), c.monday) &&
+                  lib.saved.some(s => s.c.id === id && s.c.date === c.date) && (
+                  <button type="button" onClick={() => change({ date: localDay() })}>
+                    Start this week
+                  </button>
+                )}
+              </>}
+            </div>
+          )}
           <div className="fields">
             <label>
               Paper size

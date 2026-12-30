@@ -71,6 +71,71 @@ for (const engine of (process.env.ENGINES || "chromium firefox webkit").split(
     assert.equal(await p.locator(".categories nav a").count(), 15);
     await p.locator(".filters select").selectOption({ label: "Play" });
     assert.equal(await p.locator(".sheet:visible").count(), 8);
+    // Pre-date settings captured from the V1 weekly planner and its V0 migration shape.
+    const legacy = {
+      version: 1, id: "weekly-planner", size: "A4", width: 210, height: 297,
+      landscape: false, left: 12, right: 12, top: 12, bottom: 12, binding: 0,
+      gap: 8, weight: 0.25, style: "solid", ink: "#426894", paper: "#ffffff",
+      opacity: 85, economy: false, title: "", header: "", footer: "",
+      numbers: false, month: 12, year: 2026, monday: true, start: 8, columns: 2, letter: 1,
+    };
+    for (const version of [0, 1]) {
+      const config = { ...legacy, version, size: "Letter" };
+      await p.evaluate(c => {
+        const sheet = { name: "Weekly", qty: 1, c };
+        localStorage.setItem("printooo.v1", JSON.stringify({
+          version: 1, recent: [], favorites: [], saved: [sheet], pack: [sheet],
+        }));
+      }, config);
+      await p.goto(home + "weekly-planner/#sheet=0");
+      await p.waitForFunction(() => document.querySelector(".fields select")?.value === "Letter");
+      await p.locator(".pack summary").click();
+      await save("Download pack PDF", engine + "-legacy-" + version + ".pdf");
+      await open();
+      await p.goto(home + "weekly-planner/#setup=" + encodeURIComponent(JSON.stringify(config)));
+      await p.waitForFunction(() => document.querySelector(".fields select")?.value === "Letter");
+      assert.equal(await p.getByLabel("Add dates").isChecked(), false);
+      await p.evaluate(() => localStorage.removeItem("printooo.v1"));
+      await open();
+    }
+    await open("weekly-planner");
+    const dates = p.getByLabel("Add dates");
+    assert.equal(await dates.isChecked(), false);
+    await dates.press("Space");
+    const day = p.getByLabel("Day in week");
+    await day.fill("2026-12-28");
+    await p.getByRole("button", { name: "Next week" }).press("Enter");
+    assert.equal(await day.inputValue(), "2027-01-04");
+    const stage = p.locator(".stage");
+    await stage.getByText("Week of 4 Jan 2027").waitFor();
+    await click("Undo");
+    assert.equal(await day.inputValue(), "2026-12-28");
+    await p.getByLabel("Monday first").uncheck();
+    await click("Next week");
+    assert.equal(await day.inputValue(), "2027-01-04");
+    await stage.getByText("Week of 3 Jan 2027").waitFor();
+    await stage.getByText("Monday 4").waitFor();
+    await click("Previous week");
+    assert.equal(await day.inputValue(), "2026-12-28");
+    await day.fill("2001-01-01");
+    await click("Save for later");
+    await p.reload();
+    await p.getByText(/My saved sheets \(1\)/).click();
+    await click("Reopen");
+    assert.equal(await day.inputValue(), "2001-01-01");
+    await click("Start this week");
+    assert.notEqual(await day.inputValue(), "2001-01-01");
+    await p.evaluate(() => localStorage.removeItem("printooo.v1"));
+    await open("daily-planner");
+    await dates.check();
+    const daily = p.getByLabel("Planner date");
+    await daily.fill("2028-02-28");
+    await click("Next day");
+    await stage.getByText("Tuesday 29 February 2028").waitFor();
+    await click("Previous day");
+    assert.equal(await daily.inputValue(), "2028-02-28");
+    await dates.uncheck();
+    await stage.getByText("Date", { exact: true }).waitFor();
     await open("graph-paper");
     await p.waitForTimeout(800);
     await click("More settings ⌄");

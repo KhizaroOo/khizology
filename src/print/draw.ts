@@ -1,4 +1,7 @@
 import {
+  plannerHeading,
+  weekStart,
+  shiftDay,
   habitLayout,
   alphabet,
   months,
@@ -292,7 +295,7 @@ export function draw(c: Config, page = 1) {
     const habit = id === "habit-tracker",
       daily = id === "daily-planner",
       weekly = id === "weekly-planner";
-    const period = habit
+    const period = c.date ? plannerHeading(c) : habit
       ? months[c.month - 1] + " " + c.year
       : daily || id === "to-do-list"
         ? "Date"
@@ -301,12 +304,15 @@ export function draw(c: Config, page = 1) {
           : id === "reading-tracker"
             ? "Year"
             : "Month";
-    const top = y + 12,
+    const stacked = c.date && !c.title && W < 135;
+    const top = y + (stacked ? 16 : 12),
       available = B - top;
     if (!c.title) heading(find(id).name, x, y + 6, 5.4, W * 0.54);
     const field = R - W * 0.43;
-    heading(period, field, y + 6, 3.6, W * 0.42);
-    if (!habit)
+    if (stacked) heading(period, x, y + 12, 3.6, W);
+    else if (c.date && c.title) heading(period, x, y + 6, 3.6);
+    else heading(period, field, y + 6, 3.6, W * 0.42);
+    if (!habit && !c.date)
       line(
         field + Math.min(W * 0.23, period.length * 2.3 + 2),
         y + 7,
@@ -324,8 +330,12 @@ export function draw(c: Config, page = 1) {
         "Friday",
         "Saturday",
       ];
+      const start = weekly && c.date ? weekStart(c.date, c.monday) : "";
       const rows = weekly
-        ? days.map((_, i) => days[(i + Number(c.monday)) % 7])
+        ? days.map((_, i) => {
+            const day = days[(i + Number(c.monday)) % 7];
+            return start ? day + " " + Number(shiftDay(start, i).slice(-2)) : day;
+          })
         : daily
           ? Array.from(
               {
