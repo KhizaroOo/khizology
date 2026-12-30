@@ -820,7 +820,7 @@ export default function Editor({ id, mascot }: { id: string; mascot: string }) {
                           "#setup=" +
                           share(c),
                       );
-                      say("Link copied without your text.");
+                      say("Link copied without your text or dates.");
                     } catch {
                       say("Clipboard unavailable. Download settings instead.");
                     }
@@ -830,8 +830,8 @@ export default function Editor({ id, mascot }: { id: string; mascot: string }) {
                 </button>
               </fieldset>
               <p>
-                Saved sheets and packs include your text on this browser and
-                device. Settings files also include text. Setup links omit it.
+                Saved sheets and packs keep your text and dates in this browser.
+                Downloaded settings files include both. Setup links omit both.
               </p>
               <div className="row">
                 <button
@@ -896,7 +896,7 @@ export default function Editor({ id, mascot }: { id: string; mascot: string }) {
           {lib.saved.length > 0 && (
             <details className="panel">
               <summary>My saved sheets ({lib.saved.length})</summary>
-              <p>Saved only in this browser, including your text.</p>
+              <p>Saved only in this browser, including your text and dates.</p>
               {list("saved")}
             </details>
           )}
