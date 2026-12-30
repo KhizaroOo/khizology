@@ -13,6 +13,7 @@ vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/data/infooo.ts','utf8
  throw Error(`Unexpected registry dependency: ${id}`);
 } });
 const { infoooWorlds: worlds, infoooCategories: categories, agentSystemsLab: collection, agentSystemsJourney: journey } = module.exports;
+assert.ok(worlds.length>=14);assert.deepEqual(Array.from(worlds.slice(0,14),w=>w.id),Array.from({length:14},(_,i)=>`world-${String(i+1).padStart(3,'0')}`),'the first fourteen world IDs stay unchanged; later worlds may be added');assert.equal(categories.length,6);assert.equal(journey.length,7);
 assert.ok(worlds.length >= journey.length);assert.ok(categories.length > 0);assert.equal(journey.length,collection.steps.length);
 assert.deepEqual(Array.from(journey,e=>e.world.id),Array.from(collection.steps,e=>e.worldId));
 assert.equal(new Set(journey.map(e=>e.world.slug)).size,journey.length);

@@ -193,6 +193,7 @@ export default function CropGuardian() {
       </p>
 
       <input
+        aria-label="Choose an image to crop"
         type="file"
         accept="image/*"
         onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}

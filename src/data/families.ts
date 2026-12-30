@@ -14,6 +14,8 @@ export interface Family {
   intro: string;
   howToUse: string;
   color: string;
+  /** A 1200×630 social card for the family page and its tools; omit to use the site card. */
+  socialImage?: { src: string; alt: string };
 }
 
 // The original five families share the Toolooo accent.
@@ -86,11 +88,15 @@ export const families: Family[] = [
     icon: '🧮',
     question: 'What do my numbers add up to?',
     description: 'Enter your figures to calculate a result and see how it was worked out.',
-    seoTitle: 'Calculators | Toolooo',
-    seoDescription: 'Calculate results from your own figures in your browser. Check the units, formula, and assumptions to understand what each result means.',
-    intro: 'Calculators answer a numerical question using the values you enter. The units and assumptions help you decide whether the result applies to your situation.',
+    seoTitle: 'Money, Business, Home & Travel Calculators | Toolooo',
+    seoDescription: 'Compare mortgages, vehicle costs, ad returns, stock orders, building materials and energy use. Check the assumptions and copy your estimates in your browser.',
+    intro: 'Plan a project, compare financial scenarios or check shifts, deadlines, electronics and shipping costs. Each calculator shows its formula and assumptions. Switch between US and metric measurements where relevant. Your numbers stay in your browser.',
     howToUse: 'Check the units, enter your values, and read the result alongside the formula. If a value is uncertain, try another estimate to see how much it matters.',
     color: '#4D86B5',
+    socialImage: {
+      src: '/images/site/calculators-social.png',
+      alt: 'Toolooo calculators for concrete, roofing, paint, drywall, tile, gravel, room area, UK VAT, electricity and solar, beside a calculator showing 12 ft × 10 ft × 4 in = 1.48 cubic yards',
+    },
   },
 ];
 

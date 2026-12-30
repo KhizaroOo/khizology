@@ -1,4 +1,5 @@
 ---
+import { getMonsterById } from '../data/monsters';
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import Breadcrumb from '../components/ui/Breadcrumb.astro';
 import { url, img } from '../utils/url';
@@ -42,7 +43,7 @@ const knowledgeTopics = [
         </div>
       </div>
       <div class="yaia-hero-visual">
-        <img src={img('/images/Monsters/toolooo.png')} alt="toolooo" width="120" height="120" class="yaia-monster" />
+        <img src={img(getMonsterById('toolooo')!.image)} alt="toolooo" width="120" height="120" class="yaia-monster" />
         <div class="yaia-glow"></div>
       </div>
     </div>

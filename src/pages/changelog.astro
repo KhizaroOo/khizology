@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import { publishedReleases } from '../data/changelog';
+import { pageSchema } from '../utils/schema';
+import { url } from '../utils/url';
+
+const title = 'Changelog: New Tools, Calculators & Art | Khizooology';
+const description = 'See what is new on Khizooology by date: tools and calculators added to Toolooo, new Artooo artwork pages, and fixes. Follow along with the RSS feed.';
+const jsonLd = pageSchema({
+  path: '/changelog', name: title, description,
+  breadcrumbs: [{ name: 'Home', path: '/' }, { name: 'Changelog', path: '/changelog' }],
+}, { site: Astro.site!, base: import.meta.env.BASE_URL });
+const day = (date: string) => new Date(date).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+---
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <section class="k-section"><div class="k-container changelog">
+    <h1>What’s new</h1>
+    <p class="lead">Tools, calculators, artworks and fixes, listed by release date. <a href={url('/changelog.xml')}>Follow the RSS feed</a></p>
+    {publishedReleases.map(release => (
+      <article id={release.date}>
+        <time datetime={release.date}>{day(release.date)}</time>
+        <div>
+          <h2>{release.title}</h2>
+          <ul>{release.changes.map(change => <li>{change}</li>)}</ul>
+          {release.links && <p class="links">{release.links.map(link => <a href={url(link.path)}>{link.label}</a>)}</p>}
+        </div>
+      </article>
+    ))}
+  </div></section>
+</BaseLayout>
+<style>
+  .changelog { max-width: 56rem; }
+  h1 { font-size: 2.5rem; margin-bottom: 1rem; }
+  h2 { font-size: 1.25rem; margin-bottom: .75rem; }
+  .lead { line-height: 1.8; margin-bottom: 1rem; }
+  article { display: grid; gap: .5rem 2rem; padding: 2rem 0; border-top: 1px solid var(--k-border); scroll-margin-top: 6rem; }
+  time { color: var(--k-text-muted); font-weight: 600; line-height: 1.6; }
+  ul { display: grid; gap: .5rem; padding-left: 1.1rem; list-style: disc; line-height: 1.7; }
+  a { text-decoration: underline; text-underline-offset: 3px; }
+  a:focus-visible { outline: 3px solid var(--k-accent); outline-offset: 3px; }
+  .links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1rem; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (min-width: 700px) { article { grid-template-columns: 11rem minmax(0, 1fr); } }
+</style>

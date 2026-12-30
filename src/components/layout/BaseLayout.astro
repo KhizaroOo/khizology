@@ -13,6 +13,7 @@ interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
+  ogImageSize?: { width: number; height: number; type: string };
   ogType?: string;
   canonical?: string;
   noindex?: boolean;
@@ -38,6 +39,7 @@ const {
   robots,
   socialTitle,
   socialDescription,
+  ogImageSize,
   ogImageAlt,
   publishedAt,
   updatedAt,
@@ -57,6 +59,7 @@ const {
       title={title}
       description={description}
       ogImage={ogImage}
+      ogImageSize={ogImageSize}
       ogType={ogType}
       canonical={canonical}
       noindex={noindex}

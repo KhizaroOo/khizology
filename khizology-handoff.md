@@ -13,7 +13,7 @@ Use this handoff for orientation, `AGENTS.md` for shared working rules, and the 
 | Area | Current behavior | Source |
 | --- | --- | --- |
 | Artooo | Original artworks, modal context, subject filtering and related art at `/artworks/` | `src/data/artworks.ts`, `artworkDimensions.ts`, `src/utils/artworkRelations.ts` |
-| Toolooo | Browser tools at `/toolbox/`, with Check, Simulate, Decide, Plan and Create families | `src/data/tools.ts`, `families.ts`, `featureLevels.ts`, `src/pages/toolbox/[slug].astro` |
+| Toolooo | Browser tools at `/toolbox/`, with Check, Simulate, Decide, Plan, Create and Calculators families | `src/data/tools.ts`, `families.ts`, `featureLevels.ts`, `src/pages/toolbox/[slug].astro` |
 | Infooo | Interactive worlds at `/infooo/`; Agent Systems Lab curates existing worlds | `src/data/infooo.ts`, local world components and models |
 | Monsters | Artooo, Toolooo and Infooo active; anonymous future monsters locked | `src/data/monsters.ts`, `monsterVoices.ts` |
 | Contact | WhatsApp, LinkedIn and email through `/drop-a-vibe/` | `CONTACT` in `src/data/site.ts` |
@@ -30,6 +30,11 @@ Astro 7, React 19 islands, TypeScript 6 and Tailwind 4. Exact versions are locke
 The static build uses `https://khizooology.com` at base `/`. `SITE_URL` and `BASE_URL` overrides are for intentional validation. Use existing URL and metadata helpers for routes/assets. Build hooks generate image previews and the Atlas viewer before Astro.
 
 Human Atlas is built from `vendor/human-atlas/`, with a lazy scene and geometry worker. Its learning, theme and attribution files live in `public/infooo/human-atlas-viewer/`; anatomy assets are self-hosted separately. Actual geometry readiness gates selection. The seven-step Follow the Blood guide, fixed controls, selected-structure framing and ghost context are implemented. See [Human Atlas](docs/HUMAN-ATLAS.md) and `vendor/human-atlas/SOURCE.md`. A validated same-origin bridge sends fixed public analytics actions to the parent.
+
+
+Batch 01 adds the first ten calculators. Each uses a local formula module and the shared calculator workspace. Run `node --test scripts/test-calculators.mts` for worked examples, edge cases and unit conversions. See [Batch 01 research](codex-info/CALCULATORS-BATCH-01.md) for demand evidence and scope.
+
+Current and future calculators require evidence for all five quality criteria (accuracy, UX, results, competitive value and growth value) alongside the seven-factor Calculator Value Gate and Value Laws. A missing criterion blocks a 5/5 rating. Keep project scenarios optional and local.
 
 Register future browser-only calculators in the existing tool registry with family ID `calculators` and a working tool page. Only families with an active tool appear in discovery, family routes and the sitemap. The original five families retain their tools.
 
@@ -107,7 +112,16 @@ is personified as a monster with its own role verb:
 | **artooo** | FEEL | `/artworks` | active — sticky-note art, sketches, illustrations |
 | **toolooo** | USE | `/toolbox` | active — 40 free, browser-only utilities (§5–§7) |
 | **infooo** | UNDERSTAND | `/infooo` | active — interactive "worlds" that teach a topic (§8–§9) |
-| `future-2`, `future-3`, `future-4`, `future-5`, `future-6`, `future-8` | — | `/future-monsters` | coming-soon — 6 generic **`???ooo`** mystery placeholders, all identical copy, all `noindex`. Some secretly reuse retired brand colors/art from old modules. **Not a bug, don't "fix" it** — this is the deliberate **Mystery Monster Unlock Gate** (§12). |
+| **Gameooo** | PLAY | `/games` | active identity only, no games published, noindex |
+| `future-2`, `future-3`, `future-4`, `future-5`, `future-8` | — | `/future-monsters` | coming-soon — 5 generic **`???ooo`** mystery placeholders, all identical copy, all `noindex`. Some secretly reuse retired brand colors/art from old modules. **Not a bug, don't "fix" it** — this is the deliberate **Mystery Monster Unlock Gate** (§12). |
+
+**First Gameooo release** — Development is on hold. After approval, add a
+working local game route and register its slug, title, description and category
+in `src/data/games.ts`. Set `published` only after testing the game. Update
+the coming-soon metadata, social card and monster description. Once the hub
+has useful playable content, remove its `noindex` and sitemap exclusion
+(`astro.config.mjs`), restore its listing in `src/pages/llms.txt.ts`, update the SEO, prelaunch and Value gates to expect an
+indexable hub with working game links, then rebuild and run `npm run verify:release`.
 
 There is a `MonsterStatus` value `'foundation'` declared in the type but not
 currently used by any monster — reserved/dead type surface, not a bug.

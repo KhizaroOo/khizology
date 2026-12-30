@@ -50,9 +50,9 @@ export function compoundValueReferenceKey(reference: CompoundValueReference): st
 }
 
 export const contentManifest: ContentManifestItem[] = [
-  ...tools.filter(tool => tool.status === 'active').map(tool => ({ id: tool.id, contentType: 'tool' as const, monster: 'toolooo' as const, slug: tool.slug, title: tool.name, hook: tool.shortDescription, shortDescription: tool.shortDescription, url: `/toolbox/${tool.slug}`, heroAsset: '/images/Monsters/toolooo.png', tags: tool.tags, socialStatus: 'draft' as const })),
+  ...tools.filter(tool => tool.status === 'active').map(tool => ({ id: tool.id, contentType: 'tool' as const, monster: 'toolooo' as const, slug: tool.slug, title: tool.name, hook: tool.shortDescription, shortDescription: tool.shortDescription, url: `/toolbox/${tool.slug}`, heroAsset: '/images/Monsters/toolooo.svg', tags: tool.tags, socialStatus: 'draft' as const })),
   ...artworks.map(artwork => ({ id: artwork.id, contentType: 'artwork' as const, monster: 'artooo' as const, slug: artwork.slug, title: artwork.title, hook: `Original artwork by khizooo: ${artwork.title}.`, shortDescription: artwork.tags.join(', '), url: '/artworks', heroAsset: `/images/artworks/${artwork.filename}`, tags: artwork.tags, socialStatus: 'draft' as const })),
-  ...infoooWorlds.filter(world => world.status === 'published' && world.visibility === 'public').map(world => createInfoooManifestItem(world, { hook: world.description, shortDescription: world.description, heroAsset: '/images/Monsters/infooo.png', tags: world.category ? [world.category] : [], socialStatus: 'draft' })),
+  ...infoooWorlds.filter(world => world.status === 'published' && world.visibility === 'public').map(world => createInfoooManifestItem(world, { hook: world.description, shortDescription: world.description, heroAsset: '/images/Monsters/infooo.svg', tags: world.category ? [world.category] : [], socialStatus: 'draft' })),
 ];
 
 // Review-only material is deliberately separate from the public manifest so a
@@ -62,7 +62,7 @@ export const reviewContentManifest: ContentManifestItem[] = infoooWorlds
   .map(world => createInfoooManifestItem(world, {
     hook: world.description,
     shortDescription: world.description,
-    heroAsset: '/images/Monsters/infooo.png',
+    heroAsset: '/images/Monsters/infooo.svg',
     tags: world.category ? [world.category] : [],
     socialStatus: 'draft',
   }));

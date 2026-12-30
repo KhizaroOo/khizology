@@ -126,7 +126,7 @@ export default function DecisionLab({ dimensions, options, assumptionsNote, acce
             <div key={opt.name} style={{ opacity: disqualified ? 0.55 : 1 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '.85rem', fontWeight: 700, color: 'var(--k-text)', marginBottom: '.25rem', fontFamily: "'Poppins', sans-serif" }}>
                 <span>{opt.name}{disqualified && ' ⚠ Deal-breaker'}</span>
-                <span style={{ color: opt.color }}>{score.toFixed(1)} / 10</span>
+                <span style={{ color: 'var(--k-text)' }}>{score.toFixed(1)} / 10</span>
               </div>
               <div style={{ background: 'var(--k-bg-card)', borderRadius: '999px', height: '12px', overflow: 'hidden' }}>
                 <div style={{ width: `${(score / 10) * 100}%`, height: '100%', background: opt.color, transition: 'width .2s' }} />
@@ -156,7 +156,7 @@ export default function DecisionLab({ dimensions, options, assumptionsNote, acce
             >
               <span style={{ color: 'var(--k-text-muted)', fontWeight: 600 }}>{c.dimension}</span>
               <span style={{ color: 'var(--k-text-muted)' }}>→</span>
-              <span style={{ color: c.color, fontWeight: 800 }}>{c.name}</span>
+              <span style={{ color: 'var(--k-text)', fontWeight: 800 }}>{c.name}</span>
             </div>
           ))}
         </div>

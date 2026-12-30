@@ -1,3 +1,4 @@
+import { templates, groups } from '../print/model';
 import type { APIRoute } from 'astro';
 import { SITE } from '../data/site';
 import { activeMonsters } from '../data/monsters';
@@ -38,9 +39,14 @@ export const GET: APIRoute = async ({ site }) => {
     link(SITE.name, '/', `${SITE.tagline} ${SITE.subTagline}`),
     link('Behind the Vibes', '/behind-the-vibes', `The creator story and philosophy behind ${SITE.name}.`),
     link('Portfolio', '/my-portfolio', `Professional work and experience of ${SITE.author}.`),
-    ...activeMonsters.map((monster) => hubLink(monster.id)),
+    ...activeMonsters.filter(monster => monster.id !== 'gameooo').map((monster) => hubLink(monster.id)),
   ];
 
+  if (hub('printooo')) lines.push(
+    '', '## Printooo — Printable paper', '',
+    ...Object.entries(groups).map(([id, name]) => link(name, '/print/category/' + id, templates.filter(t => t.group === id).map(t => t.name).join(', '))),
+    ...templates.map(t => link(t.name, '/print/' + t.id, t.tip)),
+  );
   if (hub('toolooo')) lines.push(
     '', '## Toolooo — Visual Browser Tools', '', hubLink('toolooo'),
     ...publicTools.map((tool) => link(tool.name, `/toolbox/${tool.slug}`, `${getFamilyById(tool.family)!.name} — ${tool.shortDescription}`)),
@@ -56,11 +62,12 @@ export const GET: APIRoute = async ({ site }) => {
     link('Artooo — Original Art', hub('artooo')!.route, `Explore ${artworks.length} original artworks by ${SITE.artistName} in the public gallery.`),
   );
   lines.push('', '## Optional', '',
+    link('Changelog', '/changelog', 'Tools, calculators, artworks and fixes by release date.'),
     link('Privacy', '/privacy', 'How browser tools and optional analytics handle data.'),
     link('Drop a Vibe', '/drop-a-vibe', `Contact ${SITE.author}.`),
   );
   if (hub('toolooo')) lines.push(...families.filter((family) => publicTools.some((tool) => tool.family === family.id))
-    .map((family) => link(family.name, `/toolbox/family/${family.id}`, family.description)));
+    .map((family) => link(family.id === "calculators" ? family.name : `${family.name} tools`, `/toolbox/family/${family.id}`, family.description)));
   if (notes.length) lines.push(
     link('Notes', '/notes', `Published learning notes by ${SITE.author}.`),
     ...notes.map((note) => link(note.data.title, notePath(note.data.slug), note.data.description)),

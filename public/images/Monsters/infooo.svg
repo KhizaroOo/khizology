@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <pattern id="ink" width="121" height="91" patternUnits="userSpaceOnUse" patternTransform="rotate(-34)">
+      <path fill="#29262f" fill-opacity=".72" d="M0 3h121L16 6ZM20 30l70-2-15 2ZM0 57h120L0 59ZM2 71h65L8 73Z"/>
+    </pattern>
+    <path id="body" d="M54 339C55 221 92 100 233 100S407 218 408 339Q408 435 345 435H119Q46 435 54 339Z"/>
+  </defs>
+  <g stroke="#29262f" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+    <g fill="#c4f4e5">
+      <path d="M92 210Q15 170 23 69q75 57 152 57ZM301 122Q397 98 428 58q21 100-48 152Z"/>
+      <path stroke-width="6" d="m38 133 24-17m-4 54 25-25m321-33 19 11m-41 21 24 22"/>
+    </g>
+    <path fill="#39af97" d="M87 271Q2 292 12 377q29 38 80-25M109 409q-9 97 63 80 43-10 34-81M256 411q-10 98 67 74 38-12 27-73"/>
+    <path fill="none" d="M224 137Q215 43 282 51"/>
+    <path fill="#edffff" stroke-width="8" d="m299 9 13 28 29 11-29 13-13 30-12-30-30-13 30-11Z"/>
+    <use href="#body" fill="#5ccfaf"/>
+    <use href="#body" fill="url(#ink)" stroke="none"> </use>
+    <circle cx="152" cy="239" r="61" fill="white"/>
+    <circle cx="173" cy="232" r="27" fill="#579bff" stroke-width="7"/>
+    <path fill="#fff" d="M141 330q12 72 44 0m76 0q29 73 45 0"/>
+    <path d="M126 330h196" fill="none"/>
+    <path d="M120 159q31-19 54-10" fill="none"/>
+    <path fill="#39af97" d="M375 304q94 2 93 68-16 57-91 19"/>
+    <g transform="rotate(-42 323 219)">
+      <rect x="304" y="300" width="38" height="181" rx="18" fill="#164641"/>
+      <circle cx="323" cy="219" r="98" fill="#16736d"/>
+      <circle cx="323" cy="219" r="78" fill="#edffff"/>
+      <circle cx="343" cy="225" r="40" fill="#579bff" stroke-width="8"/>
+      <path d="M285 204q3-23 30-33" fill="none" stroke="#b3deeb"/>
+    </g>
+    <path fill="#5ccfaf" d="M405 348q2-30 38-32 39 11 7 50-38 26-45-18Z"/>
+  </g>
+</svg>

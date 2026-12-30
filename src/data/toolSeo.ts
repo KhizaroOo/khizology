@@ -1,3 +1,4 @@
+import { SITE } from './site.ts';
 import type { Family, FamilyId } from './families';
 import type { Tool } from './tools';
 
@@ -10,6 +11,9 @@ export interface ToolSeoContent {
   whenToUse: string;
   interpretation: string;
   limitations: string;
+  faq?: readonly [string, string];
+  questions?: readonly (readonly [string, string, string])[];
+  followUp?: readonly [string, string];
 }
 
 const familyInterpretation: Record<FamilyId, string> = {
@@ -175,6 +179,348 @@ function sentenceList(values: string[]): string {
   return `${values.slice(0, -1).join(', ')}, and ${values.at(-1)}`;
 }
 
+const TITLE_ACRONYMS = new Set([
+  'ai', 'api', 'a2a', 'cdn', 'ci', 'cors', 'cpu', 'csp', 'css', 'csv', 'dns', 'dom',
+  'gpu', 'html', 'http', 'https', 'id', 'io', 'jpeg', 'json', 'jwt', 'llm', 'mcp',
+  'oauth', 'pdf', 'png', 'rag', 'rest', 'sbom', 'sdk', 'seo', 'sla', 'slo', 'sql',
+  'ssr', 'svg', 'tls', 'ttl', 'ui', 'url', 'ux', 'x402', 'xml', 'yaml',
+]);
+
+const TITLE_MINOR_WORDS = new Set([
+  'a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'vs', 'with',
+]);
+
+function titleCasePhrase(phrase: string): string {
+  return phrase
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word, index) => {
+      const lower = word.toLowerCase();
+      if (TITLE_ACRONYMS.has(lower)) return word.toUpperCase();
+      if (index > 0 && TITLE_MINOR_WORDS.has(lower)) return lower;
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    })
+    .join(' ');
+}
+
+/** Longest automatic title; audit-seo flags titles of 70+ characters for review. */
+const TOOL_TITLE_MAX = 65;
+const TOOL_TITLE_REVIEWED_MAX = 69;
+
+const followUps: Partial<Record<string, readonly [string, string]>> = {
+  'stamp-duty-calculator': ["How is stamp duty worked out for a second home?","For a qualifying additional home, add five percentage points to each residential band. Compare the additional home and standard totals at the same price. Check exceptions with HMRC."],
+  'standard-deviation-calculator': ["How do I calculate a weighted average?","Multiply each value by its weight, add the products and divide by the sum of weights. For 10 and 20 with weights 1 and 3, the weighted mean is 17.5."],
+  'volume-calculator': ["How do I calculate cylinder volume in litres?","For a full cylinder, multiply π by the squared radius and the cylinder length, all measured in metres. Multiply the resulting cubic metres by 1,000 to get litres."],
+  'slope-calculator': ["How do I convert slope to percent grade?","Multiply rise divided by horizontal run by 100. A rise of one unit over 12 horizontal units gives about 8.33% grade."],
+  'time-zone-converter-calculator': ["How do I find a shared meeting time?","Choose the local date and three cities. The shared rows compare whole-hour starts that fall from 09:00 to before 17:00 in all three places. Check the meeting end separately."],
+  'tip-calculator': ["Should I tip before or after tax?","Choose the basis that matches your preference. At 15%, a subtotal of 80 with 8 in tax gives a tip of 12 before tax or 13.20 after tax."],
+  'download-time-calculator': ["How long does a 1 GB download take at 100 Mbps?","One decimal gigabyte is 8,000 megabits. At full speed that takes 80 seconds. With 10% capacity lost it takes about 89 seconds."],
+  'one-rep-max-calculator': ["How do I estimate a one rep max?","Enter the load and completed repetitions. For five reps at 60 kg, Epley estimates 70 kg. Compare the three estimates and their spread before interpreting the number."],
+  'carbon-footprint-calculator': ["How is the carbon footprint calculated?","Multiply each activity by its regional emissions factor and add the results. For example, 1,000 kWh of UK electricity generation contributes 130.96 kg CO₂e using the 2026 factors."],
+  'redundancy-pay-calculator': ["How much statutory redundancy pay will I get?","For eligible employees in Great Britain, multiply qualifying weeks by capped weekly pay. From 6 April 2026, ten full years all starting at age 41 or above give 15 weeks, up to £11,265."],
+  'number-base-converter-calculator': ['How do I convert hex to decimal?', 'Multiply each digit by its power of 16 and add. Enter 1F in hexadecimal mode for 1 × 16 + 15 = 31.'],
+  'cbm-calculator': ['How do I calculate CBM for shipping?', 'Multiply the outside length, width and height in metres, then multiply by carton count. Ten cartons measuring 50 × 40 × 30 cm occupy 0.6 cubic metres.'],
+  'cagr-calculator': ['How do I calculate CAGR?', 'Divide the ending value by the starting value, take the root for the number of years and subtract one. From 100 to 121 in two years, the square root of 1.21 is 1.1, giving 10% per year.'],
+  'molarity-calculator': ['How do I calculate the mass needed for a molar solution?', 'Multiply concentration in mol/L by final volume in litres and molar mass in g/mol. For 0.1 mol/L, 0.5 L and 100 g/mol the result is 5 g.'],
+  'fraction-calculator': ['How do I add fractions with different denominators?', 'Rewrite both with a common denominator and add the numerators. One half plus one third becomes 3/6 + 2/6 = 5/6.'],
+  'triangle-calculator': ['How do I find the missing side of a right triangle?', 'Square the two legs, add and take the square root for the hypotenuse. Legs of 3 and 4 give √25 = 5.'],
+  'holiday-entitlement-calculator': ['How does 12.07% holiday accrual work?', 'For qualifying irregular-hours and part-year workers in Great Britain, multiply pay-period hours by 0.1207 and round to the nearest hour, halves up. For 30 hours that gives four hours.'],
+  'raid-calculator': ['How much usable space does RAID 5 give?', 'Multiply the smallest capacity by the number of drives minus one. Four 4 TB drives give 12 TB before formatting.'],
+  'subnet-calculator': ['How many usable hosts are in a /24, /26 or /30?', 'Ordinary IPv4 networks give 254, 62 and 2 respectively. A /31 point-to-point link has two endpoints and a /32 represents one address.'],
+  'z-score-calculator': ['How do I find a p-value from a z-score?', 'Choose the relevant tail of the standard normal curve. At z = 1.96 the upper tail is about 0.025 and the two-sided probability is about 0.05.'],
+  'rental-yield-calculator': [
+    'What rental income do UK lenders want for a buy-to-let mortgage?',
+    'MoneyHelper gives 125% to 145% of the mortgage payment as an illustration. For a £1,000 payment that means £1,250 to £1,450 in monthly rent. Some lenders test interest at a higher rate and vary their criteria by borrower. This calculator estimates property returns. Check the lender’s own affordability test.',
+  ],
+  'freight-class-calculator': [
+    'Did freight classes change in 2025?',
+    'Yes. On July 19, 2025, many NMFC items moved to a 13-band density scale. Later updates also affect particular items. Confirm the current item before using a density estimate.',
+  ],
+};
+
+const toolQuestions: Partial<Record<string, readonly [string, string]>> = {
+  'mortgage-payment-calculator': ["How does the Canadian fixed-rate convention affect monthly payments?","It converts a rate compounded twice a year to an equivalent monthly rate. Check which convention your lender uses. Amortization sets the repayment schedule. The mortgage term tells you when the agreement ends and how much may need refinancing."],
+  'auto-loan-calculator': ["How does a trade-in with an unpaid loan affect my car payment?","An 8,000 trade-in with a 10,000 payoff leaves 2,000 to cover. If the lender rolls it into the loan, you pay interest on that amount too. Enter the actual financed tax and fees after any local credits."],
+  'rent-vs-buy-calculator': ["Why can buying cost less even with a larger monthly payment?","Part of the payment repays principal. Selling can return that equity, but fees and a lower sale price can offset it. Compare the two cash totals over the same stay."],
+  'car-lease-vs-buy-calculator': ["How is a monthly car lease payment calculated?","With a price of 30,000, cash down of 2,000 and a residual of 18,000, depreciation over 36 months is 277.78 per month. A money factor of 0.002 adds 92, giving 369.78 before tax. Compare total costs over the same months, including upfront cash and return charges."],
+  'roas-calculator': ["What is a good ROAS?","Start with break-even. With a 40% contribution margin, fully incremental sales and no extra costs, you need 2.5×. Add 100 of costs on 1,000 of spend and assume 80% incremental sales and the threshold rises to 3.4375×."],
+  'inventory-reorder-point-calculator': ["What is the reorder point formula?","Multiply average daily sales by supplier lead time in days, add safety stock and round up to whole units. At 12 units a day for 7 days plus 20 in reserve, the trigger is 104 units. Compare it with stock left after commitments."],
+  'paver-patio-calculator': ["How many packs of pavers do I need for a patio?","For a 12 by 10 ft patio, allow 132 square feet with 10% extra for cuts. At 15 square feet per pack, round 8.8 up to 9 packs. Use installed coverage from the supplier. The loose base allowance applies separately."],
+  'decking-calculator': ["How many deck boards do I need?","For a 10 ft width, 5.5 inch boards and quarter-inch gaps, 21 rows cover the width with a final trim. A 16 ft run needs one 16 ft board per row. Compare the other direction before ordering."],
+  'insulation-calculator': ["How do I convert insulation R-value to U-value?","Multiply US R-value by 0.17611 to get metric resistance (RSI), then divide 1 by RSI. A single R-19 layer gives about 0.30 W/(m²·K). This excludes other materials, surface films and thermal bridges. It cannot establish a whole wall or roof U-value or prove code compliance."],
+  'tire-size-calculator': ["How much does a bigger tire change my speedometer?","At the same wheel speed, road speed changes in proportion to diameter. This dimensional comparison cannot confirm fitment or safety."],
+  'time-card-calculator': ["How do I convert hours and minutes to decimal hours?","Subtract unpaid breaks first. A 9 am to 5 pm shift with a 30-minute unpaid lunch leaves 7 hours 30 minutes. Divide 30 by 60 and add 7 to get 7.5 decimal hours."],
+  'cpm-calculator': ["How do I calculate CPM?","Divide campaign cost by impressions and multiply by 1,000. Use the same reporting period for both figures and distinguish delivered impressions from unique viewers."],
+  'discount-calculator': ["Is 20% off then 10% off the same as 30% off?","No. You pay 80% of the original price, then 90% of that amount. The combined saving is 28% before delivery."],
+  'resistor-color-code-calculator': ["What do the colour bands on a resistor mean?","Read the first two or three digits, then the multiplier and tolerance. In the supported six-band pattern the final colour gives the temperature coefficient in ppm per kelvin."],
+  'business-days-calculator': ["How many working days are in a year?","Choose January 1 through December 31 and include both dates. Set your working weekdays and add closures. For 2026 and 2027 you can also select US federal holidays or bank holidays for England and Wales or Scotland. Overlapping closures count once."],
+  'voltage-drop-calculator': ["What is the voltage drop formula?","For a DC pair, multiply current by the resistance of both conductors together. Balanced three-phase uses the square root of three times current times one-way resistance here. This model omits reactance."],
+  'commission-calculator': ["How is tiered commission calculated?","Apply each rate to sales within its band. Add the amounts, apply your personal share and add base pay once. Plans that reprice all sales at the highest rate work differently."],
+  'pallet-calculator': ["How many boxes fit on a pallet?","Count complete cartons along both edges and multiply by the number of layers. Compare the rotated grid and cap the result by payload. Mixed patterns may fit more. Verify stability separately."],
+  'time-calculator': ["How do I convert minutes to decimal hours?","Divide minutes by 60, then add the whole hours. A duration of 1:30:00 is 1.5 hours."],
+  'grade-calculator': ["What do I need on my final to get an A?","Set your target to the A cutoff and enter completed work. The required average applies to the final alone only if it accounts for the entire remaining weight."],
+  'gpa-calculator': ["What is the difference between weighted and unweighted GPA?","Both use course credits here. The weighted term result also includes your selected course bonuses. Check the scale your school uses before entering prior GPA."],
+  'percentage-calculator': ["How do I calculate a percentage increase?","Subtract the original from the new amount and divide by the original. Multiply by 100. A zero starting amount has no defined relative increase."],
+  'pace-calculator': ["How do I calculate my running pace?","Divide elapsed time by distance. Choose the same unit for both comparisons. A mile covers 1.609344 kilometres."],
+  'sample-size-calculator': ["How many survey responses do I need?","Choose the confidence and margin you need. Use 50% for an unknown share. The invitation estimate depends on participation and cannot correct a biased sample."],
+  'aspect-ratio-calculator': ["What size is 16:9 at 1080 pixels high?","Multiply 1080 by 16 and divide by 9. The matching width is 1920 pixels."],
+  'scale-calculator': ["What does a quarter inch to one foot mean?","A foot is 12 inches. Dividing 12 by 0.25 gives 48, so this is a 1:48 drawing."],
+  'cups-to-grams-calculator': ["How many grams is one cup of flour?","The example uses 120 grams per US cup of all-purpose flour. Packing, flour type and cup volume affect the weight. Choose Custom for a measured value."],
+  'subnet-calculator': ["Why are two addresses missing from the host count?","Ordinary subnets reserve the network and broadcast endpoints. Point-to-point /31 links and /32 routes have different rules."],
+  'holiday-entitlement-calculator': ["How much holiday does a part-time worker get?","Regular part-time workers generally receive 5.6 working weeks. For qualifying irregular hours in Great Britain the pay-period method is different. Check the contract and jurisdiction."],
+  'molarity-calculator': ["What volume goes into the molarity formula?","Use the total final solution volume in litres. The volume of solvent alone can differ."],
+  'cbm-calculator': ["Does 100% volume mean the cartons will fit?","No. Carton shape, door clearance, payload and loading gaps can prevent a fit even below the stated volume."],
+  'cagr-calculator': ["Can I use CAGR when I add money each month?","Not as an investment return. Deposits change the ending balance independently of performance. Use dated cash flows for that case."],
+  'number-base-converter-calculator': ["Why does the same hex number give two decimal values?","A signed width gives the highest bit a negative weight. With more leading zeros the same low bits can represent a positive number."],
+  'triangle-calculator': ["Why can two triangles fit the same measurements?","For two sides and a non-included angle, two supplementary angles can share a sine. Both must leave room for a positive third angle."],
+  'fraction-calculator': ["How do I round to a tape mark?","Select a tape denominator. The calculator converts feet to inches and rounds the combined length once to the nearest chosen mark."],
+  'z-score-calculator': ["When should I use a two-tailed p-value?","Use two tails when departures in either direction matter under the hypothesis. Choose the direction before looking at the result."],
+  'raid-calculator': ["Can RAID 10 always survive two drive failures?","No. Losing both members of the same mirror can lose the array. Separate pairs can each lose one member."],
+  'stamp-duty-calculator': ["Does first-time relief apply above £500,000?","No. Above £500,000 the standard bands apply without first-time relief. For relief, every buyer must be a first-time buyer and intend to occupy the home as their only or main residence."],
+  'standard-deviation-calculator': ["Which standard deviation should I use?","Use population deviation for the entire group you want to describe. For independent observations sampled from a larger group, sample variance uses n minus one."],
+  'volume-calculator': ["Is a tank at one quarter depth one quarter full?","Only for constant horizontal cross sections such as a vertical cylinder. A horizontal cylindrical tank is narrower near its base."],
+  'slope-calculator': ["Is 100% grade vertical?","No. Equal rise and run give 100% grade and a 45 degree angle. A vertical line has zero run, so it has no finite slope."],
+  'time-zone-converter-calculator': ["Why can a local time occur twice?","When clocks move back, two UTC instants can have the same local label. Select the earlier or later occurrence before sharing the meeting time."],
+  'tip-calculator': ["Is service counted in the tip base?","No. Service is added once to the total. Set the extra tip to zero if the included charge already covers what you want to pay."],
+  'download-time-calculator': ["Why is my MB per second lower than Mbps?","Eight bits make one byte. A 100 Mbps link carries at most 12.5 decimal MB per second before overhead."],
+  'one-rep-max-calculator': ["How accurate is an estimated 1RM?","Predictions can vary by exercise and individual. More than ten repetitions adds uncertainty. The model range is not a confidence interval."],
+  'carbon-footprint-calculator': ["Does this cover my whole footprint?","No. It covers selected energy and travel only. Enter your own share of household use and avoid counting electric car charging twice."],
+  'redundancy-pay-calculator': ["Does every year count at my current age?","No. Each completed year uses the age at the start of that year. The calculation includes at most the latest 20 years and requires two full years."],
+  'date-calculator': ["Should I include the end date?","Include it to count every date attended, such as Monday through Friday. Exclude it for elapsed days, such as the number of nights before checkout."],
+  'budget-calculator': ["Do I have to follow the 50/30/20 rule?","No. It is a starting point. Edit the needs and wants shares to reflect your circumstances. The remainder becomes your savings and extra debt target."],
+  'mortgage-affordability-calculator': ["Is the estimated price a mortgage approval?","No. The Canadian scenario tests the higher of 5.25% and contract rate plus two percentage points. The US ratios and UK multiple are examples. Actual eligibility varies."],
+  'mortgage-overpayment-calculator': ["Is a 10% overpayment always free of charges?","No. The example allowance uses each loan year’s opening balance. Check your agreement for the actual limit, reset date and early repayment charge."],
+  'gst-calculator': ["How do I work out GST from an inclusive total?","For a fully taxable Australian amount divide by 11. For New Zealand multiply by 3/23. Keep untaxed lines out of that calculation."],
+  'sales-tax-calculator': ["How do I remove sales tax from a receipt?","Choose inclusive amounts and enter the rates applicable to that sale. A taxable total of 108.25 divided by 1.0825 gives 100 before tax."],
+  'ohms-law-calculator': ["How do I find resistance from power and voltage?","Divide voltage squared by power for a resistive load. Use watts and volts to get ohms."],
+  'watts-to-amps-calculator': ["Why is my AC current higher than watts divided by volts?","At a power factor below one, divide by that factor as well. For balanced three-phase use line-to-line voltage and the square root of three."],
+  'mpg-calculator': ["Can I average MPG readings from multiple fill-ups?","Add the distances and fuel amounts separately, then divide the totals. A simple average can be wrong when the fuel amounts differ."],
+  'horsepower-calculator': ["Can I use peak torque and maximum RPM together?","Only when torque was measured at that same speed. Multiplying two unrelated peaks can overstate power."],
+  'freight-class-calculator': ["Does density determine my NMFC class?","Only if the commodity item uses this scale. Confirm the current item, handling restrictions and packaging with the carrier."],
+  'heloc-calculator': ["Can I borrow the entire amount of my equity?","The line is limited by existing secured debt and your selected ceiling. A lender can approve less or decline the application."],
+  'loan-to-value-calculator': ["Does reaching 80% automatically remove mortgage insurance?","No. This ratio uses the value entered. Original valuation, payment history and lender rules may also matter."],
+  'prorated-rent-calculator': ["Does the move-out day count?","This estimate includes it. If your lease ends before that day, enter the last chargeable day instead."],
+  'rental-yield-calculator': ["Why can cash flow be negative with positive yield?","Cap rate excludes financing. Debt payments can exceed the income left after operating costs."],
+  'dividend-calculator': ["Does the DRIP estimate assume share growth?","No. Each net payment buys fractional shares at the same price. Future payouts and prices may change."],
+  'grout-calculator': ["Should I include extra tiles bought for cuts?","Use only the area receiving grout. Enter a separate allowance for mixing and application losses."],
+  'asphalt-calculator': ["Is loose depth the same as compacted depth?","In the UK, asphalt is often called tarmac. Loose and compacted depths differ. Use the specified finished thickness and matching compacted density. Ask the supplier to confirm both."],
+  'npv-irr-calculator': ["Why is an IRR sometimes missing?","Several sign changes can create multiple roots. The calculator keeps NPV visible and skips ambiguous or out-of-range rates."],
+  'salary-increase-calculator': ["Can I enter my new hourly wage instead?","Select hourly and new gross pay. Use the same paid hours and weeks for both wages to isolate the rate change."],
+  'apr-calculator': ["Why is my APR higher than my interest rate?","Included fees reduce net proceeds. The UK illustration also compounds the monthly rate for a year. Compare offers using the same convention and fee definitions."],
+  'cubic-yard-calculator': ["How many bags of mulch are in a cubic yard?","One cubic yard is 27 cubic feet. At 2 cubic feet per bag that is 13.5 bags, so buy 14 whole bags before adding any allowance."],
+  'retirement-drawdown-calculator': ["How long will savings last with fixed withdrawals?","Set spending growth to zero and choose a projection length. The result counts fully funded years within that window. Returns vary, so compare several scenarios before making decisions."],
+  'pool-volume-calculator': ["Can I use the oval setting for a round pool?","Yes. Enter the same diameter for length and width. Use actual water depth. A complex deep end or a bench needs a more detailed volume estimate."],
+  'compound-interest-calculator': ["How much do I need to save each month?","The starting balance grows by (1 + monthly rate) raised to the number of months. The calculator subtracts that balance from your goal and spreads the gap across the remaining month-end deposits, including their interest."],
+  'loan-comparison-calculator': ["Is the lower monthly payment always cheaper?","A longer term can reduce each instalment while increasing total interest. Compare the payment multiplied by the number of months plus any upfront fee for each offer."],
+  'hourly-to-salary-calculator': ["How do I convert salary to hourly pay?","Divide annual gross salary by weekly paid hours times paid weeks. At 40 hours for 52 paid weeks, 52,000 a year equals 25 per paid hour. For effective pay, exclude paid leave from time worked and add commuting time."],
+  'ev-charging-cost-calculator': ["Why does the meter show more than the battery stores?","Charging loses some energy as heat. At 90% efficiency, storing 36 kWh takes 40 kWh at the meter. Add any session fee once when comparing prices."],
+  'break-even-calculator': ["What is the break-even point formula?","Divide fixed costs by the amount each sale contributes after variable costs and payment fees. Round up to a whole sale. If that contribution is zero or negative, more sales cannot cover fixed costs."],
+  'fuel-cost-calculator': ["How do I convert MPG to L/100 km?","Divide 235.215 by US MPG or 282.481 by UK MPG for an approximate result. A UK gallon is larger. For UK trips enter miles, imperial MPG and price per litre in pounds, such as 1.50 for 150 pence."],
+  'debt-payoff-calculator': ["What if my payment only covers interest?","The balance stays the same. This model needs a payment above monthly interest to reduce the balance. A card that charges interest daily can give different results."],
+  'overtime-pay-calculator': ["How much does time and a half add?","Each eligible hour earns the regular rate plus half that rate. At 20 per hour, that means 30 in gross pay including a premium of 10. Enter the threshold and multiplier that apply to your workweek."],
+  'heat-pump-running-cost-calculator': ["What SCOP does a heat pump need to beat gas?","SCOP is heat delivered per unit of electricity over a season. Divide the electricity price by the gas price and multiply by boiler efficiency as a fraction. Above that SCOP the pump costs less for energy alone."],
+  'dimensional-weight-calculator': ["How is dimensional weight different from billable weight?","Dimensional or volumetric weight is length times width times height divided by a service-specific divisor. This estimate rounds the greater of scale and dimensional weight up to your billing step. Check your carrier contract."],
+  'profit-margin-markup-calculator': ["What price gives me a 30% margin?", "With a cost of 70 and no fees, charge 100. With a 5% selling fee, divide 70 by 0.65 and round up to 107.70. Include any fixed fee in the cost before dividing."],
+  'stair-calculator': ["Why is there one fewer tread than risers?", "The upper floor serves as the last landing. Divide the total rise by the maximum riser height and round up, then multiply one fewer than that count by the minimum tread depth. Check local rules separately."],
+  'btu-ac-size-calculator': ["How many BTU per square foot should I use?", "There is no single multiplier in this chart. A 200 ft² room starts at 6,000 BTU/h and a 500 ft² room at 12,000 BTU/h. The chart assumes an 8 ft ceiling."],
+  'canada-sales-tax-calculator': ["Why can reverse sales tax differ by a cent?", "A receipt may round each tax separately. This calculator checks the nearest pre-tax cent and, for two taxes, its neighbours. If the amounts still differ, compare the rounding on each invoice line."],
+  'board-foot-calculator': ["How many board feet are in a 2 × 4 × 8 board?", "If billed at 2 inches by 4 inches by 8 feet, the board contains 2 × 4 × 8 ÷ 12, or about 5.33 board feet. Use the dimensions on the quote, which may differ from the finished size."],
+  'brick-block-calculator': ["How many bricks do I need per square metre?", "For a 215 × 65 mm face with 10 mm joints, divide 1,000,000 mm² by 225 × 75 mm². That gives about 59.26 bricks per m². Round after calculating the full wall and adding waste."],
+  'wallpaper-calculator': ["Why can a pattern require another roll?", "Each straight-match drop must start at the same point in the pattern. For a 100-inch cut with a 24-inch repeat, start the next drop 120 inches later. The last drop needs only 100 inches."],
+  'rebar-calculator': ["Why is there no stock price for my grid?", "If any cut exceeds the stock length, the calculator stops at cut quantities. A longer bar or an approved splice detail is needed. The count assumes straight cuts in one layer."],
+  'fence-calculator': ["Can moving a gate change how many panels I need?", "Yes. With 8 ft panels, two 28 ft runs need four each. Moving the gate to leave 24 ft and 32 ft takes three and four. Enter the span between gate post centres."],
+  'site-mix-cement-calculator': ["Can I use a premixed concrete bag weight here?", "Use the cement weight in a tested batch and the fresh concrete volume it produced. Divide the required volume including reserve by that yield and round up to whole batches. For premixed bags, use the Concrete Calculator."],
+};
+
+/**
+ * Reviewed search qualifiers, used verbatim where the first keyword that fits
+ * is weak or no keyword fits beside a long tool name.
+ */
+const toolTitleQualifiers: Partial<Record<string, string>> = {
+  'multi-format-campaign-planner': 'Ad & Social Image Sizes',
+  'ai-crawler-policy-builder': 'robots.txt Generator',
+  'coding-agent-instructions-builder': 'AGENTS.md Generator',
+  'prompt-cache-efficiency-simulator': 'Caching Calculator',
+  'cache-stampede-simulator': 'Thundering Herd',
+  'passkey-migration-planner': 'Passwordless Rollout',
+  'ai-prompt-injection-scanner': 'LLM Security Check',
+  'context-engineering-simulator': 'LLM Context Window',
+  'monolith-vs-microservices-lab': 'Architecture Decision',
+  'web-performance-budget-planner': 'Core Web Vitals',
+  'accessibility-remediation-planner': 'WCAG Fix Plan',
+  'local-ai-vs-cloud-ai-decision-lab': 'Local LLM vs Cloud',
+  'web-rendering-strategy-decision-lab': 'SSG vs SSR vs CSR',
+  'zero-downtime-schema-change-planner': 'Safe Migrations',
+  'ai-agent-cost-loop-simulator': 'Token Spend',
+  'real-time-transport-decision-lab': 'SSE vs WebSocket',
+  'agent-memory-architecture-planner': 'LLM Memory Design',
+  'llm-output-assurance-decision-lab': 'Validate AI Output',
+  'content-credentials-workflow-doctor': 'C2PA Check',
+  'ai-agent-sandbox-policy-builder': 'Agent Containment',
+  'data-contract-drift-doctor': 'Breaking Changes',
+  'async-messaging-decision-lab': 'Queue vs Pub/Sub',
+  'browser-security-policy-doctor': 'Security Headers',
+  'frontend-data-exposure-doctor': 'Storage Privacy',
+  'distributed-systems-tax': 'Microservices Cost',
+  'value-study-maker': 'Tonal Value Tool',
+  // Calculators batch 01 (Codex, pending merge): qualifiers from CALCULATORS-BATCH-01 queries.
+  'mortgage-payment-calculator': "Term & Amortization",
+  'auto-loan-calculator': "Car Payment & Trade-In",
+  'rent-vs-buy-calculator': "Home Sale Break-Even",
+  'car-lease-vs-buy-calculator': "Monthly Payment & Lease vs Buy",
+  'roas-calculator': "Return on Ad Spend & Break-Even ROAS",
+  'inventory-reorder-point-calculator': "Safety Stock & Lead Time",
+  'paver-patio-calculator': "Packs, Base & Sand",
+  'decking-calculator': "Board Count & Layout",
+  'insulation-calculator': "R-Value, U-Value & Packs",
+  'tire-size-calculator': "Compare Tyre Sizes & Speedometer",
+  'time-card-calculator': "Work Hours, Timesheet & Breaks",
+  'cpm-calculator': "Cost per Thousand Impressions",
+  'discount-calculator': "Percent Off & Stacked Deals",
+  'resistor-color-code-calculator': "4, 5 & 6 Band",
+  'business-days-calculator': "Working Days Between Dates",
+  'voltage-drop-calculator': "Wire Size & Distance",
+  'commission-calculator': "Flat, Tiered & Target Pay",
+  'pallet-calculator': "Boxes per Pallet, Layers & CBM",
+  'time-calculator': "Add Hours & Find Duration",
+  'grade-calculator': "Weighted Grade & Final Exam",
+  'gpa-calculator': "Weighted, Unweighted & Cumulative",
+  'percentage-calculator': "Percent Of, Increase & Change",
+  'pace-calculator': "Running Pace per Mile & Km, Splits",
+  'sample-size-calculator': "Survey Margin of Error",
+  'aspect-ratio-calculator': "16:9, 4:5 & Resize",
+  'scale-calculator': "Drawing & Model Scale",
+  'cups-to-grams-calculator': "Flour, Sugar & Butter",
+  'subnet-calculator': "IPv4 CIDR, Mask & Host Range",
+  'holiday-entitlement-calculator': "UK Annual Leave",
+  'molarity-calculator': "Mass, Moles & Dilution",
+  'cbm-calculator': "Cubic Metres & Container Fill",
+  'cagr-calculator': "Annual Growth Rate & ROI",
+  'number-base-converter-calculator': "Hex, Binary & Decimal",
+  'triangle-calculator': "Sides, Angles & Area",
+  'fraction-calculator': "Mixed Numbers & Inches",
+  'z-score-calculator': "P-Value & Percentile",
+  'raid-calculator': "Usable Capacity & Redundancy",
+  'stamp-duty-calculator': "England & NI SDLT Rates",
+  'standard-deviation-calculator': "Average & Sample SD",
+  'volume-calculator': "Shapes & Tank Fill",
+  'slope-calculator': "Percent, Degrees & Ratio",
+  'time-zone-converter-calculator': "Meeting Planner",
+  'tip-calculator': "Split Bill & Service",
+  'download-time-calculator': "Speed & Upload",
+  'one-rep-max-calculator': "1RM Estimates",
+  'carbon-footprint-calculator': "UK & US Factors",
+  'redundancy-pay-calculator': "GB Statutory Pay",
+  'date-calculator': "Days Between Dates & Add Days",
+  'budget-calculator': "50/30/20 Needs, Wants & Savings",
+  'mortgage-affordability-calculator': "US, Canada & UK",
+  'mortgage-overpayment-calculator': "Time & Interest Saved",
+  'gst-calculator': "Add or Remove GST, Australia & NZ",
+  'sales-tax-calculator': "Add or Remove US Sales Tax",
+  'ohms-law-calculator': "Volts, Amps, Ohms & Watts",
+  'watts-to-amps-calculator': "kW, kVA & 3-Phase",
+  'mpg-calculator': "US & UK MPG, L/100km & km/L",
+  'horsepower-calculator': "HP to kW, PS & Torque",
+  'freight-class-calculator': "LTL Density & NMFC Bands",
+  'heloc-calculator': "Home Equity & Payment Jump",
+  'loan-to-value-calculator': "LTV Ratio & Equity",
+  'prorated-rent-calculator': "Move-In & Move-Out Costs",
+  'rental-yield-calculator': "Cap Rate & Cash Flow",
+  'dividend-calculator': "Yield, Income & Reinvestment",
+  'grout-calculator': "Tile Joints & Bag Count",
+  'asphalt-calculator': "Driveway Tons & Cost",
+  'npv-irr-calculator': "Cash Flows & Payback",
+  'salary-increase-calculator': "Raise Percentage & Pay Rise",
+  'apr-calculator': "Loan Cost With Fees",
+  'retirement-drawdown-calculator': "How Long Money Lasts",
+  'pool-volume-calculator': "Gallons & Litres by Shape",
+  'compound-interest-calculator': "Savings Goal & Deposits",
+  'loan-comparison-calculator': "Compare Repayments & Fees",
+  'hourly-to-salary-calculator': "Yearly & Monthly Pay",
+  'ev-charging-cost-calculator': "Home vs Public Charging",
+  'break-even-calculator': "Units & Price Floor",
+  'fuel-cost-calculator': "Cost per Person",
+  'debt-payoff-calculator': "Credit Card & Loan Payoff",
+  'overtime-pay-calculator': "Time and a Half Pay",
+  'heat-pump-running-cost-calculator': "vs Gas Boiler",
+  'dimensional-weight-calculator': "DIM & Volumetric Weight",
+  'profit-margin-markup-calculator': 'Price After Fees',
+  'stair-calculator': 'Rise, Run & Tread Depth',
+  'btu-ac-size-calculator': 'Aircon Size by Room',
+  'canada-sales-tax-calculator': 'Add or Reverse Tax',
+  'board-foot-calculator': 'Compare Piece Prices',
+  'brick-block-calculator': 'Wall Area & Pack Cost',
+  'wallpaper-calculator': 'Rolls & Pattern Repeat',
+  'rebar-calculator': 'Slab Grid & Cut List',
+  'fence-calculator': 'Posts, Panels & Gate Spacing',
+  'site-mix-cement-calculator': 'Bags from Batch Yield',
+  'concrete-calculator': 'Yards & Bags',
+  'roofing-calculator': 'Roof Pitch & Shingle Bundles',
+  'square-footage-calculator': 'Room Area in ft² & m²',
+  'uk-vat-calculator': 'Add or Remove VAT',
+  'paint-calculator': 'Gallons or Litres for Walls',
+  'solar-savings-calculator': 'Payback & Export Tariff',
+  'cubic-yard-calculator': 'Gravel, Soil & Mulch',
+  'drywall-calculator': 'Sheets for Walls & Ceilings',
+  'electricity-cost-calculator': 'Appliance kWh Cost',
+  'tile-calculator': 'Tiles, Boxes & Waste',
+};
+
+/**
+ * Lead with the tool name, then the phrase a person would actually search.
+ * Keywords already contained in the name are skipped so a title never repeats
+ * itself, the first keyword that fits wins, and the site name closes the title
+ * so SEO.astro does not append a second one.
+ */
+function toolTitle(tool: Tool): string {
+  const suffix = ` | ${SITE.name}`;
+  const withQualifier = (qualifier: string) => `${tool.name} — ${qualifier}${suffix}`;
+  const reviewed = toolTitleQualifiers[tool.slug];
+  if (reviewed && withQualifier(reviewed).length <= TOOL_TITLE_REVIEWED_MAX) return withQualifier(reviewed);
+
+  const name = tool.name.toLowerCase();
+  const qualifier = tool.keywords
+    .filter((keyword) => {
+      const candidate = keyword.toLowerCase();
+      return !name.includes(candidate) && !candidate.includes(name);
+    })
+    .map(titleCasePhrase)
+    .find((candidate) => withQualifier(candidate).length <= TOOL_TITLE_MAX);
+  return qualifier ? withQualifier(qualifier) : `${tool.name}${suffix}`;
+}
+
+// Extra visible answers, each with its own anchor. Add one only for a question people really search.
+const moreQuestions: Record<string, ToolSeoContent['questions']> = {
+  'percentage-calculator': [
+    ['percent-of', 'How much is 20% of 150?', 'Multiply 150 by 0.20 to get 30.'],
+    ['part-as-percent', 'What percent is X of Y?', 'Divide X by Y and multiply by 100. For example, 30 out of 120 is 25%.'],
+    ['undo-increase', 'How do I reverse a percentage increase?', 'Divide by one plus the increase as a decimal. A total of 120 after a 20% increase started at 100.'],
+    ['undo-discount', 'How do I find the price before a discount?', 'Divide the reduced price by the share left. At 20% off, divide 80 by 0.8 to recover 100.'],
+    ['percentage-points', 'How do percentage points differ from percent change?', 'Going from 20% to 25% adds five percentage points. Relative to the original 20%, the increase is 25%.'],
+  ],
+  'slope-calculator': [
+    ['slope-in-degrees', 'How do I convert a slope to degrees?', 'Take the inverse tangent of rise divided by run. A 1:10 slope is 10%, which is about 5.71 degrees. A 2% slope is only about 1.15 degrees.'],
+    ['two-to-one', 'What angle is a 2:1 slope?', 'It depends on which number comes first. Earthwork drawings often write run to rise, so 2:1 means 2 across for 1 up: 50%, or about 26.57 degrees. Read as rise to run, the same 2:1 is 200%, or about 63.43 degrees. Check the convention on your drawing.'],
+    ['slope-length', 'How do I find the length of a slope?', 'Use the square root of rise squared plus run squared. A rise of 3 over a run of 4 has a slope length of 5. If you know the grade and the rise, choose Percent grade and set the known distance to the rise.'],
+    ['slope-terms', 'Are slope, grade, gradient and fall the same thing?', 'They describe the same steepness. Grade is common in the US and is written as a percent. Gradient is common in the UK, Australia and New Zealand and is often written as 1 in N. Fall usually describes drains and paving, in millimetres per metre or inches per foot.'],
+  ],
+  'canada-sales-tax-calculator': [
+    ['add-tax', 'How do I add GST and PST to a price?', 'Work out each tax on the price before tax, then add both. In British Columbia, CAD 250 plus 5% GST (CAD 12.50) and 7% PST (CAD 17.50) comes to CAD 280.'],
+    ['reverse-tax', 'How do I find the price before tax?', 'Divide the total by one plus the combined rate. In Ontario, CAD 113 divided by 1.13 is CAD 100. Taking 13% off CAD 113 gives CAD 98.31, which is too low because the tax was charged on the smaller amount.'],
+    ['gst-hst-pst', 'What is the difference between GST, HST and PST?', 'GST is the 5% federal tax. HST joins it with a provincial part in one rate. PST, called RST in Manitoba and QST in Quebec, is a separate provincial tax charged beside GST.'],
+  ],
+  'btu-ac-size-calculator': [
+    ['aircon-size', 'What size aircon do I need for my room?', 'Start from the floor area. In this chart a 15 m² room needs about 6,000 BTU/h (1.8 kW) and a 40 m² room about 10,000 BTU/h (2.9 kW). Add capacity for strong sun, more than two people or a kitchen.'],
+    ['btu-to-kw', 'How do I convert BTU to kW for an air conditioner?', 'Divide BTU per hour by 3,412. A 12,000 BTU/h unit gives about 3.5 kW of cooling. The electrical input on the label is a different, lower figure.'],
+  ],
+  'jwt-time-machine': [
+    ['exp-to-date', 'How do I convert a JWT exp or iat value to a date?', 'The value counts seconds since 1 January 1970 in UTC. Multiply it by 1,000 for a JavaScript date. For example, an exp of 1798761600 means 1 January 2027 at 00:00 UTC.'],
+  ],
+  'structured-output-json-schema-builder': [
+    ['schema-dialect', 'Which JSON Schema version does this builder use?', 'It writes and checks a practical subset of JSON Schema Draft 2020-12, using the dialect https://json-schema.org/draft/2020-12/schema. A pasted schema that declares another draft gets a warning instead of a silent rewrite.'],
+  ],
+};
+
 export function getToolSeo(tool: Tool, family: Family): ToolSeoContent {
   const primaryProblem = tool.keywords[0] || tool.name;
   const relatedPhrases = tool.keywords.slice(1, 4);
@@ -182,7 +528,10 @@ export function getToolSeo(tool: Tool, family: Family): ToolSeoContent {
   const searchLanguage = [primaryProblem, ...relatedPhrases.slice(0, 2)];
 
   return {
-    title: `${tool.name} | Toolooo`,
+    title: toolTitle(tool),
+    faq: toolQuestions[tool.slug],
+    followUp: followUps[tool.slug],
+    questions: moreQuestions[tool.slug],
     description: tool.seoDescription || tool.shortDescription,
     primaryProblem,
     relatedPhrases,

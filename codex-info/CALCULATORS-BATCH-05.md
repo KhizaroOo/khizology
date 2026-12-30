@@ -1,0 +1,35 @@
+# Calculator Batch 05 · review and SEO handover
+
+Base 1accf5a. The complete candidate is in khizology-dev on dev-dev. No release or indexing action. Claude’s CALCULATORS-BATCH-05-DEMAND-SEO-HANDOVER.md supplied Bing exact-phrase counts for 18 September–15 December 2026. These are demand signals, not measured site traffic. No CPC or revenue prediction. Car Depreciation and Flooring remain excluded.
+
+## Competitive review and manual checks
+
+Scores estimate distinctiveness relative to the inspected alternatives. A 3 means a useful difference in an established workflow. A 4 means a distinct decision or transfer beyond the core calculation. These are product judgments without user testing. Start with Reset example on each page. Routes use /toolbox/{slug}-calculator/.
+
+| ID and slug | Demand and audience | Comparison, value and boundary | Manual scenario and expected result | Uniqueness |
+|---|---|---|---|---|
+| 042 tire-size | tire size calculator 44,227, tyre size calculator 3,668. US/CA and AU/GB/NZ | [TireSize](https://tiresize.com/comparison/) also visualizes sizes and supports flotation codes. Our metric sidewall inputs compare radius and speed together without fitment advice. | 205/55 R16 to 225/45 R17 at 60 mph gives 60.228 mph. | 3/5 |
+| 047 time-card | time card calculator 73,922, mainly US | [Calculator.net](https://www.calculator.net/time-card-calculator.html) offers pay and saved timesheets. Here one week stays in memory. Transfer the final shift to isolate its additional pay. | 22:00–06:00 with 45 minutes unpaid gives 07:15 and 7.25 hours. | 4/5 |
+| 041 cpm | cpm calculator 14,369. US/GB/CA/AU ad buying | [Omni](https://www.omnicalculator.com/finance/cpm) already solves the three media variables. Our difference is a spend transfer to incremental ROAS and an editable click assumption. | 600 over 75,000 impressions gives CPM 8. At 1.5%, expect 1,125 clicks. | 4/5 |
+| 046 discount | discount calculator 24,581. US/GB/CA/AU shopping | [Calculator.net](https://www.calculator.net/discount-calculator.html) includes reverse pricing. Compare two delivered prices per unit after stacking. No automatic tax. | 100 less 20% then 10% plus 8 shipping across four items costs 20 each. Five delivered for 95 costs 19 each. | 4/5 |
+| 049 resistor-color-code | resistor color code 21,051. US/CA/IE electronics | [Vishay](https://www.vishay.com/en/resistors/color-code-calculator/) supports band selection. Text labels accompany our drawing and range. No reverse encoding. | Yellow, violet, red, gold gives 4,700 Ω, range 4,465–4,935 Ω. | 3/5 |
+| 044 business-days | business days calculator 16,767 and working days calculator 12,650. US/GB/AU/IE | [Timeanddate](https://www.timeanddate.com/date/workdays.html) has regional calendars. Our custom weekdays, four boundaries and explicit closures work alongside optional 2026–2027 presets. | With Scotland selected, one working day after 31 December 2026 is 5 January 2027. | 3/5 |
+| 045 voltage-drop | voltage drop calculator 14,456. US/CA/AU/GB | [Calculator.net](https://www.calculator.net/voltage-drop-calculator.html) has richer impedance data. Our narrower resistance estimate shows distance and theoretical area together. No safety approval. | 120 V DC, 10 A, copper AWG 12, 50 ft one way gives 1.976 V or 1.646%. | 3/5 |
+| 048 commission | commission calculator 2,202. US/GB/CA/AU sales | [Calculator.net](https://www.calculator.net/commission-calculator.html) shows simple percentages. Compare a marginal tier with flat earnings and reverse a personal target after splitting. | 15,000 sales at 5% then 8% over 10,000 plus 2,000 base gives 2,900. Target 3,200 needs 18,750 sales. | 4/5 |
+| 050 pallet | pallet calculator 1,314. US/GB logistics. Exact loading keyword unproven | [Omni](https://www.omnicalculator.com/other/pallet) supports pallet types and weight. Here check weight-limited partial layers and send one carton to Dimensional Weight. Uniform upright grids only. | 48 × 40 in, 16 × 10 × 12 in cartons at 25 lb, 50 lb tare and 1,100 lb cap gives 42 boxes, six on top. | 4/5 |
+| 043 retirement-drawdown | retirement drawdown calculator 375. UK-led drawdown intent, low-confidence | [Calculator.net](https://www.calculator.net/retirement-calculator.html) covers broader planning. Compare lower returns and cumulative shortfalls without pension rules. Constant annual scenarios only. | 100,000 savings, 10,000 spending, zero return, income and inflation gives 10 fully funded years over 30. | 3/5 |
+
+## Release follow-up
+
+The model files link calculation references. Recheck conductor constants, resistor markings and finance disclosures when those references change. Rates, delivery charges, margins and calendars remain editable. No annual holiday feeds or taxpayer tables to maintain. Revisit query overlap for Time Card versus Overtime, and CPM versus ROAS. Verify local short titles, FAQs and canonical links against the final published versions after authorization. Confirm GA4 receipt separately. Browser tests intercept the tag transport. No IndexNow submissions during review.
+## Local release preparation
+
+The candidate retains all ten Batch 05 pages and excludes Batch 06. Custom holiday fields now start empty. Low-ohm tolerance bounds retain precision. Tire inputs explain fixed sidewall units, Voltage Drop identifies the one-way run and comparison percentage, and Retirement Drawdown reports the spending gap under the lower return. Narrow unit selectors reserve space for the arrow.
+
+Verified locally on dev-dev against 1accf5a. Production build and verify:release passed. Inventory was 150 tools, 50 calculators, six families, 182 sitemap URLs and 187 built pages. All 171 calculator tests and 100 calculator consent cases passed with intercepted analytics transport, including 14 connected journeys. Chromium checks covered the ten new pages at 320, 375, 390, 768, 1024 and 1440 CSS pixels in light and dark themes. Workspace axe checks ran at 390 in both themes. Each new route has a visible FAQ, self-canonical, structured data, calculator social image and at least two inbound calculator links.
+
+Claude’s 19 December independent review passed. Applied timesheet, lunch-break, cable, pension drawdown and related-link edits. Pay remains in Overtime Pay. No tire thresholds or cross-batch links. Live checks await approval.
+
+## Business Days calendar maintenance
+
+Default is None. Check [US OPM schedules](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/) and [GOV.UK bank holidays](https://www.gov.uk/bank-holidays) before extending beyond 2026–2027. US federal dates use Monday–Friday observance, including 31 December 2027 from the 2028 schedule. England and Wales share one calendar. Scotland excludes Easter Monday and includes 15 June 2026. Northern Ireland and local employer schedules are outside scope. Update Good Friday dates, exceptional closures, support bounds, metadata and independent date fixtures together. Reconcile these Batch 05 changes into the isolated Batch 06 snapshot before its integration.

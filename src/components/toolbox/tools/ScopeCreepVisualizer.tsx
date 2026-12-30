@@ -172,8 +172,9 @@ export default function ScopeCreepVisualizer() {
         <InputField label="Quoted project price" value={quotedPrice} onChange={setQuotedPrice} suffix={symbol} />
         <InputField label="Original estimated hours" value={originalHours} onChange={setOriginalHours} suffix="hrs" />
         <div>
-          <label style={fieldLabelStyle}>Currency</label>
+          <label htmlFor="scope-currency" style={fieldLabelStyle}>Currency</label>
           <select
+            id="scope-currency"
             style={fieldInputStyle}
             value={currencyPref.code}
             onChange={(e) => setCurrencyPref({ ...currencyPref, code: e.target.value })}

@@ -3,6 +3,7 @@ import { preview, previewSrcset } from "../utils/imagePreview";
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import Breadcrumb from '../components/ui/Breadcrumb.astro';
 import ArtworkGrid from '../components/artworks/ArtworkGrid';
+import { artworkPages, artworkPath } from '../data/artworkPages';
 import { artworks } from '../data/artworks';
 import { monsters } from '../data/monsters';
 import { url } from '../utils/url';
@@ -14,9 +15,11 @@ const ACCENT = '#F5CF5C';
 const monster = monsters.find(m => m.id === 'artooo')!;
 const artoooVoice = getMonsterVoice(monster);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const artworkTitle = `Artooo — ${artworks.length} Original Artworks | Khizooology`;
-const artworkDescription = `Browse ${artworks.length} original artworks by Khizar Imtiaz (khizooo), from sticky-note sketches to digital paintings. Filter by subject and view each piece up close.`;
+const artworkTitle = `Artooo — Original Sketches & Digital Art | Khizooology`;
+const artworkDescription = `Browse ${artworks.length} original artworks by Khizar Imtiaz. Filter sketches and digital paintings by subject, view individual pieces and read the artist’s notes.`;
 const seoContext = { site: Astro.site!, base: import.meta.env.BASE_URL };
+// Social card: a 1200×630 crop of this artwork (public/images/site/artooo-social.png).
+const socialArtwork = artworks.find(artwork => artwork.filename === '1st-day-at-sea.jpg')!;
 const galleryTopics = [
   { tag: 'nature', label: 'Nature', context: 'Plants, landscapes and natural subjects.' },
   { tag: 'animals', label: 'Animals', context: 'Animal characters and creature studies.' },
@@ -44,6 +47,7 @@ const jsonLd = pageSchema({
           '@type': 'VisualArtwork',
           '@id': `${absoluteUrl('/artworks', seoContext)}#art-${artwork.slug}`,
           name: artwork.title,
+          url: new URL(url(artworkPath(artwork)), Astro.site).href,
           image: absoluteUrl(`/images/artworks/${artwork.filename}`, seoContext),
           creator: personReference(seoContext),
           keywords: artwork.tags.join(', '),
@@ -60,6 +64,8 @@ const jsonLd = pageSchema({
 <BaseLayout
   title={artworkTitle}
   description={artworkDescription}
+  ogImage="/images/site/artooo-social.png"
+  ogImageAlt={`${socialArtwork.title} by khizooo: a person in a yellow hat rows a wooden boat with a pink cat across blue water`}
   accentColor={ACCENT}
   jsonLd={jsonLd}
 >
@@ -70,7 +76,7 @@ const jsonLd = pageSchema({
         <div class="art-hero-text">
           <Breadcrumb crumbs={[{ label: 'artooo', href: url('/artworks') }]} accentColor={ACCENT} />
           <div class="art-hero-badge">
-            <img src={preview("/images/Monsters/artooo.png")} alt="artooo" width="40" height="40" class="art-hero-monster" />
+            <img src={preview(monster.image)} alt="artooo" width="40" height="40" class="art-hero-monster" />
             <span class="k-section-label" style={`color: var(--m-artooo-text)`}>artooo · Artworks</span>
           </div>
           <h1 class="art-hero-title">
@@ -105,7 +111,7 @@ const jsonLd = pageSchema({
                   src={preview(`/images/artworks/${a.filename}`)}
                   srcset={previewSrcset(`/images/artworks/${a.filename}`)}
                   sizes="(max-width: 768px) 30vw, 180px"
-                  alt={a.title}
+                  alt={a.alt}
                   width={a.width}
                   height={a.height}
                   loading={i < 2 ? 'eager' : 'lazy'}
@@ -128,9 +134,14 @@ const jsonLd = pageSchema({
         <h2 class="art-gallery-title">Browse All Artworks</h2>
         <p class="art-gallery-sub">Click any artwork to see it up close.</p>
       </div>
-      <ArtworkGrid artworks={artworks} subjects={galleryTopics.map(({ tag, label }) => ({ tag, label }))} base={base} emptyStateText={artoooVoice.microcopy.empty} client:load />
+      <ArtworkGrid artworks={artworks} detailLinks={Object.fromEntries(artworkPages.map(({ art, path }) => [art.slug, url(path)]))} subjects={galleryTopics.map(({ tag, label }) => ({ tag, label }))} base={base} emptyStateText={artoooVoice.microcopy.empty} client:load />
     </div>
   </section>
+
+  <nav class="k-container art-notes" aria-labelledby="notes-heading">
+    <h2 id="notes-heading">Artist notes on selected works</h2>
+    {artworkPages.map(({ art, path }) => <a href={url(path)}>{art.title}</a>)}
+  </nav>
 
   <!-- CTA strip -->
   <section class="art-cta-strip">
@@ -154,6 +165,8 @@ const jsonLd = pageSchema({
 </BaseLayout>
 
 <style>
+  .art-notes { padding-block: 1.5rem; }
+  .art-notes a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 1.25rem; color: var(--m-artooo-text); text-decoration: underline; }
   /* ── Hero ── */
   .art-hero {
     background: var(--k-bg);

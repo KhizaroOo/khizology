@@ -295,6 +295,7 @@ export default function JwtTimeMachine() {
       </p>
 
       <textarea
+        aria-label="JWT to decode"
         value={token}
         onChange={(e) => {
           setToken(e.target.value);

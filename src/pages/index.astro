@@ -11,7 +11,7 @@ import { getAvailableToolFamilies, getToolCountByFamily, activeTools as toolboxT
 import { infoooWorlds } from '../data/infooo';
 import { SITE } from '../data/site';
 import { url } from '../utils/url';
-import { personSchema, websiteSchema } from '../utils/schema';
+import { organizationSchema, personSchema, websiteSchema } from '../utils/schema';
 
 const families = getAvailableToolFamilies(allFamilies);
 const seoContext = { site: Astro.site!, base: import.meta.env.BASE_URL };
@@ -19,7 +19,7 @@ const activeToolCount = toolboxTools.length;
 const publishedInfoooCount = infoooWorlds.filter((world) => world.status === 'published' && world.visibility === 'public').length;
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@graph': [websiteSchema(seoContext), personSchema(seoContext)],
+  '@graph': [websiteSchema(seoContext), personSchema(seoContext), organizationSchema(seoContext)],
 };
 ---
 
@@ -69,6 +69,7 @@ const jsonLd = {
           <!-- All monsters -->
           {monsters.map(m => (
             <div
+              data-monster={m.id}
               class={`hug-card${m.status === 'coming-soon' ? ' hug-soon' : ''}`}
               style={`--mc: ${m.color}`}
             >
@@ -94,7 +95,7 @@ const jsonLd = {
       <SectionHeader
         label="The Universe"
         title="Meet the Monsters"
-        description={`Each monster is a creative module. A world of its own. ${activeMonsters.length} are live. More are being unleashed.`}
+        description={`Each monster is a creative module. A world of its own. ${activeMonsters.length} have a home here. More are being unleashed.`}
         accentColor="var(--k-accent)"
         align="center"
       />
@@ -121,7 +122,7 @@ const jsonLd = {
               src={preview('/images/artworks/' + art.filename)}
               srcset={previewSrcset('/images/artworks/' + art.filename)}
               sizes="(max-width: 600px) 50vw, (max-width: 1024px) 25vw, 280px"
-              alt={art.title}
+              alt={art.alt}
               loading="lazy"
               width={art.width}
               height={art.height}
@@ -142,7 +143,7 @@ const jsonLd = {
       <SectionHeader
         label="toolooo — Toolbox"
         title="Turn Invisible Problems Into Visible Ones"
-        description={`${toolboxTools.length} small browser tools that help you check, simulate, decide, plan, and create. No signup, no backend, no bullshit.`}
+        description={`${toolboxTools.length} small browser tools that help you check, simulate, decide, plan, create, and calculate. No signup, no backend, no bullshit.`}
         accentColor="#F7933C"
         cta={{ label: 'Open Toolbox', href: url('/toolbox') }}
       />
@@ -335,6 +336,7 @@ const jsonLd = {
     box-shadow: 0 4px 12px var(--k-shadow);
     transition: transform 0.2s;
   }
+  .hug-card[data-monster="printooo"] { background: color-mix(in srgb, var(--mc) 24%, var(--k-bg-card)); }
   .hug-card:hover { transform: translateY(-3px); }
   .hug-card span {
     font-size: 0.55rem; font-weight: 700; color: var(--k-text);
@@ -417,7 +419,7 @@ const jsonLd = {
   .artwork-hover span { color:#fff; font-size:0.75rem; font-weight:600; }
   .artwork-thumb:hover .artwork-hover { opacity: 1; }
 
-  /* TOOLBOX - 5 families */
+  /* TOOLBOX — available families */
   .toolbox-section { background: var(--k-bg-card); }
   .toolbox-two-cats {
     display: grid;

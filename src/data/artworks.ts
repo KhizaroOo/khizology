@@ -5,6 +5,8 @@ export interface Artwork {
   id: string;
   slug: string;
   title: string;
+  /** Image alt text: defaults to the title plus the first sentence of the artist's own story. */
+  alt: string;
   filename: string;
   tags: string[];
   width: number;
@@ -13,6 +15,9 @@ export interface Artwork {
   story?: string;
   year?: number;
   medium?: string;
+  instagramPublished?: string;
+  seoTitle?: string;
+  artistName?: string;
   whatIWasThinking?: string;
   collection?: string;
   relatedArtwork?: string[];
@@ -116,7 +121,7 @@ const artworkTitleOverrides: Record<string, string> = {
   'what-we-hide.jpg': 'What We Hide',
 };
 
-const rawFiles: Array<Omit<Artwork, 'id' | 'slug' | 'title' | 'width' | 'height'>> = [
+const rawFiles: Array<Omit<Artwork, 'id' | 'slug' | 'title' | 'alt' | 'width' | 'height'> & { alt?: string }> = [
   // Story, perspective and process text supplied by Khizar on 2026-11-05.
   { filename: '1st-day-at-sea.jpg', tags: ['sea', 'nature', 'story'],
     story: "I drew a small boat surrounded by blue water. The person and the boat take up only a little of the sea.",
@@ -555,6 +560,17 @@ const rawFiles: Array<Omit<Artwork, 'id' | 'slug' | 'title' | 'width' | 'height'
     whatIWasThinking: "People act differently depending on the situation, the people around them, and what they are feeling.",
     behindTheSketch: "Two faces were a simple way to show that idea.",
   },
+  { filename: 'the-silent-summit.webp', tags: ['mountain', 'nature', 'landscape', 'sky', 'detail', 'perspective'],
+    alt: 'Hand-drawn mountain peak with intricate dark strokes, warm brown rocky slopes and a textured blue sky.',
+    seoTitle: 'The Silent Summit – Hand-Drawn Mountain Sketch | Khizooology',
+    medium: 'Hand-drawn coloured sketch',
+    artistName: 'KhizoOo',
+    relatedArtwork: ['peak-perfection', 'echoes-of-the-forest-house', 'tree-house-01'],
+    instagramPublished: '2026-11-06',
+    story: 'Rock, sky, and a lot of little lines.\n\nI drew this mountain with rugged dark strokes, warm earthy shades, and a wide blue sky.',
+    whatIWasThinking: 'What fascinated me was how hundreds of seemingly random lines could come together to form something so powerful and still.',
+    behindTheSketch: 'Sometimes, even chaos can create something beautiful.',
+  },
   { filename: 'the-spot.jpg', tags: ['concept', 'abstract'],
     story: "I stacked little houses into a tall, crooked tower. Each floor points in a slightly different direction.",
   },
@@ -632,6 +648,8 @@ const normalizedSlugCounts = rawFiles.reduce((counts, { filename }) => {
 // Numbered filenames establish these series; they do not establish artist collections.
 const numberedSeries = (filename: string) => filename.match(/^(tree-house|flower|raw-beauty|jack-and-sally)[ -]\d+\.jpg$/i)?.[1].toLowerCase();
 
+const firstSentence = (text: string) => text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
+
 export const artworks: Artwork[] = rawFiles.map(({ filename, tags, ...context }) => {
   const normalizedSlug = normalizeArtworkSlug(filename);
   const slug = normalizedSlugCounts.get(normalizedSlug)! > 1
@@ -643,6 +661,7 @@ export const artworks: Artwork[] = rawFiles.map(({ filename, tags, ...context })
     id: `artwork:${filename}`,
     slug,
     title: artworkTitleOverrides[filename] ?? slugToTitle(filename),
+    alt: `${artworkTitleOverrides[filename] ?? slugToTitle(filename)}${context.story ? `: ${firstSentence(context.story)}` : ', artwork by khizooo'}`,
     filename,
     tags,
     ...context,

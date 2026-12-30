@@ -1,0 +1,118 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro'
+import {getMonsterById} from '../../data/monsters'
+import {absoluteUrl} from '../../utils/seo'
+import {url,img} from '../../utils/url'
+import {groups,templates,find} from '../../print/model'
+import Editor from '../../print/Editor'
+import '../../print/print.css'
+export const getStaticPaths=()=>[undefined,...Object.keys(groups).map(g=>'category/'+g),...templates.map(t=>t.id)].map(path=>({params:{path}}))
+const path=Astro.params.path||''
+const t=find(path)
+const group=t?.group||path.split('/')[1] as keyof typeof groups
+const monster=getMonsterById('printooo')!
+const name=t?.name||groups[group]||'Printooo'
+const featured=['graph-paper','weekly-planner','lined-paper','dot-grid-paper','monthly-calendar','isometric-paper','daily-planner','cornell-notes']
+const rank=(id:string)=>featured.includes(id)?featured.indexOf(id):100
+const matches=templates.filter(a=>a!==t&&(!group||a.group===group)).sort((a,b)=>rank(a.id)-rank(b.id))
+const items=t?matches.concat(templates.filter(a=>a.group!==group&&a.group===(group==='graph'?'art':'writing'))).slice(0,4):matches
+const quick={graph:'Graph & grid',planning:'Planners',writing:'Writing',calendar:'Calendars',study:'School',art:'Drawing',records:'Trackers'}
+const heart="M12 21 3 12C-3 5 6-1 12 6 18-1 27 5 21 12Z"
+const familyCount=templates.filter(item=>item.id!=='print-calibration').length
+const purposes={Study:['writing','practice','graph','math','study'],Organize:['planning','records','home','finance','focus','office'],Sketch:['art'],Music:['music'],Play:['games']}
+const description=t?t.tip+' Customize and download a free PDF.':group?'Make printable '+name.toLowerCase()+' sheets including '+items.slice(0,3).map(a=>a.name).join(', ')+'. Adjust paper size and ink, then print or download a free PDF.':monster.description
+const abs=(p:string)=>absoluteUrl(p,{site:Astro.site!,base:import.meta.env.BASE_URL})
+const crumbs=[['Home','/'],['Printooo','/print'],...(group?[[groups[group],'/print/category/'+group]]:[]),...(t?[[name,'/print/'+path]]:[])]
+---
+<BaseLayout title={t?name+' – Printable PDF':group?name+' Printables':'Printooo – Free Printable Paper and Planners'} description={description} accentColor={monster.color} accentColorLight={monster.colorLight} ogImage="/images/site/printooo-social.png" ogImageAlt="Three-eyed Printooo with printable graph paper" jsonLd={[
+ {'@context':'https://schema.org','@type':t?'WebApplication':'CollectionPage',name,description,url:abs(crumbs.at(-1)![1]),...(t?{applicationCategory:'DesignApplication',operatingSystem:'Web',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}}:{})},
+ {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbs.map(([name,p],i)=>({'@type':'ListItem',name,item:abs(p),position:i+1}))}
+]}>
+ <div class="printooo k-container">
+ {group&&<nav class="row trail" aria-label="Breadcrumb"><a href={url('/print')}>‹　Printooo</a> / {t?<a href={url('/print/category/'+group)}>{groups[group]}</a>:name}</nav>}
+ {t?<><Editor id={t.id} mascot={img(monster.image)} client:load/>
+ <section class="guide"><h2>Using your {name.toLowerCase()}</h2><p>{t.tip}</p>
+ <p>Match the paper size, disable browser headers and footers and print at actual size. {t.id!=='print-calibration'&&<a href={url('/print/print-calibration')}>Check your scale →</a>}</p></section>
+ <h2>Related templates</h2></>:<>
+ <header class="row intro"><img src={img(monster.image)} width="112" height="112" alt="Printooo with a paper hat and graph sheet"/>
+ <div><strong>{monster.tagline}</strong><h1>{name}</h1><p>{group?description:'Pick a sheet, customize it and print.'}</p></div>
+ <button id="favorites" aria-pressed="false" aria-label="Favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={heart}/></svg><span>Favorites</span></button></header>
+ <div class="filters">
+ <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><input type="search" autocomplete="off" placeholder={'Search '+(group?items.length:familyCount)+' templates'} aria-label="Search templates"/></label>
+ <details class="categories"><summary>⊞　Categories</summary>
+ <nav aria-label="Browse categories"><a href={url('/print')}>All templates</a>
+ {Object.entries(groups).map(([k,n])=><a aria-current={group===k?'page':undefined} href={url('/print/category/'+k)}>{n}</a>)}
+ <select aria-label="Show templates"><option>All sheets</option><option>Favorites</option><option>Recently used</option>{Object.keys(purposes).map(p=><option>{p}</option>)}</select></nav></details>
+ </div>
+ {!group&&<div class="chips"><button data-kind="" aria-pressed="true">All sheets</button>{Object.entries(quick).map(([k,n])=><button data-kind={k} aria-pressed="false">{n}</button>)}</div>}
+ <div class="row results"><h2>{group?'Templates':'All templates'}</h2><button hidden id="reset">Reset filters</button><span id="sheet-count" aria-live="polite">{group?items.length+' sheets':familyCount+' + calibration'}</span></div>
+ <p hidden id="no-sheets" role="status"></p>
+ </>}
+ <div class="cards">{items.map(a=><article class="sheet" data-id={a.id} data-kind={a.group} data-tip={a.tip} data-category={groups[a.group]} data-purpose={Object.entries(purposes).find(([,groups])=>groups.includes(a.group))?.[0]}>
+ <div class="card-face"><a href={url('/print/'+a.id)}><div class="frame"><img width="210" height="297" loading="lazy" src={url('/print/thumb/'+a.id+'.svg')} alt={a.name+' layout on A4'}/></div>
+ <h3>{a.name}</h3><p>{a.id==='graph-paper'?'5 mm squares':a.id==='weekly-planner'?'Week at a glance':a.id==='dot-grid-paper'?'5 mm dots':a.id==='lined-paper'?'7 mm ruled':a.id==='monthly-calendar'?'Month at a glance':a.id==='daily-planner'?'Tasks and priorities':a.id==='isometric-paper'?'3D sketch grid':a.id==='cornell-notes'?'Study notes':a.tip.split('.')[0]}</p></a>
+ <button aria-label={'Favorite '+a.name} aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={heart}/></svg></button>
+ </div></article>)}</div>
+ </div>
+</BaseLayout>
+<script>
+ import {read,write,empty} from '../../print/storage'
+ const filters=document.querySelector('.printooo .filters')
+ const cards=Array.from(document.querySelectorAll<HTMLElement>('.printooo .sheet'))
+ function refresh(){
+ let data=empty
+ try{data=read()}catch{}
+ for(const card of cards){
+   const button=card.querySelector('button')!
+   const pressed=String(data.favorites.includes(card.dataset.id!))
+   if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed)
+ }
+ return data
+ }
+ for(const card of cards)card.querySelector('button')!.onclick=()=>{
+ try{
+ const data=read(),id=card.dataset.id!
+ data.favorites=data.favorites.includes(id)?data.favorites.filter(a=>a!==id):[...data.favorites,id]
+ write(data)
+ window.dispatchEvent(new Event('print-library'))
+ }catch{alert('Could not save favorites in this browser.')}
+ }
+ if(!filters){window.addEventListener('print-library',refresh);window.addEventListener('pageshow',refresh)}
+ if(filters){
+ const q=filters.querySelector('input')!,select=filters.querySelector('select')!
+ const counter=document.getElementById('sheet-count')!,all=counter.textContent
+ const reset=document.getElementById('reset')!,fav=document.getElementById('favorites')!,none=document.getElementById('no-sheets')!
+ const menu=filters.querySelector('details')!
+ const chips=document.querySelectorAll<HTMLButtonElement>('.chips button')
+ let kind=''
+ function filter(){
+ const data=refresh()
+ const terms=q.value.trim().toLowerCase().split(/\s+/)
+ let count=0
+ for(const card of cards){
+ const {id,purpose,tip,category}=card.dataset
+ const search=[card.textContent,tip,category,purpose].join(' ').toLowerCase()
+ card.hidden=!( (!kind||(kind==='calendar'?id!.includes('calendar'):kind===card.dataset.kind))&&(!select.selectedIndex||select.value===purpose||(select.selectedIndex===1?data.favorites:select.selectedIndex===2?data.recent:[]).includes(id!))&&terms.every(term=>search.includes(term)))
+ if(!card.hidden)count++
+ }
+ chips.forEach(b=>b.setAttribute('aria-pressed',String(!select.selectedIndex&&b.dataset.kind===kind)))
+ fav.setAttribute('aria-pressed',String(select.selectedIndex===1))
+ reset.hidden=!kind&&!select.selectedIndex&&!q.value
+ counter.textContent=reset.hidden?all:count+' '+(count===1?'sheet':'sheets')
+ none.hidden=!!count
+ if(!count)none.textContent=select.selectedIndex===1&&!data.favorites.length?'Tap a heart to save a favorite in this browser.':'No matching sheets. Reset filters or try another category.'
+ }
+ chips.forEach(b=>b.onclick=()=>{kind=b.dataset.kind!;select.selectedIndex=0;filter()})
+ fav.onclick=()=>{select.selectedIndex=select.selectedIndex===1?0:1;kind='';filter()}
+ q.oninput=filter
+ select.onchange=()=>{kind='';menu.open=false;menu.querySelector('summary')!.focus();filter()}
+ reset.onclick=()=>{q.value='';select.selectedIndex=0;kind='';filter();q.focus()}
+ document.addEventListener('click',e=>{if(!menu.contains(e.target as Node))menu.open=false})
+ menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary')!.focus()}}
+ window.addEventListener('print-library',filter)
+ window.addEventListener('pageshow',e=>{if(e.persisted||q.value||select.selectedIndex||kind)filter();else refresh()})
+ window.addEventListener('pagehide',()=>history.replaceState({...history.state,printView:{q:q.value,index:select.selectedIndex,kind,y:scrollY}},''))
+ const view=history.state?.printView
+ if(view){q.value=view.q;select.selectedIndex=view.index;kind=view.kind;filter();requestAnimationFrame(()=>scrollTo(0,view.y))}
+ }
+</script>

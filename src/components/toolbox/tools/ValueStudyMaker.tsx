@@ -213,6 +213,7 @@ export default function ValueStudyMaker() {
         This tool does the squinting for you.
       </p>
       <input
+        aria-label="Choose a reference photo"
         type="file"
         accept="image/*"
         onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}

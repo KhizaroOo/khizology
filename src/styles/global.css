@@ -10,7 +10,7 @@
   --color-future-2:   #5DB3D7;
   --color-future-3:   #DF78A0;
   --color-future-4:   #93B96A;
-  --color-future-5:   #E38D7C;
+  --color-printooo:   #E58D79;
   --font-family-sans:   'Mulish', sans-serif;
   --font-family-accent: 'Poppins', sans-serif;
 }
@@ -44,6 +44,7 @@
   --m-accent-text: var(--k-text);
   --m-artooo-text: color-mix(in srgb, var(--m-artooo) var(--k-identity-text-weight), var(--k-identity-text-base));
   --m-toolooo-text: color-mix(in srgb, var(--m-toolooo) var(--k-identity-text-weight), var(--k-identity-text-base));
+  --m-gameooo-text: color-mix(in srgb, var(--m-gameooo) var(--k-identity-text-weight), var(--k-identity-text-base));
   --m-infooo-text: color-mix(in srgb, var(--m-infooo) var(--k-identity-text-weight), var(--k-identity-text-base));
 
   /* Monster colors */
@@ -52,13 +53,17 @@
   --m-toolooo:        #F7933C;
   --m-toolooo-light:  #FED7AA;
   /* Reserved for the locked Infooo foundation; no public surface consumes it. */
+  --m-gameooo:        #B699FF;
+  --m-gameooo-light:  #DDD6FE;
   --m-infooo:         #5CCFAF;
   --m-infooo-light:   #A7F3D0;
   --m-future-1:       #B699FF;
   --m-future-2:       #5DB3D7;
   --m-future-3:       #DF78A0;
   --m-future-4:       #93B96A;
-  --m-future-5:       #E38D7C;
+  --m-printooo:       #E58D79;
+  --m-printooo-light: #FFCEC2;
+  --m-printooo-text:  color-mix(in srgb, var(--m-printooo) var(--k-identity-text-weight), var(--k-identity-text-base));
 
   /* Active monster accent (overridden per-page) */
   --m-accent:         #2A3439;

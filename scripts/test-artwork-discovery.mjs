@@ -20,17 +20,22 @@ const { artworks, featuredArtworks } = load('src/data/artworks.ts');
 const subjects = vm.runInNewContext(read('src/pages/artworks.astro').match(/const galleryTopics = ([\s\S]*?);\r?\n/)[1], { artworks });
 const text = node => Array.isArray(node) ? node.map(text).join('') : node && typeof node === 'object' ? text(node.props?.children) : typeof node === 'boolean' ? '' : String(node ?? '');
 const flatten = node => Array.isArray(node) ? node.flatMap(flatten) : !node || typeof node !== 'object' ? [] : [node, ...flatten(node.props?.children)];
-function fixture(hash = '') {
+function fixture(hash = '', state = null) {
   const slots = [], effects = [], listeners = new Map(), events = [], focus = [];
   let cursor = 0, dirty = false, nodes;
   const location = { hash, pathname: '/artworks/', search: '' };
-  const history = { entries: [hash], index: 0,
-    pushState(_, __, value) { this.entries.splice(++this.index); this.entries.push(value); location.hash = value; },
-    replaceState(_, __, value) { location.hash = value.startsWith('#') ? value : ''; this.entries[this.index] = location.hash; },
+  const history = { state, entries: [hash], index: 0,
+    pushState(data, __, value) { this.state = data; this.entries.splice(++this.index); this.entries.push(value); location.hash = value; },
+    replaceState(data, __, value = location.hash) { this.state = data; location.hash = value.startsWith('#') ? value : ''; this.entries[this.index] = location.hash; },
   };
   const react = {
     useState(initial) { const i = cursor++; if (!(i in slots)) slots[i] = initial; return [slots[i], value => { if (slots[i] !== value) { slots[i] = value; dirty = true; } }]; },
-    useCallback(fn) { return fn; },
+    useMemo(fn, deps) {
+      const i = cursor++, old = slots[i];
+      if (!old || deps.some((value, index) => !Object.is(old.deps[index], value))) slots[i] = { deps, value: fn() };
+      return slots[i].value;
+    },
+    useCallback(fn, deps) { return react.useMemo(() => fn, deps); },
     useRef(initial) { const i = cursor++; if (!(i in slots)) slots[i] = { current: initial }; return slots[i]; },
     useEffect(fn, deps) { const i = cursor++, old = slots[i]; if (!old || deps.some((value, index) => old.deps[index] !== value)) effects.push(() => { old?.cleanup?.(); slots[i] = { deps, cleanup: fn() }; }); },
   };
@@ -71,6 +76,10 @@ for (const subject of subjects) {
   tag(subject.tag);
   assert.equal(cards().length, artworks.length);
 }
+search('  captured   mermaid  ');
+assert.deepEqual(Array.from(cards(), card => card.props['data-artwork-slug']), ['captured-mermaid']);
+search('   ');
+assert.equal(cards().length, artworks.length);
 tag(subjects[0].tag); search('no-match-zzzz');
 assert.equal(cards().length, 0);
 assert.ok(f.nodes().some(node => text(node) === 'No artworks found'));
@@ -84,9 +93,15 @@ assert.ok(modal());
 assert.equal(cards().length, filteredCount, 'Opening a matching artwork preserves search context');
 assert.equal(f.location.hash, `#art-${modal().props.artwork.slug}`);
 assert.equal(f.events.length, 1);
+const restored = fixture(f.location.hash, f.history.state);
+assert.equal(restored.find(n => n.type === 'input').props.value, f.find(n => n.type === 'input').props.value);
+assert.equal(restored.nodes().filter(n => n.props?.className === 'aw-card').length, filteredCount);
+restored.unmount();
 f.navigate(f.location.hash);
 assert.equal(cards().length, filteredCount, 'History within the active result set preserves search context');
 search('no-match-zzzz');
+assert.equal(f.history.state.gallery.query, 'no-match-zzzz');
+assert.ok(!f.history.entries.join('').includes('no-match-zzzz'));
 assert.equal(modal(), undefined, 'Filter changes cannot retain an excluded selection');
 assert.equal(f.location.hash, '');
 f.navigate(`#art-${artworks[4].slug}`);
@@ -111,8 +126,14 @@ for (const artwork of featuredArtworks.slice(0, 8)) {
 }
 // All canonical identities and objective assets remain valid; related results are stable and unique.
 const { rankRelatedArtworks, artworkRelationshipReason } = load('src/utils/artworkRelations.ts');
-assert.equal(artworks.length, 170);
-assert.equal(artworks.filter(a => a.story && a.whatIWasThinking && a.behindTheSketch).length, 20, 'Artist-supplied batch retains all three fields');
+assert.equal(artworks.length, 171);
+const summit = artworks.find(a => a.slug === 'the-silent-summit');
+assert.ok(rankRelatedArtworks(summit, artworks).every(item => item.tags.includes('landscape')));
+assert.equal(summit.title, 'The Silent Summit');
+assert.match(summit.alt, /mountain peak/);
+assert.equal(summit.year, undefined, 'Publication is not a creation date');
+assert.equal(summit.instagramPublished, '2026-11-06');
+assert.equal(artworks.filter(a => a.story && a.whatIWasThinking && a.behindTheSketch).length, 21, 'Artist-supplied batch retains all three fields');
 assert.equal(artworks.find(a => a.slug === 'portal-to-the-past').story, 'I like old doors because they always make me think about the past. So many people may have used the same door before us.');
 assert.equal(artworks.find(a => a.slug === 'big-slave').whatIWasThinking, 'Power does not always mean freedom.');
 assert.equal(new Set(artworks.map(a => a.id)).size, artworks.length);

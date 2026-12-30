@@ -260,6 +260,7 @@ export default function PrintReadyDoctor() {
         Upload your image
       </h2>
       <input
+        aria-label="Choose an image to check for print"
         type="file"
         accept="image/*"
         onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
@@ -269,7 +270,7 @@ export default function PrintReadyDoctor() {
       {error && <Warning level="danger" title="Couldn't read this file">{error}</Warning>}
 
       <div style={{ marginBottom: '1.25rem' }}>
-        <label style={labelStyle()}>Target print size</label>
+        <div style={labelStyle()}>Target print size</div>
         <PresetBar<SizePreset | null>
           presets={PRESET_ENTRIES}
           activeLabel={presetLabel}
@@ -319,7 +320,7 @@ export default function PrintReadyDoctor() {
           </div>
 
           <div style={{ marginBottom: '1.5rem' }}>
-            <label style={labelStyle()}>Print-size quality table</label>
+            <div style={labelStyle()}>Print-size quality table</div>
             <VisualizationContainer minHeight={0}>
               <div style={{ width: '100%', overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '.82rem', fontFamily: "'Mulish', sans-serif", minWidth: '420px' }}>
@@ -379,7 +380,7 @@ export default function PrintReadyDoctor() {
           </div>
 
           <div style={{ marginBottom: '1.5rem' }}>
-            <label style={labelStyle()}>Bleed &amp; safe-area preview</label>
+            <div style={labelStyle()}>Bleed &amp; safe-area preview</div>
             <VisualizationContainer minHeight={280}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '.75rem', width: '100%' }}>
                 <svg
@@ -436,7 +437,7 @@ export default function PrintReadyDoctor() {
 
       <AdvancedDisclosure summary="Units, orientation, viewing distance &amp; bleed">
         <div>
-          <label style={labelStyle()}>Unit</label>
+          <div style={labelStyle()}>Unit</div>
           {pillGroup(
             UNITS.map((u) => ({ key: u, label: UNIT_LABEL[u] })),
             unit,
@@ -446,7 +447,7 @@ export default function PrintReadyDoctor() {
           <div style={{ fontSize: '.7rem', color: 'var(--k-text-muted)', marginTop: '.4rem' }}>px uses the 96px = 1in screen reference</div>
         </div>
         <div>
-          <label style={labelStyle()}>Orientation (presets only)</label>
+          <div style={labelStyle()}>Orientation (presets only)</div>
           {pillGroup(
             [{ key: 'portrait' as Orientation, label: 'Portrait' }, { key: 'landscape' as Orientation, label: 'Landscape' }],
             orientation,
@@ -455,7 +456,7 @@ export default function PrintReadyDoctor() {
           )}
         </div>
         <div>
-          <label style={labelStyle()}>Viewing distance (rule of thumb)</label>
+          <div style={labelStyle()}>Viewing distance (rule of thumb)</div>
           {pillGroup(
             VIEWING_DISTANCES.map((v) => ({ key: v.key, label: v.label })),
             viewingKey,

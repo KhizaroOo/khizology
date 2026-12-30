@@ -4,11 +4,17 @@ import { preview } from "../../utils/imagePreview";
 import { url } from '../../utils/url';
 import { SITE } from '../../data/site';
 
+import { getMonsterById } from '../../data/monsters';
+
+const games = getMonsterById('gameooo')!;
+const paper = getMonsterById('printooo')!;
 const navLinks = [
   { label: 'Home', href: url('/') },
   { label: 'Artworks', href: url('/artworks'), accent: '#F5CF5C' },
   { label: 'Toolbox', href: url('/toolbox'), accent: '#F7933C' },
   { label: 'Infooo', href: url('/infooo'), accent: '#5CCFAF' },
+  { label: games.module, href: url(games.route), accent: games.color },
+  { label: paper.module, href: url(paper.route), accent: paper.color },
 ];
 
 const currentPath = Astro.url.pathname;
@@ -233,6 +239,10 @@ const currentPath = Astro.url.pathname;
     .k-nav-links { display: none; }
     .k-cta-btn { display: none; }
     .k-hamburger { display: flex; }
+  }
+  /* The compact wordmark falls below the large-text threshold at narrow widths. */
+  @media (max-width: 374px) {
+    .k-logo-accent { color: var(--k-accent-text); }
   }
   @media (max-width: 390px) {
     .k-nav-inner { gap: 0.5rem; }

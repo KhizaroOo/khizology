@@ -156,6 +156,7 @@ export const artworkDimensions = {
   'story-of-the-acropolis.jpg': { width: 1440, height: 1800 },
   'stylish-rooster.jpg': { width: 1216, height: 1520 },
   'tale-of-ella-two-faces.jpg': { width: 1440, height: 1800 },
+  'the-silent-summit.webp': { width: 1080, height: 1440 },
   'the-spot.jpg': { width: 3072, height: 4096 },
   'tree-house-01.jpg': { width: 1803, height: 2835 },
   'tree-house-02.jpg': { width: 3072, height: 4096 },

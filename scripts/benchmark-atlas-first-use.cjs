@@ -40,7 +40,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
  await launch.focus();await p.keyboard.press('Enter');
  await p.locator('.ha-guide-card[data-step="1"]').waitFor({timeout:15000});
  guide=await p.evaluate(()=>performance.now());const guideBytes=geometryBytes,guideChunks=events.length;
- 
+
  console.log('first interactions',JSON.stringify({heart,guide,heartChunks,guideChunks,heartBytes,guideBytes})); await p.waitForFunction(()=>window.atlasComplete!==undefined,undefined,{timeout:165000});
  const info=await p.evaluate(()=>({firstModel:window.atlasFirstModel,complete:window.atlasComplete}));
  const data={...info,heart,guide,heartBytes,heartChunks,guideBytes,guideChunks,geometryBytes,events,errors};
@@ -48,6 +48,3 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
  console.log(JSON.stringify(data,null,2));
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exit(1)});
-
-
-

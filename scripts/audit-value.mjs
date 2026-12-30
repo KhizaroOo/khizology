@@ -43,12 +43,13 @@ assert.equal(activeMonsterRoles.get('artooo'), 'FEEL', 'Artooo must retain the F
 assert.equal(activeMonsterRoles.get('toolooo'), 'USE', 'Toolooo must retain the USE role');
 assert.equal(activeMonsterRoles.get('infooo'), 'UNDERSTAND', 'Infooo must retain the UNDERSTAND role');
 const activeMonsters = monsterRegistry.monsters.filter((monster) => monster.status === 'active');
-assert.deepEqual(activeMonsters.map(monster => monster.id), ['artooo', 'toolooo', 'infooo'], 'Only the three current products may be active');
-const retainedMystery = monsterRegistry.getMonsterById('future-5');
-assert.equal(retainedMystery?.status, 'coming-soon', 'The retained mascot must remain locked');
-assert.equal(retainedMystery?.image, '/images/Monsters/ff-04.png', 'Preserve the original mascot asset');
-assert.equal(retainedMystery?.color, '#E38D7C', 'Preserve the original mascot color');
-assert.ok(fs.existsSync(path.join(root, 'public', retainedMystery.image)), 'The retained mascot must exist');
+assert.deepEqual(activeMonsters.map(monster => monster.id), ['artooo', 'toolooo', 'infooo', 'gameooo', 'printooo'], 'Keep the five monster identities');
+const printooo = monsterRegistry.getMonsterById('printooo');
+assert.equal(printooo.image, '/images/Monsters/printooo.webp');
+assert.equal(printooo.color, '#E58D79', 'Preserve the original mascot color');
+assert.ok(fs.existsSync(path.join(root, 'public', printooo.image)));
+assert.ok(fs.existsSync(path.join(root, 'public/images/Monsters/ff-04.png')), 'Preserve the original mascot source');
+assert.ok(!monsterRegistry.getMonsterById('future-5'), 'Printooo must not also appear as a mystery');
 assert.equal(new Set(monsterRegistry.monsters.map(monster => monster.id)).size, monsterRegistry.monsters.length, 'All monster IDs must be unique');
 assert.equal(new Set(activeMonsters.map((monster) => monster.id)).size, activeMonsters.length, 'Active monsters must have unique canonical IDs');
 assert.equal(new Set(activeMonsters.map((monster) => monster.route)).size, activeMonsters.length, 'Active monsters must have unique public routes');
@@ -229,7 +230,7 @@ assert.ok(infooo.includes("status: 'active' as const"), 'Infooo must be active w
 assert.ok(infooo.includes("tagline: 'See it. Touch it. Understand it.'"), 'Infooo identity missing');
 assert.ok(infooo.includes("title: 'Human Atlas'"), 'Human Atlas world is missing');
 assert.ok(infooo.includes("id: 'world-002'"), 'Rubik’s Cube Motion Graph world is missing');
-assert.equal((infooo.match(/status: 'published'/g) || []).length, 14, 'All fourteen implemented Infooo worlds must remain public');
+assert.equal((infooo.match(/status: 'published'/g) || []).length, 17, 'All seventeen implemented Infooo worlds must remain public');
 assert.ok(infooo.includes("id: 'world-003'"), 'App Deployment Journey is missing');
 assert.ok(infooo.includes("status: 'published', visibility: 'public'"), 'World 002 must be public after Khizar’s release approval');
 assert.ok(!/internet-request-journey|What Happens When You Press Enter/.test(infooo), 'Discarded World 002 content remains in the Infooo registry');
@@ -271,7 +272,21 @@ for (const tool of toolRegistry.tools) {
 }
 const toolComponentsDirectory = path.join(root, 'src/components/toolbox/tools');
 const toolComponents = fs.readdirSync(toolComponentsDirectory).filter((file) => file.endsWith('.tsx') && file !== 'ApiPayloadContractDrift.tsx');
-assert.equal(toolComponents.length, toolRegistry.tools.length, 'Expected one source component per registered tool');
+const calculators = toolRegistry.tools.filter(tool => tool.family === 'calculators');
+const calculatorDir = path.join(root, 'src/components/toolbox/calculators');
+const calculatorModels = fs.readdirSync(calculatorDir).filter(file => file.endsWith('-calculator.ts'));
+assert.deepEqual(calculatorModels.sort(), calculators.map(tool => tool.slug + '.ts').sort(),
+  'Each calculator needs its own formula model in the shared workspace');
+assert.equal(toolComponents.length + calculators.length, toolRegistry.tools.length, 'Every tool needs an implementation');
+for (const tool of calculators) {
+  const { default: model } = await import(new URL('../src/components/toolbox/calculators/' + tool.slug + '.ts', import.meta.url));
+  const example = Object.fromEntries(model.fields.map(field => [field.key, field.initial]));
+  const result = model.calculate(example);
+  const built = fs.readFileSync(path.join(dist, 'toolbox', tool.slug, 'index.html'), 'utf8');
+  for (const value of [model.formula, model.limit, model.source[1], result.headline[0], result.action]) {
+    assert.ok(value && built.includes(value), tool.slug + ': missing calculated result, action or source in generated HTML');
+  }
+}
 for (const component of toolComponents) {
   const source = fs.readFileSync(path.join(toolComponentsDirectory, component), 'utf8');
   assert.ok(/ResultPanel|<Metric|DecisionLab|<Insight|Result/.test(source), `${component}: missing a local calculated result surface`);
@@ -303,10 +318,16 @@ for (const monster of activeMonsters) {
   const routeDirectory = monster.route === '/' ? dist : path.join(dist, monster.route.slice(1));
   assert.ok(fs.existsSync(path.join(routeDirectory, 'index.html')), `${monster.id}: active monster needs a generated public route`);
 }
+assert.equal(activeMonsterRoles.get('printooo'), 'PRINT');
+const gamesHtml = fs.readFileSync(path.join(dist, 'games/index.html'), 'utf8');
+assert.equal(activeMonsterRoles.get('gameooo'), 'PLAY');
+assert.match(gamesHtml, /<meta[^>]*name="robots"[^>]*noindex/i);
+assert.doesNotMatch(gamesHtml, /VideoGame|href="[^"]*\/games\/[^"]+"/);
+assert.match(gamesHtml, /first games are coming soon/i);
 const mysteryHtml = fs.readFileSync(path.join(dist, 'future-monsters', 'index.html'), 'utf8');
 assert.match(mysteryHtml, /name="robots" content="noindex,\s*follow"/, 'Mystery page must remain noindex');
 assert.ok(!/devooo|freeooo|future-[0-9]/i.test(mysteryHtml), 'Mystery page must not leak historical names or internal IDs');
 assert.match(mysteryHtml, /A name comes after real value\.|Nothing is promised until the experience is genuinely ready\./, 'Mystery page must communicate the unlock gate without a launch promise');
 for (const match of html.matchAll(/data-related-content[^>]*data-related-slug=["']([^"']+)["']/g)) assert.ok(/^[a-z0-9-]+$/.test(match[1]), 'Invalid related content slug');
-console.log(`Knowledge audit passed: ${toolRegistry.tools.length}/${toolRegistry.tools.length} What and Why entries, ${toolComponents.length}/${toolComponents.length} result and action surfaces, ${lv3Tools.length} LV3 continuation systems, 0 invalid Next references, and 0 generic knowledge findings.`);
+console.log(`Knowledge audit passed: ${toolRegistry.tools.length}/${toolRegistry.tools.length} What and Why entries, ${toolComponents.length + calculatorModels.length}/${toolRegistry.tools.length} result and action surfaces, ${lv3Tools.length} LV3 continuation systems, 0 invalid Next references, and 0 generic knowledge findings.`);
 console.log(`Value audit passed: ${valueLaws.length} laws, hard gates, knowledge, relationships, privacy and manifest structure checked across ${pages.length} HTML pages.`);

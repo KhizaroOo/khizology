@@ -1,5 +1,15 @@
 # Human Atlas performance recovery
 
+## Performance review closed 2026-12-16
+
+Baseline `dev-dev` at `f40e184`. Human Atlas performance remains unresolved. Further R&D and promotion are paused. The indexing candidate was rejected for production. In three runs per build at 1440px on Intel Iris Xe, median time to select Heart rose from 2.04 to 2.38 seconds and full geometry readiness from 3.32 to 3.95 seconds. Mobile SwiftShader gains did not carry across devices. Overall Lighthouse performance remains below target.
+
+The Toolooo recents prototype stays paused because its gains were inconsistent. Artooo and Cache Value investigations are closed without further changes. Keep both prototypes and the lab evidence outside the release. The local sibling folder `khizology-performance-evidence/` holds `trial-atlas-chunk-index.patch`, `trial-toolooo-recents.patch`, `atlas-acceptance.jsonl` and the Lighthouse reports.
+
+For this baseline, use Node 22.19.0 or newer as specified in `package.json`. The Pages workflow selects Node 22. On 22.14.0 the Value audit fails when importing a calculator TypeScript module directly. The same import succeeds at the declared minimum.
+
+## Historical measurements
+
 2026-10-13. Local mobile lab measurements only; no field CWV or indexing claim. No commit, push or deployment.
 
 ## Cause and source changes
@@ -52,3 +62,7 @@ These measurements precede the final small error-boundary and disposal safeguard
 - Final production build; Astro (zero errors/warnings, eight existing hints plus one upstream unused-variable hint); SEO, Value, prelaunch, domain, search/privacy, analytics tests and diff check pass. No route, canonical, sitemap or structured-data change. 318 indexable/sitemap URLs retained.
 
 Use `npm run human-atlas:build` for a focused viewer rebuild; ordinary build/dev runs also rebuild it. Run `node --experimental-strip-types scripts/test-atlas-geometry.mts` and `npm run audit:human-atlas` for targeted verification. Final generated JavaScript is intentionally ignored by Git and created in the deployment build.
+
+### December 2026 release status
+
+The educational-use statement is on dev-dev at f40e184 and is pending a production release. Keep Human Atlas promotion paused until its performance release is verified on production. The experimental lighting change stays outside the integration because its desktop blocking and LCP results were inconsistent.
