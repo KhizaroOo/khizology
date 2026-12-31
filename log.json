@@ -198,8 +198,9 @@
   "remoteId": "6b36a6b4bb0f54f22d089dd9"
  },
  "2026-12-31-x-devhunt": {
-  "status": "sending",
+  "status": "done",
   "time": "2026-12-31T21:02:25.315Z",
-  "tries": 1
+  "tries": 1,
+  "remoteId": "6b36c2e45871fb99d5132b13"
  }
 }
