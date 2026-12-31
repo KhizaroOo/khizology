@@ -216,8 +216,9 @@
   "remoteId": "6b36c2fd392b2fb2d359eeb1"
  },
  "2026-12-31-facebook-devhunt": {
-  "status": "sending",
+  "status": "done",
   "time": "2026-12-31T21:02:25.315Z",
-  "tries": 1
+  "tries": 1,
+  "remoteId": "1456442847562282_122109879177595559"
  }
 }
