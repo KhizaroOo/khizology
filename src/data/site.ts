@@ -4,6 +4,20 @@ export const CONTACT = {
   email: 'khizar.imtiaz@gmail.com',
 };
 
+const brandHandle = '@khizooology';
+
+// Only confirmed organization profiles belong in Organization.sameAs.
+export const BRAND_SOCIALS = [
+  { label: 'Instagram', href: 'https://www.instagram.com/khizooology' },
+  { label: 'Threads', href: 'https://www.threads.com/@khizooology' },
+  { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61597866791164' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/khizooology' },
+  { label: 'X', href: `https://x.com/${brandHandle.slice(1)}` },
+  { label: 'Pinterest', href: 'https://www.pinterest.com/khizooology' },
+  { label: 'CodePen', href: 'https://codepen.io/khizooology' },
+  { label: 'Medium', href: 'https://medium.com/@khizar.imtiaz' },
+] as const;
+
 // Recheck the scheduled Awesome Indie badge on 5 May 2027.
 export const LISTINGS = [
   {
@@ -35,6 +49,7 @@ export const SITE = {
   domain: 'khizooology.com',
   author: 'Khizar Imtiaz',
   artistName: 'khizooo',
+  brandHandle,
   authorHandle: '@khizaroo',
   tagline: 'Art meets Code.',
   subTagline: 'A monster-powered creative knowledge universe.',

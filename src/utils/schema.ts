@@ -1,4 +1,4 @@
-import { SITE } from '../data/site';
+import { BRAND_SOCIALS, SITE } from '../data/site';
 import {
   absoluteUrl,
   breadcrumbSchema,
@@ -26,10 +26,7 @@ export function personSchema(context: SeoUrlContext) {
 }
 
 /**
- * SITE.sameAs holds Khizar's personal profiles, so it belongs on the Person
- * entity alone. No sameAs is claimed here: adding one would assert that those
- * accounts represent Khizooology itself. Add it only if a profile is genuinely
- * the organization's own.
+ * Keep Khizar’s personal profiles on the Person entity.
  */
 export function organizationSchema(context: SeoUrlContext) {
   return {
@@ -40,6 +37,7 @@ export function organizationSchema(context: SeoUrlContext) {
     description: SITE.description,
     logo: absoluteUrl(SITE.ogImage, context),
     founder: personReference(context),
+    sameAs: BRAND_SOCIALS.map(profile => profile.href),
   };
 }
 

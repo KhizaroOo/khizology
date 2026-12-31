@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 
 const site = fs.readFileSync(new URL('../src/data/site.ts', import.meta.url), 'utf8');
-const { CONTACT, SITE } = await import(`data:text/javascript,${encodeURIComponent(stripTypeScriptTypes(site))}`);
+const { CONTACT, SITE, BRAND_SOCIALS } = await import(`data:text/javascript,${encodeURIComponent(stripTypeScriptTypes(site))}`);
 assert.deepEqual(CONTACT, {
   whatsapp: 'https://wa.me/923007683396',
   linkedin: 'https://www.linkedin.com/in/khizar-imtiaz',
@@ -23,6 +23,13 @@ assert.match(main, /Email opens your email app\./);
 const nav = main.match(/<nav\b[^>]*aria-label="Contact channels"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
 assert.ok(nav, 'Contact channels need a descriptive navigation label');
 const attr = (tag, key) => tag.match(new RegExp(`\\b${key}="([^"]*)"`))?.[1];
+const profiles = html.match(/<div\b[^>]*aria-label="Khizooology social profiles"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+assert.ok(profiles, 'Separate organization links from personal contact channels');
+assert.equal(new Set(BRAND_SOCIALS.map(p => p.href)).size, 8);
+assert.deepEqual([...profiles.matchAll(/<a\b([^>]*)>/g)].map(([, tag]) => [
+  attr(tag, 'aria-label'), attr(tag, 'href'),
+]), BRAND_SOCIALS.map(p => [p.label, p.href]));
+assert.ok(BRAND_SOCIALS.every(p => !SITE.sameAs.includes(p.href)));
 const links = [...nav.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
 assert.deepEqual(links.map(link => [attr(link[1], 'href'), link[2].trim()]), [
   [CONTACT.whatsapp, 'Message me on WhatsApp'],
