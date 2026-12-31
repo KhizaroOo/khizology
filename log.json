@@ -228,8 +228,9 @@
   "remoteId": "18120698306620417"
  },
  "2026-12-31-pinterest-devhunt": {
-  "status": "sending",
+  "status": "done",
   "time": "2026-12-31T21:02:25.315Z",
-  "tries": 1
+  "tries": 1,
+  "remoteId": "6b36c31b1ce30ac4b7af64ff"
  }
 }
