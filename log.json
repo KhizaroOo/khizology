@@ -210,8 +210,9 @@
   "remoteId": "17916208629304912"
  },
  "2026-12-31-linkedin-devhunt": {
-  "status": "sending",
+  "status": "done",
   "time": "2026-12-31T21:02:25.315Z",
-  "tries": 1
+  "tries": 1,
+  "remoteId": "6b36c2fd392b2fb2d359eeb1"
  }
 }
