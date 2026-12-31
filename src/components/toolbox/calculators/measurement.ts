@@ -119,6 +119,14 @@ export function netArea(gross: number, excluded: number) {
     throw new Error('The excluded area exceeds the measured area. Check both measurements.');
   return gross - excluded;
 }
+export class FieldError extends Error {
+  readonly key: string;
+  constructor(key: string, message: string) {
+    super(message);
+    this.key = key;
+  }
+}
+
 export function estimate(spec: Calculator, values: Values, text: Record<string,string> = {}): Estimate {
   for (const f of spec.fields) {
     if (f.literal !== undefined || (f.visible && !f.visible(values))) continue;
@@ -131,18 +139,13 @@ export function estimate(spec: Calculator, values: Values, text: Record<string,s
       (f.integer && !Number.isInteger(n)) ||
       (f.choices && !f.choices.some(([value]) => value === n))
     ) {
-      if (f.kind) throw Error('Enter a valid '+f.kind+' for '+f.label+'.');
-      if(f.min!==undefined) throw Error(f.label+' must be between '+f.min+' and '+f.max+'.');
-      throw new Error(
-        'Check “' +
-          f.label +
-          '” and enter a valid ' +
-          (f.integer ? 'whole ' : '') +
-          'number' +
-          (f.zero ? ' of zero or more' : ' above zero') +
-          (f.max ? ', up to ' + f.max : '') +
-          '.',
-      );
+      if (f.kind) throw new FieldError(f.key, 'Enter a valid ' + f.kind + ' for ' + f.label + '.');
+      if (f.choices) throw new FieldError(f.key, 'Choose an option from the list.');
+      const unit = scaled(f.unit)?.[0];
+      const bound = (limit: number) => String(limit) + (unit ? ' ' + unit : '');
+      const minimum = f.min !== undefined ? ' of ' + bound(f.min) + ' or more' : f.zero ? ' of zero or more' : ' above zero';
+      const maximum = f.max !== undefined || n > 1e9 ? ', up to ' + bound(f.max ?? 1e9) : '';
+      throw new FieldError(f.key, 'Enter a ' + (f.integer ? 'whole ' : '') + 'number' + minimum + maximum + '.');
     }
   }
   const result = spec.calculate(values, text);

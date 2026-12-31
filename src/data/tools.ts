@@ -1162,8 +1162,12 @@ export const tools: Tool[] = [
     shortDescription: "Calculate stacked discounts or recover an original price from a sale tag. Compare delivered unit prices when pack sizes and delivery charges differ.",
     longDescription: "A second discount applies to the remaining price. Unequal pack sizes and delivery fees can change which offer costs less per item.",
     tags: ["Pricing","Shopping"], keywords: ["discount calculator","percent off","double discount","unit price","original price"],
-    nextToolIds: ['profit-margin-markup-calculator'], nextToolReasons: { 'profit-margin-markup-calculator': "Check what a promotional price leaves after product costs." },
-    relatedToolIds: ['tip-calculator', 'percentage-calculator', 'sales-tax-calculator', "uk-vat-calculator","canada-sales-tax-calculator"],
+    nextToolIds: ['sales-tax-calculator','profit-margin-markup-calculator'],
+    nextToolReasons: {
+      'sales-tax-calculator': "Estimate US sales tax on the discounted price using your local rate.",
+      'profit-margin-markup-calculator': "Check what a promotional price leaves after product costs.",
+    },
+    relatedToolIds: ['tip-calculator', 'percentage-calculator', "uk-vat-calculator","canada-sales-tax-calculator"],
   },
   {
     id: 'resistor-color-code-calculator', slug: 'resistor-color-code-calculator', name: "Resistor Color Code Calculator", icon: 'Ω',

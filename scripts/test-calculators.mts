@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   estimate,
+  FieldError,
   factor,
   wholePacks,
   type Calculator,
@@ -649,6 +650,10 @@ describe('Calculator Batch 05', async () => {
       if(id==='discount'){
         close(run({mode:2,price:72}).headline[1],100);close(row('Effective discount'),28);
         close(row('Difference per unit',{delivery:8,other:95}),1);
+        close(row('Delivered pack price',{mode:2,price:72,delivery:8}),80);
+        close(row('Delivered unit price',{mode:2,price:72,delivery:8}),20);
+        assert.throws(()=>run({mode:2,second:100}), {name:'Error',key:'second'});
+        assert.throws(()=>run({qty:1.5}), (e: unknown) => e instanceof FieldError && e.key==='qty' && /whole/.test(e.message));
         assert.throws(()=>run({mode:2,first:100}));close(run({first:100}).headline[1],0);
       }
       if(id==='resistor-color-code'){
@@ -962,7 +967,11 @@ describe('Batch 08 · conversions and planning decisions', async () => {
           close(result({mode:4}),100);close(result({mode:5}),150);
           close(result({mode:6}),5);close(row('Relative change',{mode:6}),25);
           assert.equal(run({mode:6,a:0}).rows.length,0);
-          assert.throws(()=>result({mode:5,rate:100}));break;
+          assert.throws(()=>result({mode:5,rate:100}),{key:'rate'});
+          assert.throws(()=>result({mode:3,base:0}),{key:'base'});
+          assert.throws(()=>result({mode:2,whole:0}),{key:'whole'});
+          close(result({mode:1,base:0}),0);
+          break;
         case 'pace':
           close(result(),300);close(row('Pace per mile'),482.8032);
           close(row('Planned · first half'),780);

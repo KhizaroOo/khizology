@@ -8,6 +8,7 @@ import ShareResultFoundation from '../ShareResultFoundation';
 import { trackToolResult } from '../../../utils/analytics';
 import {
   estimate,
+  FieldError,
   factor,
   scaled,
   unitLabel,
@@ -124,6 +125,19 @@ export default function CalculatorWorkspace({
     }),
   );
   let result: Estimate | undefined;
+  function fieldLabel(f: Field) {
+    let label = isPay && f.key === 'rate' && values.basis === 1 ? 'Annual salary' : f.label;
+    if (slug === 'mpg-calculator' && /^(miles|fuel)\d/.test(f.key)) {
+      const pair = [[],['mi','US gal'],['mi','UK gal'],['km','L'],['mi','L']][values.units];
+      label += ' (' + pair[f.key.startsWith('miles') ? 0 : 1] + ')';
+    }
+    if (slug === 'cubic-yard-calculator') {
+      if (f.key === 'length' && values.shape === 2) label = 'Diameter';
+      if (f.key === 'width' && values.shape === 0.5) label = 'Perpendicular height';
+    }
+    return label;
+  }
+  let fieldError: FieldError | undefined;
   let error = '';
   try {
     const text = Object.fromEntries(spec.fields.filter(f => f.literal !== undefined)
@@ -131,6 +145,13 @@ export default function CalculatorWorkspace({
     result = extended && plan ? projectEstimate(spec, plan, values) : estimate(spec, values, text);
   } catch (e) {
     error = e instanceof Error ? e.message : 'Check the measurements.';
+    if (e instanceof FieldError) {
+      const field = [...spec.fields, ...(plan?.fields ?? [])].find(f => f.key === e.key);
+      if (field) {
+        fieldError = e;
+        error = field.kind ? e.message : fieldLabel(field) + ': ' + e.message;
+      }
+    }
   }
 
   useEffect(() => {
@@ -144,15 +165,13 @@ export default function CalculatorWorkspace({
   function renderField(f: Field) {
     if (f.visible && !f.visible(values)) return null;
     const unit = f.choices ? '' : isFuel ? fuelLabel(f.unit, fuelMode, currency) : unitLabel(f.unit, metric, currency);
-    let label = isPay && f.key === 'rate' && values.basis === 1 ? 'Annual salary' : f.label;
-    if (slug === 'mpg-calculator' && /^(miles|fuel)\d/.test(f.key)) {
-      const pair = [[],['mi','US gal'],['mi','UK gal'],['km','L'],['mi','L']][values.units];
-      label += ' (' + pair[f.key.startsWith('miles') ? 0 : 1] + ')';
-    }
-    if (slug === 'cubic-yard-calculator') {
-      if (f.key === 'length' && values.shape === 2) label = 'Diameter';
-      if (f.key === 'width' && values.shape === 0.5) label = 'Perpendicular height';
-    }
+    const label = fieldLabel(f);
+    const invalid = fieldError?.key === f.key ? fieldError : undefined;
+    const feedback = invalid ? {
+      'aria-invalid': true,
+      'aria-labelledby': id + '-invalid-label',
+      'aria-describedby': id + '-recovery',
+    } as const : {};
     const entry = draft[f.key];
     const converted = isFuel ? fuelValue(values[f.key], f.unit, fuelMode, false) : values[f.key] * factor(f.unit, metric);
     const value = !entry && !Number.isFinite(values[f.key]) ? '' :
@@ -206,7 +225,7 @@ export default function CalculatorWorkspace({
     };
     return (
       <label key={f.key} data-dimension={f.key === 'length' || f.key === 'width' || undefined}>
-        <span>
+        <span id={invalid ? id + '-invalid-label' : undefined}>
           {label}
           {unit && <span className="calc-unit"> ({unit})</span>}
         </span>
@@ -217,7 +236,7 @@ export default function CalculatorWorkspace({
           <input type="text" autoComplete="off" spellCheck={false} autoCapitalize="none"
             maxLength={128} value={entry?.text ?? f.literal} onChange={e=>change(e.target.value)} />
         ) : f.choices ? (
-          <select value={value} onChange={(e) => change(e.target.value)}>
+          <select {...feedback} value={value} onChange={(e) => change(e.target.value)}>
             {f.choices.map(([n, label]) => (
               <option key={n} value={n}>
                 {label}
@@ -225,11 +244,12 @@ export default function CalculatorWorkspace({
             ))}
           </select>
         ) : f.kind ? (
-          <input type={f.kind} step={slug === 'time-calculator' ? 1 : undefined} min={f.kind==='date'?'1900-01-01':undefined} max={f.kind==='date'?'9999-12-31':undefined}
+          <input {...feedback} type={f.kind} step={slug === 'time-calculator' ? 1 : undefined} min={f.kind==='date'?'1900-01-01':undefined} max={f.kind==='date'?'9999-12-31':undefined}
             value={!Number.isFinite(values[f.key])?'':f.kind==='date'?day(values[f.key]):slug === 'time-calculator' ? elapsed(values[f.key]*60) : clock(values[f.key])}
             onChange={e=>change(e.target.value ? String(e.target.valueAsNumber/(f.kind==='date'?86400000:60000)) : '')}/>
         ) : (
           <input
+            {...feedback}
             type="number"
             inputMode="decimal"
             step={f.integer ? 1 : 'any'}
@@ -238,6 +258,7 @@ export default function CalculatorWorkspace({
             onChange={(e) => change(e.target.value)}
           />
         )}
+        {invalid && <span className="calc-recovery" id={id + '-recovery'}>{invalid.message}</span>}
       </label>
     );
   }
@@ -480,7 +501,7 @@ export default function CalculatorWorkspace({
                   {result.summaryRows.map((row) => <div key={row[0]}><dt>{row[0]}</dt><dd>{display(row, metric, currency)}</dd></div>)}
                 </dl>
               )}
-              {purchase && <><p>{result.action}</p>{shareResult}</>}
+              {purchase && <><p className="calc-action">{result.action}</p>{shareResult}</>}
               {result.cash && (
                 <figure className="calc-flow">
                   <figcaption>Year-end balance · years 1–{result.cash.length}</figcaption>
@@ -534,8 +555,8 @@ export default function CalculatorWorkspace({
                   {breakdown}
                 </details>
               ) : breakdown}
-              {!purchase && <p>{result.action}</p>}
-              {!plan && <p>{spec.limit}</p>}
+              {!purchase && <p className="calc-action">{result.action}</p>}
+              {!plan && <p className="calc-limit"><strong>Assumptions and limits</strong>{spec.limit}</p>}
               <button
                 type="button"
                 className="k-button k-button--secondary"

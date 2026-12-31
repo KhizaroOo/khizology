@@ -1,8 +1,8 @@
-import { field as f, type Calculator } from "./measurement.ts";
+import { field as f, FieldError, type Calculator } from "./measurement.ts";
 export default {
   prompt:
     "Find a percentage, compare two values or work backwards from the total.",
-  hint: "Choose the question first. For a change between two rates, select Compare two rates.",
+  hint: "Choose the question first. Enter 20 for 20%. To compare rates such as 20% and 25%, choose Compare two rates.",
   core: 9,
   fields: [
     f("mode", "Question", 1, "", {
@@ -53,7 +53,7 @@ export default {
         headline: ["Percentage amount", (v.base * v.rate) / 100, ""],
         rows: [["After adding it", v.base * (1 + v.rate / 100), ""]],
         action:
-          "Multiply the starting amount by " + v.rate + " and divide by 100.",
+          "The percentage amount is the part alone. Use After adding it for the total with the increase.",
       };
     if (v.mode === 2)
       return {
@@ -71,7 +71,7 @@ export default {
       };
     if (v.mode === 3) {
       if (!v.base)
-        throw Error("Relative change needs a nonzero starting value.");
+        throw new FieldError("base", "Enter a starting value above zero. A change from zero has no percentage baseline.");
       return {
         headline: ["Relative change", ((v.after - v.base) / v.base) * 100, "%"],
         rows: [
@@ -85,7 +85,7 @@ export default {
     }
     const factor = 1 + ((v.mode === 4 ? 1 : -1) * v.rate) / 100;
     if (factor <= 0)
-      throw Error(
+      throw new FieldError("rate",
         "Use a discount below 100% to recover a unique starting amount.",
       );
     return {
@@ -95,7 +95,7 @@ export default {
         ["Change from original", v.final - v.final / factor, ""],
       ],
       action:
-        "Divide the final amount by the multiplier. Applying the opposite percentage uses the wrong base.",
+        "Divide the final amount by the multiplier. Check by multiplying the original amount by that same factor.",
     };
   },
 } satisfies Calculator;

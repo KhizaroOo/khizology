@@ -1,10 +1,12 @@
 import {
   field,
+  FieldError,
   type Calculator,
   type Row,
 } from "./measurement.ts";
 export default {
-  prompt: "Which deal costs less for the same quantity?",
+  prompt: "Which deal costs less per unit?",
+  hint: "Use 0 for no further discount. To compare packs, open Adjust estimate assumptions and enter the other pack’s delivered price and unit count.",
   core: 5,
   fields: [
     field("mode", "Price entered", 1, "", {
@@ -37,7 +39,7 @@ export default {
   calculate(v) {
     const factor = (1 - v.first / 100) * (1 - v.second / 100);
     if (v.mode === 2 && !factor)
-      throw Error("A full discount cannot identify the original price.");
+      throw new FieldError(v.first === 100 ? "first" : "second", "Use a discount below 100%. A free item does not reveal its original price.");
     const original = v.mode === 2 ? v.price / factor : v.price,
       sale = original * factor,
       total = sale + v.delivery,
@@ -51,6 +53,7 @@ export default {
       rows: [
         ["Effective discount", (1 - factor) * 100, "%"],
         ["Sale price", sale, "money"],
+        ...(v.mode === 2 ? [["Delivered pack price", total, "money"] as Row] : []),
         ["Savings before delivery", original - sale, "money"],
         ["Delivered unit price", unit, "money"],
         ...(v.other
@@ -68,11 +71,11 @@ export default {
         ],
       },
       action: !v.other
-        ? "Enter another delivered pack price under assumptions to compare unit costs."
+        ? "The second discount applies to the reduced price. Delivery is added after both discounts."
         : Math.abs(diff) < 1e-9
           ? "Both deals cost the same per unit."
           : (diff > 0 ? "The first" : "The other") +
-            " pack costs less per unit. Check how many units you actually need.",
+            " pack costs less per unit. Compare whole packs before buying. A lower unit price can still mean spending more at checkout.",
     };
   },
 } satisfies Calculator;
