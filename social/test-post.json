@@ -1,43 +1,43 @@
 {
   "days": [
     {
-      "date": "2026-12-28",
-      "image": "2026-12-28-test.jpg",
-      "alt": "Card with the headline \"The monsters are moving in\" above four cartoon monsters on a red floor, and khizooology.com.",
+      "date": "2026-12-31",
+      "image": "2026-12-31-devhunt.jpg",
+      "alt": "220 requests a second became 723. Chart from the Retry Storm Simulator: red retries stacked on orange real requests during an 8-second outage. Toolooo, an orange monster with a wrench, stands below.",
       "posts": [
         {
-          "id": "2026-12-28-threads",
-          "platform": "threads",
-          "text": "The monsters are moving in\n\nFrom 1 January, Khizooology shares one small thing a day: a piece of original art, a free browser tool or a small world to explore.\n\nWhich one should go first?\n\nhttps://khizooology.com/",
-          "topic": "Art"
-        },
-        {
-          "id": "2026-12-28-instagram",
-          "platform": "instagram",
-          "text": "The monsters are moving in\n\nFrom 1 January, Khizooology shares one small thing a day: a piece of original art, a free browser tool or a small world to explore.\n\nWhich one should go first?\n\nkhizooology.com\n\n#khizooology #artandcode #originalart"
-        },
-        {
-          "id": "2026-12-28-facebook",
-          "platform": "facebook",
-          "text": "The monsters are moving in\n\nFrom 1 January, Khizooology shares one small thing a day: a piece of original art, a free browser tool or a small world to explore.\n\nWhich one should go first?\n\nhttps://khizooology.com/"
-        },
-        {
-          "id": "2026-12-28-linkedin",
-          "platform": "linkedin",
-          "text": "The monsters are moving in\n\nFrom 1 January, this page shares small, useful things from Khizooology: free developer tools you can open in a browser, and interactive worlds that explain hard topics.\n\nNo sign-up and nothing to install. What topic would you like to see explained?\n\nhttps://khizooology.com/\n\n#khizooology #webdev #softwareengineering"
-        },
-        {
-          "id": "2026-12-28-x",
+          "id": "2026-12-31-x-devhunt",
           "platform": "x",
-          "text": "The monsters are moving in\n\nFrom 1 January, Khizooology shares one small thing a day: a piece of original art, a free browser tool or a small world to explore.\n\nWhich one should go first?\n\nhttps://khizooology.com/"
+          "text": "220 requests a second became 723.\n\nThe outage lasted 8 seconds. The rest was retries, all at once.\n\nRetry Storm Simulator shows you why. It's free, runs in your browser and is now listed on @devhunt_ 🚀\n\nBreak it and tell me what's missing:\nhttps://devhunt.org/tool/retry-storm-simulator-toolooo"
         },
         {
-          "id": "2026-12-28-pinterest",
+          "id": "2026-12-31-threads-devhunt",
+          "platform": "threads",
+          "topic": "Web Development",
+          "text": "220 requests a second became 723. The extra 503 were retries.\n\nRetry Storm Simulator lets you change attempts, backoff and jitter, and watch the load during an outage. It's free, runs in your browser and needs no sign-up. It's now listed on DevHunt too.\n\nWhat retry setting do you use, and who chose it?\n\nhttps://khizooology.com/toolbox/retry-storm-simulator/"
+        },
+        {
+          "id": "2026-12-31-linkedin-devhunt",
+          "platform": "linkedin",
+          "text": "220 requests a second became 723. Nobody new had arrived.\n\nThat is one scenario in our Retry Storm Simulator. An 8-second outage, and every failed request tries again immediately, up to 5 times. The service has room for 260.\n\nYou can change the policy and watch the peak move:\n• immediate retries\n• a fixed delay\n• exponential backoff\n• jitter and a retry budget\n\nIt is a simple model for learning, not a load test. It's free, runs in your browser, and is now listed on DevHunt, a launchpad for developer tools.\n\nIf you build backend systems, try your own settings. What should it show that it doesn't yet?\n\nhttps://devhunt.org/tool/retry-storm-simulator-toolooo\n\n#softwareengineering #sre #webdevelopment"
+        },
+        {
+          "id": "2026-12-31-facebook-devhunt",
+          "platform": "facebook",
+          "text": "Have you ever pressed refresh again and again on a broken website?\n\nApps do that too. When a service fails, they all try again at once, and that can keep it down for longer.\n\nOur free Retry Storm Simulator shows it happening. Change a few settings and watch the wave get smaller. No sign-up. It's now listed on DevHunt, a launchpad for developer tools.\n\nKnow a developer who would enjoy this? Send it to them.\n\nhttps://khizooology.com/toolbox/retry-storm-simulator/"
+        },
+        {
+          "id": "2026-12-31-instagram-devhunt",
+          "platform": "instagram",
+          "text": "220 requests a second became 723. Nobody new had arrived.\n\nWhen a service fails, every app tries again. All together, they push it even harder.\n\nRetry Storm Simulator lets you try immediate retries, a fixed delay, backoff and jitter, and watch what changes. It's free and runs in your browser. It's now listed on DevHunt too.\n\nSend this to the developer who set your retries to 5.\n\nLink in bio: Toolooo, then Retry Storm Simulator.\n\n#khizooology #webdevelopment #backenddeveloper #systemdesign #devtools"
+        },
+        {
+          "id": "2026-12-31-pinterest-devhunt",
           "platform": "pinterest",
-          "text": "Khizooology is where art meets code: original art, free browser tools and small interactive worlds, each looked after by its own monster. New pins start on 1 January.",
-          "title": "The monsters are moving in",
-          "board": "Original Ink Art",
-          "link": "https://khizooology.com/"
+          "title": "Retry storm explained: backoff and jitter simulator",
+          "board": "Interactive Learning",
+          "link": "https://khizooology.com/toolbox/retry-storm-simulator/?utm_source=pinterest&utm_medium=social&utm_campaign=devhunt",
+          "text": "See how retries turn a short outage into overload. Try immediate retries, a fixed delay, exponential backoff and jitter in a free simulator for developers. It runs in your browser and needs no sign-up."
         }
       ]
     }

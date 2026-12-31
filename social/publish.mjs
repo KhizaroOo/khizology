@@ -22,7 +22,7 @@ const GRAPH = 'https://graph.facebook.com/v27.0';
 const THREADS = 'https://graph.threads.com';
 const LATE_LIMIT = 12 * HOUR; // older than this is skipped, never posted late
 const QUEUE_AHEAD = 7 * 24 * HOUR;
-const QUEUE_MAX = 10; // Buffer Free: 10 scheduled posts per channel
+const QUEUE_MAX = 12; // Buffer Free: 10 scheduled posts per channel
 const MAX_TRIES = 3;
 
 const META_KEYS = ['META_SYSTEM_TOKEN', 'FACEBOOK_PAGE_ID', 'INSTAGRAM_USER_ID'];
