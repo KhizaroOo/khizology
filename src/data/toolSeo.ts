@@ -491,6 +491,15 @@ function toolTitle(tool: Tool): string {
 
 // Extra visible answers, each with its own anchor. Add one only for a question people really search.
 const moreQuestions: Record<string, ToolSeoContent['questions']> = {
+  'distributed-systems-tax': [
+    ['what-is-the-tax', 'What is the distributed systems tax?', 'It is the extra cost of splitting one application into services that talk over a network. Two extra hops at 15 ms and a 0.5% failure rate each add 30 ms and fail about 1% of requests. You also take on retries, data consistency, separate deployments and monitoring.'],
+  ],
+  'sla-chain-visualizer': [
+    ['combined-sla', 'How do I calculate the combined SLA of dependent services?', 'Multiply the availability of every service the request needs. Three services at 99.9% each give about 99.7%, or roughly 2.2 hours of downtime in a 30-day month. This assumes independent failures, so check for anything they share, such as a region or a database.'],
+  ],
+  'capacity-cliff-simulator': [
+    ['what-is-a-capacity-cliff', 'What is a capacity cliff?', 'It is the point where growing demand passes the capacity you can serve safely. Past it, queues grow and requests start to fail. If peak demand is 800 requests a second, safe capacity is 1,000 and demand grows 5% a month, you cross it in the fifth month.'],
+  ],
   'percentage-calculator': [
     ['percent-of', 'How much is 20% of 150?', 'Multiply 150 by 0.20 to get 30.'],
     ['part-as-percent', 'What percent is X of Y?', 'Divide X by Y and multiply by 100. For example, 30 out of 120 is 25%.'],

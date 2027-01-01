@@ -37,6 +37,10 @@ function hasPublishedNotes(directory = './src/content/notes') {
 // Keep an empty notes index out of the sitemap until a real published note exists.
 if (!hasPublishedNotes()) sitemapExcludedRoutes.add('/notes/');
 
+// When a page's own content last changed, as the release commit time. Shared layout or label
+// changes don't count, and a page without an entry gets no lastmod.
+const pageDates = JSON.parse(readFileSync('./src/data/page-dates.json', 'utf8'));
+
 export default defineConfig({
   site: SITE,
   base: BASE,
@@ -51,6 +55,14 @@ export default defineConfig({
           ? pathname.slice(basePrefix.length) || '/'
           : pathname;
         return !sitemapExcludedRoutes.has(route);
+      },
+      serialize(item) {
+        const pathname = new URL(item.url).pathname;
+        const route = BASE !== '/' && pathname.startsWith(BASE)
+          ? pathname.slice(BASE.length) || '/'
+          : pathname;
+        if (pageDates[route]) item.lastmod = pageDates[route];
+        return item;
       },
     }),
   ],
