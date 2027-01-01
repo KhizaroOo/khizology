@@ -6,7 +6,7 @@ import Warning from '../shared/Warning';
 import VisualizationContainer from '../shared/VisualizationContainer';
 import AdvancedDisclosure from '../shared/AdvancedDisclosure';
 import { useLocalPref } from '../shared/useLocalPref';
-import { safeNumber, clamp, safeDiv, formatNumber } from '../shared/mathHelpers';
+import { numberRangeError, safeNumber, clamp, safeDiv, formatNumber } from '../shared/mathHelpers';
 
 interface AskItem {
   label: string;
@@ -85,10 +85,10 @@ const fieldInputStyle: React.CSSProperties = {
   boxSizing: 'border-box',
 };
 
-/** Rounds to one decimal and drops a trailing .0 so hand-typed hours don't show float noise. */
+/** Rounds to two decimals and drops a trailing .0 so hand-typed hours don't show float noise. */
 function fmtHours(n: number): string {
-  const r = Math.round(safeNumber(n, 0) * 10) / 10;
-  return Number.isInteger(r) ? `${r}` : r.toFixed(1);
+  const r = Number(n.toFixed(2));
+  return String(r);
 }
 
 export default function ScopeCreepVisualizer() {
@@ -101,7 +101,7 @@ export default function ScopeCreepVisualizer() {
   const activeCurrency = CURRENCY_PRESETS.find((c) => c.code === currencyPref.code);
   const symbol = currencyPref.code === 'CUSTOM' ? currencyPref.custom.trim() || '$' : activeCurrency?.symbol ?? '$';
   const symbolIsWordy = /[a-zA-Z]/.test(symbol);
-  const fmtMoney = (n: number, decimals = 0) => {
+  const fmtMoney = (n: number, decimals = Number.isInteger(n) ? 0 : 2) => {
     const val = formatNumber(safeNumber(n, 0), decimals);
     return symbolIsWordy ? `${symbol} ${val}` : `${symbol}${val}`;
   };
@@ -110,10 +110,14 @@ export default function ScopeCreepVisualizer() {
   const [customAsks, setCustomAsks] = useState<AskItem[]>([]);
   const [newAskLabel, setNewAskLabel] = useState('');
   const [newAskHours, setNewAskHours] = useState('1');
+  const askError = numberRangeError(newAskHours, 0.01, 200);
+  const priceError = numberRangeError(quotedPrice, 0);
+  const hoursError = numberRangeError(originalHours, 0.5);
+  const canAdd = !!newAskLabel.trim() && !askError;
   const addCustomAsk = () => {
     const label = newAskLabel.trim();
     const hours = clamp(safeNumber(newAskHours, 0), 0, 200);
-    if (!label || hours <= 0) return;
+    if (!label || askError) return;
     setCustomAsks((prev) => [...prev, { label, hours }]);
     setNewAskLabel('');
     setNewAskHours('1');
@@ -169,8 +173,8 @@ export default function ScopeCreepVisualizer() {
   return (
     <div style={{ background: 'var(--k-bg-card)', border: '1px solid var(--k-border)', borderRadius: '1rem', padding: '1.5rem' }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '1.25rem', marginBottom: '1.25rem' }}>
-        <InputField label="Quoted project price" value={quotedPrice} onChange={setQuotedPrice} suffix={symbol} />
-        <InputField label="Original estimated hours" value={originalHours} onChange={setOriginalHours} suffix="hrs" />
+        <InputField label="Quoted project price" required min="0" step="any" error={priceError} value={quotedPrice} onChange={setQuotedPrice} suffix={symbol} />
+        <InputField label="Original estimated hours" required min="0.5" step="any" error={hoursError} value={originalHours} onChange={setOriginalHours} suffix="hrs" />
         <div>
           <label htmlFor="scope-currency" style={fieldLabelStyle}>Currency</label>
           <select
@@ -209,23 +213,23 @@ export default function ScopeCreepVisualizer() {
 
       <AdvancedDisclosure summary="More ways scope creeps in">
         <InputField label="Your own ask" type="text" value={newAskLabel} onChange={setNewAskLabel} placeholder='e.g. "Can we also support dark mode?"' />
-        <InputField label="Hours it'll cost" type="number" value={newAskHours} onChange={setNewAskHours} step="0.5" min="0" suffix="hrs" />
+        <InputField label="Hours it'll cost" type="number" value={newAskHours} onChange={setNewAskHours} step="any" min="0.01" max="200" error={askError} suffix="hrs" />
         <div style={{ display: 'flex', alignItems: 'flex-end' }}>
           <button
             type="button"
             onClick={addCustomAsk}
-            disabled={!newAskLabel.trim()}
+            disabled={!canAdd}
             style={{
               width: '100%',
-              background: newAskLabel.trim() ? '#F7933C' : 'var(--k-border)',
-              color: '#fff',
+              background: canAdd ? '#F7933C' : 'var(--k-border)',
+              color: canAdd ? '#252525' : 'var(--k-text)',
               border: 'none',
               padding: '.6rem 1rem',
               borderRadius: '.5rem',
               fontWeight: 700,
               fontSize: '.85rem',
               fontFamily: "'Poppins', sans-serif",
-              cursor: newAskLabel.trim() ? 'pointer' : 'not-allowed',
+              cursor: canAdd ? 'pointer' : 'not-allowed',
             }}
           >
             Add to the pile
@@ -285,6 +289,7 @@ export default function ScopeCreepVisualizer() {
         </div>
       </AdvancedDisclosure>
 
+      {!priceError && !hoursError && <>
       <VisualizationContainer minHeight={220}>
         <svg
           viewBox={`0 0 ${chartW} ${chartH + 24}`}
@@ -348,12 +353,14 @@ export default function ScopeCreepVisualizer() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '.75rem', marginTop: '1.5rem' }}>
         <Metric label="Original rate" value={`${fmtMoney(originalRate)}/hr`} sublabel={`${origHours}h estimated`} />
-        <Metric label="Effective rate now" value={`${fmtMoney(effectiveRate)}/hr`} color={color} sublabel={`${totalHours.toFixed(1)}h actual`} />
-        <Metric label="Rate lost" value={`${rateLostPct.toFixed(0)}%`} color={color} sublabel="vs. what you quoted" />
+        <Metric label="Effective rate now" value={`${fmtMoney(effectiveRate)}/hr`} color={color} sublabel={`${fmtHours(totalHours)}h actual`} />
+        <Metric label="Rate lost" value={price === 0 ? 'N/A' : `${rateLostPct.toFixed(0)}%`} color={color} sublabel="vs. what you quoted" />
       </div>
 
       <div style={{ marginTop: '1.25rem' }}>
-        {combinedAddedAsks.length === 0 ? (
+        {price === 0 ? (
+          <Warning level="warn" title="No fee quoted">A zero fee gives a zero hourly rate. Percentage loss needs a positive starting rate.</Warning>
+        ) : combinedAddedAsks.length === 0 ? (
           <Warning level="good" title="Still on scope — charging exactly what you quoted">
             Every "quick" ask below costs real hours nobody paid for. Drag the slider up to watch your rate quietly shrink.
           </Warning>
@@ -368,6 +375,7 @@ export default function ScopeCreepVisualizer() {
           </Warning>
         )}
       </div>
+      </>}
     </div>
   );
 }

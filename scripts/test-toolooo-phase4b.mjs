@@ -18,7 +18,7 @@ function fixture(name) {
     if (modules.has(file)) return modules.get(file);
     const context = vm.createContext({ exports: {}, Blob, FileReader: class {}, require: id => {
       if (id === 'react') return react;
-      if (id === 'react/jsx-runtime') return { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) };
+      if (id === 'react/jsx-runtime') return { Fragment: Symbol.for('react.fragment'), jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) };
       if (id.includes('utils/analytics')) return { trackToolResult: () => events.push('result') };
       if (id.endsWith('useLocalPref')) return { useLocalPref: (_, initial) => react.useState(initial) };
       if (id.endsWith('.css')) return {};

@@ -7,7 +7,7 @@ import Warning from '../shared/Warning';
 import Insight from '../shared/Insight';
 import PresetBar from '../shared/PresetBar';
 import { downloadSVG } from '../shared/exportHelpers';
-import { safeNumber, safeDiv, clamp } from '../shared/mathHelpers';
+import { numberRangeError, safeNumber, safeDiv, clamp } from '../shared/mathHelpers';
 
 type Mode = 'plan' | 'have';
 
@@ -54,6 +54,14 @@ export default function StickyNoteFramePlanner() {
     setActivePreset(null);
   };
 
+  const errors = {
+    noteW: numberRangeError(noteW, 0.001, 1_000_000),
+    noteH: numberRangeError(noteH, 0.001, 1_000_000),
+    gap: numberRangeError(gap, 0, 1_000_000),
+    margin: numberRangeError(margin, 0, 1_000_000),
+    frameWIn: mode === 'have' ? numberRangeError(frameWIn, 0.001, 1_000_000) : undefined,
+    frameHIn: mode === 'have' ? numberRangeError(frameHIn, 0.001, 1_000_000) : undefined,
+  };
   const nw = safeNumber(noteW, 0);
   const nh = safeNumber(noteH, 0);
   const g = safeNumber(gap, 0);
@@ -161,10 +169,10 @@ export default function StickyNoteFramePlanner() {
       />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '1.25rem', marginBottom: '1.5rem' }}>
-        <InputField label="Note width" value={noteW} onChange={handleNoteWChange} step="0.25" min="0.5" suffix="in" />
-        <InputField label="Note height" value={noteH} onChange={handleNoteHChange} step="0.25" min="0.5" suffix="in" />
-        <InputField label="Gap between notes" value={gap} onChange={setGap} step="0.125" min="0" suffix="in" />
-        <InputField label="Frame margin" value={margin} onChange={setMargin} step="0.25" min="0" suffix="in" />
+        <InputField label="Note width" value={noteW} required error={errors.noteW} onChange={handleNoteWChange} step="any" min="0.001" suffix="in" />
+        <InputField label="Note height" value={noteH} required error={errors.noteH} onChange={handleNoteHChange} step="any" min="0.001" suffix="in" />
+        <InputField label="Gap between notes" value={gap} required error={errors.gap} onChange={setGap} step="any" min="0" suffix="in" />
+        <InputField label="Frame margin" value={margin} required error={errors.margin} onChange={setMargin} step="any" min="0" suffix="in" />
       </div>
 
       {mode === 'plan' ? (
@@ -174,12 +182,14 @@ export default function StickyNoteFramePlanner() {
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '1.25rem', marginBottom: '1.5rem' }}>
-          <InputField label="Frame width" value={frameWIn} onChange={setFrameWIn} step="0.5" min="0" suffix="in" />
-          <InputField label="Frame height" value={frameHIn} onChange={setFrameHIn} step="0.5" min="0" suffix="in" />
+          <InputField label="Frame width" value={frameWIn} required error={errors.frameWIn} onChange={setFrameWIn} step="any" min="0.001" suffix="in" />
+          <InputField label="Frame height" value={frameHIn} required error={errors.frameHIn} onChange={setFrameHIn} step="any" min="0.001" suffix="in" />
         </div>
       )}
 
-      {!canRender ? (
+      {Object.values(errors).some(Boolean) ? null : activeCols * activeRows > 10000 ? (
+        <p role="status">More than 10,000 notes would be needed. Reduce the frame size or increase the note size to preview and export.</p>
+      ) : !canRender ? (
         <Warning level="warn" title="No notes fit at this frame size">
           The frame is too small for even one note once the margin is accounted for. Try a smaller note size, a smaller gap or margin, or a bigger frame.
         </Warning>

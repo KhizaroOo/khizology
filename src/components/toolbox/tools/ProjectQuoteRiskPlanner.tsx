@@ -3,7 +3,7 @@ import InputField from '../shared/InputField';
 import Metric from '../shared/Metric';
 import Insight from '../shared/Insight';
 import VisualizationContainer from '../shared/VisualizationContainer';
-import { clamp, formatNumber, safeDiv, safeNumber } from '../shared/mathHelpers';
+import { numberRangeError, clamp, formatNumber, safeDiv } from '../shared/mathHelpers';
 
 const LINE_ITEMS_INIT = [
   { name: 'Design', riskPct: 15 },
@@ -21,7 +21,7 @@ const MAX_HOURS = 100_000;
 interface LineItem {
   name: string;
   riskPct: number;
-  hours: number;
+  hours: string;
 }
 
 function riskColor(riskPct: number): string {
@@ -32,20 +32,21 @@ function riskColor(riskPct: number): string {
 
 export default function ProjectQuoteRiskPlanner() {
   const [items, setItems] = useState<LineItem[]>(() =>
-    LINE_ITEMS_INIT.map((it, i) => ({ ...it, hours: HOURS_INIT[i] }))
+    LINE_ITEMS_INIT.map((it, i) => ({ ...it, hours: String(HOURS_INIT[i]) }))
   );
 
   const updateHours = (index: number, value: string) => {
-    const parsed = clamp(safeNumber(value, 0), 0, MAX_HOURS);
-    setItems((prev) => prev.map((it, i) => (i === index ? { ...it, hours: parsed } : it)));
+    setItems((prev) => prev.map((it, i) => (i === index ? { ...it, hours: value } : it)));
   };
 
+  const errors = items.map(it => numberRangeError(it.hours, 0, MAX_HOURS));
   const computed = useMemo(() => {
     const withAdjusted = items.map((it) => {
-      const riskAdjustedHours = it.hours * (1 + it.riskPct / 100);
+      const hours = Number(it.hours);
+      const riskAdjustedHours = hours * (1 + it.riskPct / 100);
       // Apply the same assumed uplift twice for sensitivity, not a confidence interval or guarantee.
       const riskSafeHours = riskAdjustedHours * (1 + it.riskPct / 100);
-      return { ...it, riskAdjustedHours, riskSafeHours };
+      return { ...it, hours, riskAdjustedHours, riskSafeHours };
     });
     const totalQuoted = withAdjusted.reduce((sum, it) => sum + it.hours, 0);
     const totalRiskAdjusted = withAdjusted.reduce((sum, it) => sum + it.riskAdjustedHours, 0);
@@ -104,7 +105,7 @@ export default function ProjectQuoteRiskPlanner() {
   return (
     <div style={{ background: 'var(--k-bg-card)', border: '1px solid var(--k-border)', borderRadius: '1rem', padding: '1.5rem' }}>
       <p style={{ fontSize: '.82rem', color: 'var(--k-text-muted)', margin: '0 0 1.25rem', lineHeight: 1.5 }}>
-        Enter estimated hours per line item. Fixed editorial uplift percentages illustrate extra effort;
+        Enter estimated hours per line item. Use 0 for work outside the quote. Fixed editorial uplift percentages illustrate extra effort;
         they are not historical measurements or probabilities. Compare these assumptions with your own project evidence.
       </p>
 
@@ -117,14 +118,14 @@ export default function ProjectQuoteRiskPlanner() {
               onChange={(v) => updateHours(i, v)}
               suffix="hrs"
               min="0"
-              step="1"
+              step="any" max={String(MAX_HOURS)} required error={errors[i]}
             />
             <div
               style={{
                 marginTop: '.35rem',
                 fontSize: '.72rem',
                 fontWeight: 700,
-                color: riskColor(it.riskPct),
+                color: 'var(--k-text)',
                 fontFamily: "'Poppins', sans-serif",
               }}
             >
@@ -134,6 +135,7 @@ export default function ProjectQuoteRiskPlanner() {
         ))}
       </div>
 
+      {!errors.some(Boolean) && <>
       <Insight
         what={totalQuoted === 0 ? 'No estimated hours entered yet.' : `${formatNumber(totalQuoted, 1)} estimated hours become ${formatNumber(totalRiskAdjusted, 1)}h with the assumed uplift (${formatNumber(bufferPct, 1)}% extra).`}
         why="The extra hours come from fixed editorial percentages applied to your estimates. Applying them twice is a sensitivity scenario, not a measured likelihood or guarantee."
@@ -269,7 +271,7 @@ export default function ProjectQuoteRiskPlanner() {
                   >
                     {s.label}
                   </span>
-                  <span style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700, fontSize: '.85rem', color: s.color }}>
+                  <span style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700, fontSize: '.85rem', color: 'var(--k-text)' }}>
                     {formatNumber(s.value, 0)}h
                   </span>
                 </div>
@@ -293,6 +295,7 @@ export default function ProjectQuoteRiskPlanner() {
         </VisualizationContainer>
       </div>
 
+      </>}
     </div>
   );
 }

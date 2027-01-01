@@ -10,7 +10,7 @@ import Warning from '../shared/Warning';
 import VisualizationContainer from '../shared/VisualizationContainer';
 import { loadImageFromFile, type LoadedImage } from '../shared/loadImage';
 import { downloadCanvasPNG } from '../shared/exportHelpers';
-import { safeNumber, clamp } from '../shared/mathHelpers';
+import { numberRangeError, safeNumber, clamp } from '../shared/mathHelpers';
 
 const MAX_DIMENSION = 2000;
 const ACCENT = '#93B96A';
@@ -148,6 +148,9 @@ export default function PerspectiveGridMaker() {
   const [imgError, setImgError] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  const widthError = img ? undefined : numberRangeError(width, 100, MAX_DIMENSION, true);
+  const heightError = img ? undefined : numberRangeError(height, 100, MAX_DIMENSION, true);
+  const validCanvas = !widthError && !heightError;
   const fitted = img ? fitToCap(img.width, img.height, MAX_DIMENSION) : null;
   const w = fitted ? fitted.w : clamp(safeNumber(width, 100), 100, MAX_DIMENSION);
   const h = fitted ? fitted.h : clamp(safeNumber(height, 100), 100, MAX_DIMENSION);
@@ -186,7 +189,7 @@ export default function PerspectiveGridMaker() {
     if (vps.length === MODE_VP_COUNT[mode]) {
       drawGrid(ctx, w, h, mode, vps, lineCount, horizonPct);
     }
-  }, [w, h, mode, horizonPct, lineCount, vps, img]);
+  }, [validCanvas, w, h, mode, horizonPct, lineCount, vps, img]);
 
   const handleFile = async (file: File) => {
     try {
@@ -340,6 +343,7 @@ export default function PerspectiveGridMaker() {
       <p className="tool-note">{modeLesson} A vanishing point is where parallel edges appear to meet.</p>
       <RangeControl label="Horizon position (eye level)" value={horizonPct} onChange={setHorizonPct} min={10} max={90} formatValue={v => `${v}%`} accent={ACCENT}/>
 
+      {validCanvas ? <>
       <VisualizationContainer minHeight={180}>
         <div
           style={{
@@ -376,6 +380,7 @@ export default function PerspectiveGridMaker() {
       <AdvancedDisclosure summary="Move vanishing points (keyboard or pointer)">
         {vps.map((vp, index) => <fieldset key={index} className="vp-position"><legend>Point {index + 1}</legend>{(['x', 'y'] as const).map(axis => <RangeControl key={axis} label={`Point ${index + 1} ${axis === 'x' ? 'horizontal' : 'vertical'}`} value={Math.round(vp[axis] / (axis === 'x' ? w : h) * 1000) / 10} onChange={value => positionVp(index, axis, value)} min={-100} max={200} step={.1} formatValue={value => `${value}%`} accent={ACCENT}/>)}</fieldset>)}
       </AdvancedDisclosure>
+      </> : <p role="status">Check the canvas dimensions under Advanced to restore the grid.</p>}
       <AdvancedDisclosure summary="Advanced: image, canvas size and line density">
       <div style={{ marginBottom: '1.25rem' }}>
         <label htmlFor="perspective-reference" style={labelStyle}>Reference image (optional)</label>
@@ -420,13 +425,14 @@ export default function PerspectiveGridMaker() {
 
       {!img && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '1.25rem', marginBottom: '1.25rem' }}>
-          <InputField label="Canvas width" value={width} onChange={setWidth} min="100" suffix="px" />
-          <InputField label="Canvas height" value={height} onChange={setHeight} min="100" suffix="px" />
+          <InputField label="Canvas width" value={width} required max={String(MAX_DIMENSION)} error={widthError} onChange={setWidth} min="100" suffix="px" />
+          <InputField label="Canvas height" value={height} required max={String(MAX_DIMENSION)} error={heightError} onChange={setHeight} min="100" suffix="px" />
         </div>
       )}
 
         <RangeControl label="Line density" value={lineCount} onChange={setLineCount} min={8} max={40} accent={ACCENT}/>
       </AdvancedDisclosure>
+      {validCanvas && <>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '.75rem', marginTop: '1.5rem' }}>
         <Metric label="Mode" value={MODE_LABELS[mode]} />
         <Metric label="Vanishing points" value={String(MODE_VP_COUNT[mode])} />
@@ -461,6 +467,7 @@ export default function PerspectiveGridMaker() {
           Download perspective grid PNG
         </button>
       )}
+      </>}
     </div>
   );
 }

@@ -7,7 +7,7 @@ import VisualizationContainer from '../shared/VisualizationContainer';
 import AdvancedDisclosure from '../shared/AdvancedDisclosure';
 import { loadImageFromFile, type LoadedImage } from '../shared/loadImage';
 import { downloadCanvasPNG } from '../shared/exportHelpers';
-import { clamp } from '../shared/mathHelpers';
+import { numberRangeError, clamp } from '../shared/mathHelpers';
 
 const MAX_DIMENSION = 4000;
 
@@ -149,8 +149,11 @@ export default function DrawingGridMaker() {
     setSelectedCell(null);
   };
 
-  const blankW = clamp(parseInt(width, 10) || 0, 100, MAX_DIMENSION);
-  const blankH = clamp(parseInt(height, 10) || 0, 100, MAX_DIMENSION);
+  const widthError = img ? undefined : numberRangeError(width, 100, MAX_DIMENSION, true);
+  const heightError = img ? undefined : numberRangeError(height, 100, MAX_DIMENSION, true);
+  const validCanvas = !widthError && !heightError;
+  const blankW = clamp(Number(width) || 0, 100, MAX_DIMENSION);
+  const blankH = clamp(Number(height) || 0, 100, MAX_DIMENSION);
   const { w, h } = img ? fitToMax(img.width, img.height, MAX_DIMENSION) : { w: blankW, h: blankH };
   const cols = Math.ceil(w / cellSize);
   const rows = Math.ceil(h / cellSize);
@@ -197,7 +200,7 @@ export default function DrawingGridMaker() {
     if (img) {
       drawFocusOverlay(ctx, w, h, cellSize, cols, rows, focusMode, selectedCell);
     }
-  }, [img, w, h, cellSize, lineColor, opacity, grayscale, mirror, contrast, focusMode, selectedCell]);
+  }, [validCanvas, img, w, h, cellSize, lineColor, opacity, grayscale, mirror, contrast, focusMode, selectedCell]);
 
   const download = () => {
     const canvas = canvasRef.current;
@@ -269,8 +272,8 @@ export default function DrawingGridMaker() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '1.25rem', marginBottom: '1.25rem' }}>
         {!img && (
           <>
-            <InputField label="Canvas width" value={width} onChange={setWidth} min="100" suffix="px" />
-            <InputField label="Canvas height" value={height} onChange={setHeight} min="100" suffix="px" />
+            <InputField label="Canvas width" value={width} required max={String(MAX_DIMENSION)} error={widthError} onChange={setWidth} min="100" suffix="px" />
+            <InputField label="Canvas height" value={height} required max={String(MAX_DIMENSION)} error={heightError} onChange={setHeight} min="100" suffix="px" />
           </>
         )}
         <div>
@@ -376,6 +379,7 @@ export default function DrawingGridMaker() {
         </AdvancedDisclosure>
       )}
 
+      {validCanvas && <>
       <VisualizationContainer minHeight={280}>
         <div
           style={{
@@ -409,6 +413,7 @@ export default function DrawingGridMaker() {
       >
         Download PNG
       </button>
+      </>}
     </div>
   );
 }

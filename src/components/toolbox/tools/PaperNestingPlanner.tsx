@@ -1,3 +1,4 @@
+import { numberRangeError } from '../shared/mathHelpers';
 import { useMemo, useRef, useState } from 'react';
 import InputField from '../shared/InputField';
 import Metric from '../shared/Metric';
@@ -38,6 +39,15 @@ export default function PaperNestingPlanner() {
 
   const svgRef = useRef<SVGSVGElement>(null);
 
+  const errors = {
+    sheetW: numberRangeError(sheetW, 0.001, 1_000_000),
+    sheetH: numberRangeError(sheetH, 0.001, 1_000_000),
+    pieceW: numberRangeError(pieceW, 0.001, 1_000_000),
+    pieceH: numberRangeError(pieceH, 0.001, 1_000_000),
+    spacing: numberRangeError(spacing, 0, 1_000_000),
+    margin: numberRangeError(margin, 0, 1_000_000),
+    bleed: numberRangeError(bleed, 0, 1_000_000),
+  };
   const sW = safeDimension(sheetW);
   const sH = safeDimension(sheetH);
   const pW = safeDimension(pieceW);
@@ -91,18 +101,19 @@ export default function PaperNestingPlanner() {
   return (
     <div style={{ background: 'var(--k-bg-card)', border: '1px solid var(--k-border)', borderRadius: '1rem', padding: '1.5rem' }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1.25rem', marginBottom: '1.25rem' }}>
-        <InputField label="Sheet width" value={sheetW} onChange={setSheetW} step="0.25" min="0" max={String(MAX_DIMENSION)} suffix="in" />
-        <InputField label="Sheet height" value={sheetH} onChange={setSheetH} step="0.25" min="0" max={String(MAX_DIMENSION)} suffix="in" />
-        <InputField label="Piece width" value={pieceW} onChange={setPieceW} step="0.25" min="0" max={String(MAX_DIMENSION)} suffix="in" />
-        <InputField label="Piece height" value={pieceH} onChange={setPieceH} step="0.25" min="0" max={String(MAX_DIMENSION)} suffix="in" />
-        <InputField label="Spacing between pieces" value={spacing} onChange={setSpacing} step="0.0625" min="0" max={String(MAX_DIMENSION)} suffix="in" />
+        <InputField label="Sheet width" value={sheetW} required error={errors.sheetW} onChange={setSheetW} step="any" min="0.001" max={String(MAX_DIMENSION)} suffix="in" />
+        <InputField label="Sheet height" value={sheetH} required error={errors.sheetH} onChange={setSheetH} step="any" min="0.001" max={String(MAX_DIMENSION)} suffix="in" />
+        <InputField label="Piece width" value={pieceW} required error={errors.pieceW} onChange={setPieceW} step="any" min="0.001" max={String(MAX_DIMENSION)} suffix="in" />
+        <InputField label="Piece height" value={pieceH} required error={errors.pieceH} onChange={setPieceH} step="any" min="0.001" max={String(MAX_DIMENSION)} suffix="in" />
+        <InputField label="Spacing between pieces" value={spacing} required error={errors.spacing} onChange={setSpacing} step="any" min="0" max={String(MAX_DIMENSION)} suffix="in" />
       </div>
 
       <AdvancedDisclosure summary="Margin &amp; bleed">
-        <InputField label="Sheet margin" value={margin} onChange={setMargin} step="0.125" min="0" max={String(MAX_DIMENSION)} suffix="in" />
-        <InputField label="Bleed per piece" value={bleed} onChange={setBleed} step="0.0625" min="0" max={String(MAX_DIMENSION)} suffix="in" />
+        <InputField label="Sheet margin" value={margin} required error={errors.margin} onChange={setMargin} step="any" min="0" max={String(MAX_DIMENSION)} suffix="in" />
+        <InputField label="Bleed per piece" value={bleed} required error={errors.bleed} onChange={setBleed} step="any" min="0" max={String(MAX_DIMENSION)} suffix="in" />
       </AdvancedDisclosure>
 
+      {Object.values(errors).some(Boolean) ? <p role="status">Check sheet, piece, spacing, margin and bleed values to resume.</p> : !Number.isSafeInteger(result.best.count) ? <p role="status">Too many pieces to count accurately. Increase the piece size.</p> : <>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '.5rem', marginBottom: '.75rem' }}>
         <h2
           style={{
@@ -229,6 +240,7 @@ export default function PaperNestingPlanner() {
           </Warning>
         )}
       </div>
+      </>}
     </div>
   );
 }

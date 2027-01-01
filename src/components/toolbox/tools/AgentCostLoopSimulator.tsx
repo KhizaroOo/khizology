@@ -1,3 +1,4 @@
+import { numericDraft } from '../shared/mathHelpers';
 import {useState} from 'react';
 import Insight from '../shared/Insight';
 import {trackToolResult} from '../../../utils/analytics';
@@ -8,7 +9,7 @@ function AgentPlot({runs,tokens=false}:{runs:ReturnType<typeof simulateAgent>[];
 export default function AgentCostLoopSimulator(){
  const [s,setS]=useState(agentDefaults),[results,setResults]=useState<ReturnType<typeof simulateAgent>[]>(),[error,setError]=useState('');
  const change=(key:keyof AgentSettings,value:number)=>{setS(p=>({...p,[key]:value}));setResults(undefined);setError('');};
- const field=(key:keyof AgentSettings)=><label key={key}>{labels[key]}<input type="number" min="0" step="any" value={s[key]} onChange={e=>change(key,Number(e.target.value))}/></label>;
+ const field=(key:keyof AgentSettings)=><label key={key}>{labels[key]}<input type="number" min="0" step="any" {...numericDraft(s[key])} onChange={e=>change(key,e.target.valueAsNumber)}/>{!Number.isFinite(s[key]) && <small>Enter a number to continue.</small>}</label>;
  const run=()=>{try{setResults([simulateAgent(s,false),simulateAgent(s,true)]);setError('');trackToolResult();}catch(e){setResults(undefined);setError((e as Error).message);}};
  const base=results?.[0],safe=results?.[1];
  const action=base&&safe?(safe.status==='Awaiting human approval'?'Review the proposed next step before approving further execution.':safe.status!=='Completed modeled horizon'?`Keep the ${safe.status.toLowerCase()} boundary until you understand the stopped work; compare its timeline before raising limits.`:base.branches>0?'Reduce branch fan-out first and rerun the same seed to compare cost.':base.retries>0?'Lower the guarded retry limit and compare repeated calls before increasing the budget.':base.driver==='Input/context tokens'?`Try summarization below the observed ${Math.round(base.peak).toLocaleString()}-token peak; its extra calls are billed in this model.`:'Reduce expected output tokens per call and compare the same scenario.') : '';

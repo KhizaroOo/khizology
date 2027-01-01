@@ -3,7 +3,7 @@ import InputField from '../shared/InputField';
 import Metric from '../shared/Metric';
 import Warning from '../shared/Warning';
 import VisualizationContainer from '../shared/VisualizationContainer';
-import { safeNumber, clamp, safeDiv } from '../shared/mathHelpers';
+import { numberRangeError, safeNumber, clamp, safeDiv } from '../shared/mathHelpers';
 
 const FRAME_SIZES: [number, number][] = [
   [5, 7], [8, 10], [11, 14], [16, 20], [18, 24], [24, 36],
@@ -91,6 +91,9 @@ export default function FrameFitFinder() {
   const [frameIdx, setFrameIdx] = useState(1);
   const [cropAllowed, setCropAllowed] = useState(false);
 
+  const widthError = numberRangeError(artW, 0.1, 999);
+  const heightError = numberRangeError(artH, 0.1, 999);
+  const matError = numberRangeError(matWidth, 0, 999);
   const aw = clamp(safeNumber(artW, 8), 0.1, 999);
   const ah = clamp(safeNumber(artH, 10), 0.1, 999);
   const mat = clamp(safeNumber(matWidth, 0), 0, 999);
@@ -125,9 +128,9 @@ export default function FrameFitFinder() {
   return (
     <div style={{ background: 'var(--k-bg-card)', border: '1px solid var(--k-border)', borderRadius: '1rem', padding: '1.5rem' }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1.25rem', marginBottom: '1.25rem' }}>
-        <InputField label="Artwork width" value={artW} onChange={setArtW} step="0.5" min="0.1" suffix="in" />
-        <InputField label="Artwork height" value={artH} onChange={setArtH} step="0.5" min="0.1" suffix="in" />
-        <InputField label="Mat width" value={matWidth} onChange={setMatWidth} step="0.25" min="0" suffix="in" />
+        <InputField label="Artwork width" required max="999" error={widthError} value={artW} onChange={setArtW} step="any" min="0.1" suffix="in" />
+        <InputField label="Artwork height" required max="999" error={heightError} value={artH} onChange={setArtH} step="any" min="0.1" suffix="in" />
+        <InputField label="Mat width" required max="999" error={matError} value={matWidth} onChange={setMatWidth} step="any" min="0" suffix="in" />
       </div>
 
       <label
@@ -152,6 +155,7 @@ export default function FrameFitFinder() {
         Crop allowed — fill the opening edge-to-edge instead of matting the gap
       </label>
 
+      {!widthError && !heightError && !matError && <>
       <div style={{ marginBottom: '.5rem' }}>
         <label
           style={{
@@ -212,7 +216,7 @@ export default function FrameFitFinder() {
                       fontWeight: 800,
                       textTransform: 'uppercase',
                       letterSpacing: '.05em',
-                      color: '#22c55e',
+                      color: 'var(--k-text)',
                       background: 'color-mix(in srgb, #22c55e 14%, transparent)',
                       padding: '.15rem .4rem',
                       borderRadius: '.3rem',
@@ -231,7 +235,7 @@ export default function FrameFitFinder() {
                       fontSize: '.78rem',
                       textTransform: 'uppercase',
                       letterSpacing: '.04em',
-                      color: f.fitColor,
+                      color: 'var(--k-text)',
                       minWidth: '55px',
                     }}
                   >
@@ -240,7 +244,7 @@ export default function FrameFitFinder() {
                   <span style={{ fontSize: '.8rem', color: 'var(--k-text-muted)', fontFamily: "'Mulish', sans-serif" }}>{cropText}</span>
                 </>
               ) : (
-                <span style={{ fontSize: '.78rem', color: '#ef4444', fontWeight: 700, fontFamily: "'Poppins', sans-serif" }}>
+                <span style={{ fontSize: '.78rem', color: 'var(--k-text)', fontWeight: 700, fontFamily: "'Poppins', sans-serif" }}>
                   Mat too wide for this frame
                 </span>
               )}
@@ -326,6 +330,7 @@ export default function FrameFitFinder() {
           </Warning>
         )}
       </div>
+      </>}
     </div>
   );
 }

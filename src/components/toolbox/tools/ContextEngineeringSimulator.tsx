@@ -1,3 +1,4 @@
+import { numericDraft } from '../shared/mathHelpers';
 import { useId, useMemo, useState } from 'react';
 import Insight from '../shared/Insight';
 import Warning from '../shared/Warning';
@@ -8,7 +9,7 @@ const format = (value: number) => Math.round(value).toLocaleString('en-US');
 const percent = (value: number | null) => value === null ? 'Not applicable' : `${(value * 100).toFixed(1)}%`;
 function NumericField({ field, config, change }: { field: ContextNumber; config: ContextConfig; change: (key: ContextNumber, value: number) => void }) {
   const id = useId(), bound = contextBounds[field];
-  return <label htmlFor={id}>{bound.label}<input id={id} type="number" min={bound.min} max={bound.max} step={1} value={config[field]} onChange={event => change(field, Number(event.target.value))} /></label>;
+  return <label htmlFor={id}>{bound.label}<input id={id} type="number" min={bound.min} max={bound.max} step={1} {...numericDraft(config[field])} onChange={event => change(field, event.target.valueAsNumber)} />{!Number.isFinite(config[field]) && <small>Enter a number to continue.</small>}</label>;
 }
 function BudgetBar({ label, total, signal, window, reserve, scale }: { label: string; total: number; signal: number; window: number; reserve: number; scale: number }) {
   return <div className="tool-box">
@@ -40,20 +41,25 @@ export default function ContextEngineeringSimulator() {
   const [strategy, setStrategy] = useState<ContextStrategy>('none');
   const [preset, setPreset] = useState('Production Agent');
   const [message, setMessage] = useState('');
-  const review = useMemo(() => {
-    try { return { result: simulateContext(config, strategy), error: '' }; }
-    catch (failure) { return { result: undefined, error: (failure as Error).message }; }
-  }, [config, strategy]);
-  function change(key: ContextNumber, value: number) {
-    setConfig(previous => ({ ...previous, [key]: value, ...(key === 'toolRelevance' ? { unusedTools: Math.min(previous.unusedTools, Math.max(0, 100 - value)) } : {}) }));
-    setPreset('Custom'); setMessage('');
-  }
-  const r = review.result;
   const parameters: ContextNumber[] = [
     ...(['topK', 'combined'].includes(strategy) ? ['topK' as const] : []),
     ...(['threshold', 'memory', 'combined'].includes(strategy) ? ['threshold' as const] : []),
     ...(['compression', 'combined'].includes(strategy) ? ['historyRetained' as const, 'compressionLoss' as const] : []),
   ];
+  // Keep incomplete comparison settings reachable even after a strategy change.
+  for (const key of ['topK', 'threshold', 'historyRetained', 'compressionLoss'] as const) {
+    const { min, max } = contextBounds[key];
+    if ((!Number.isInteger(config[key]) || config[key] < min || config[key] > max) && !parameters.includes(key)) parameters.push(key);
+  }
+  const review = useMemo(() => {
+    try { return { result: simulateContext(config, strategy), error: '' }; }
+    catch (failure) { return { result: undefined, error: (failure as Error).message }; }
+  }, [config, strategy]);
+  function change(key: ContextNumber, value: number) {
+    setConfig(previous => ({ ...previous, [key]: value, ...(key === 'toolRelevance' && Number.isFinite(value) ? { unusedTools: Math.min(previous.unusedTools, Math.max(0, 100 - value)) } : {}) }));
+    setPreset('Custom'); setMessage('');
+  }
+  const r = review.result;
   const metrics: Array<[string, number | string, number | string]> = r ? [
     ['Input tokens', format(r.before.total), format(r.after.total)],
     ['Relevant tokens (assumed)', format(r.before.relevant), format(r.after.relevant)],

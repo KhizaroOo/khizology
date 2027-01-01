@@ -8,7 +8,7 @@ import PresetBar from '../shared/PresetBar';
 import AdvancedDisclosure from '../shared/AdvancedDisclosure';
 import Insight from '../shared/Insight';
 import ShareResultFoundation from '../ShareResultFoundation';
-import { safeNumber, clamp, formatNumber } from '../shared/mathHelpers';
+import { numberRangeError, safeNumber, clamp, formatNumber } from '../shared/mathHelpers';
 
 const TICKS = 30;
 const MAX_WORKERS_SEARCH = 200;
@@ -138,11 +138,13 @@ export default function QueueCapacityPlanner() {
   const drainRate = sim.totalCapacity - arrivalRate;
   const estimatedDrainSeconds = sim.peak > 0 && drainRate > 0 ? Math.ceil(sim.peak / drainRate) : null;
 
+  const sizeError = numberRangeError(messageSizeKb, 0, 1_000_000);
+  const targetError = targetSeconds.trim() ? numberRangeError(targetSeconds, 1, 600, true) : undefined;
   const messageSizeNum = clamp(safeNumber(messageSizeKb, 0), 0, 1_000_000);
   const storageKb = sim.peak * messageSizeNum;
   const storageLabel = storageKb >= 1024 ? `${formatNumber(storageKb / 1024, 1)} MB` : `${formatNumber(storageKb, storageKb < 10 ? 1 : 0)} KB`;
 
-  const targetTicks = targetSeconds.trim() === '' ? null : clamp(Math.round(safeNumber(targetSeconds, 0)), 1, 600);
+  const targetTicks = !targetSeconds.trim() || targetError ? null : Number(targetSeconds);
 
   const reverseSolveWorkers = useMemo(() => {
     if (targetTicks === null) return null;
@@ -332,7 +334,7 @@ export default function QueueCapacityPlanner() {
           color={sim.peak <= 0 || sim.drainTicks !== null ? '#22c55e' : '#ef4444'}
           sublabel="ticks from peak back down to zero"
         />
-        <Metric label="Peak storage estimate" value={storageLabel} color="#6CA6FF" sublabel={`${formatNumber(sim.peak)} msgs × ${formatNumber(messageSizeNum, 1)} KB, rough estimate`} />
+        {!sizeError && <Metric label="Peak storage estimate" value={storageLabel} color="#6CA6FF" sublabel={`${formatNumber(sim.peak)} msgs × ${formatNumber(messageSizeNum, 1)} KB, rough estimate`} />}
         <Metric label="Spare processing capacity" value={spareCapacity > 0 ? `${spareCapacity}/s` : `${spareCapacity}/s`} color={spareCapacity > 0 ? '#22c55e' : '#ef4444'} sublabel="capacity minus normal arrival rate" />
         <Metric label="Estimated drain time" value={sim.peak === 0 ? 'No backlog' : estimatedDrainSeconds === null ? 'Will not drain' : `≈ ${estimatedDrainSeconds}s`} sublabel="after peak, under current steady assumptions" />
       </div>
@@ -378,10 +380,10 @@ export default function QueueCapacityPlanner() {
         <InputField
           label="Message size"
           type="number"
-          step="0.1"
+          step="any"
           min="0"
           suffix="KB"
-          value={messageSizeKb}
+          required max="1000000" error={sizeError} value={messageSizeKb}
           onChange={(v) => { setMessageSizeKb(v); clearPreset(); }}
         />
         <div style={{ gridColumn: '1 / -1' }}>
@@ -392,7 +394,7 @@ export default function QueueCapacityPlanner() {
             min="1"
             suffix="s"
             placeholder="e.g. 10"
-            value={targetSeconds}
+            max="600" error={targetError} value={targetSeconds}
             onChange={setTargetSeconds}
           />
         </div>

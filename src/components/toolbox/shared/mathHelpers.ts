@@ -30,3 +30,19 @@ export function nonnegativeError(value: string, whole = false): string | undefin
     return whole ? 'Enter a whole number of zero or more.' : 'Enter zero or a positive number.';
   }
 }
+
+/** Validate the draft before a bounded estimate can use it. */
+export function numberRangeError(value: string, min: number, max = Number.MAX_SAFE_INTEGER, whole = false) {
+  const n = Number(value);
+  if (!value.trim() || !Number.isFinite(n) || n < min || n > max || (whole && !Number.isInteger(n))) {
+    if (max === Number.MAX_SAFE_INTEGER && !whole && !(n > max)) return `Enter ${min} or more.`;
+    return `Enter a ${whole ? 'whole ' : ''}number between ${min} and ${formatNumber(max)}.`;
+  }
+}
+
+// Number('') is zero. Keep incomplete numeric drafts blank and let the
+// existing finite-number checks reject them until corrected.
+export function numericDraft(n: number) {
+  const missing = !Number.isFinite(n);
+  return { value: missing ? '' : n, required: true, 'aria-invalid': missing || undefined };
+}

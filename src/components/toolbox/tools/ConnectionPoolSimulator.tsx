@@ -8,7 +8,7 @@ import AdvancedDisclosure from '../shared/AdvancedDisclosure';
 import PresetBar from '../shared/PresetBar';
 import Insight from '../shared/Insight';
 import ShareResultFoundation from '../ShareResultFoundation';
-import { safeNumber, clamp, safeDiv, formatNumber } from '../shared/mathHelpers';
+import { numberRangeError, safeNumber, clamp, safeDiv, formatNumber } from '../shared/mathHelpers';
 
 const TICKS = 20;
 const BUSY_COLOR = '#F7933C';
@@ -188,6 +188,7 @@ export default function ConnectionPoolSimulator() {
   const [alternativePoolSize, setAlternativePoolSize] = useState(20);
   const [activeScenario, setActiveScenario] = useState<string | null>(null);
 
+  const creationError = numberRangeError(creationTimeMs, 0, 5000);
   const creationTimeMsNum = clamp(safeNumber(creationTimeMs, 0), 0, 5000);
 
   const sim = useMemo(
@@ -248,6 +249,7 @@ export default function ConnectionPoolSimulator() {
 
 
 
+      {creationError ? <p role="status">Check connection creation time under Timeouts to resume the simulation.</p> : <>
       <div className="capacity-result"><Insight what={`${budget.exceedsBudget ? 'Database budget at risk' : hasTimeouts ? 'Pool saturated — acquisition timeouts' : isQueuing ? 'Requests waiting' : sim.exhaustionEvents > 0 ? 'Pool at capacity' : 'Pool healthy'}: ${Math.ceil(sim.maxWaiting)} peak waiters; ${Math.ceil(sim.totalTimedOut)} acquisition timeouts.`} why={`${requestRate}/s arriving; ${poolSize} connections held for ${holdTimeMs}ms provide ${sim.totalThroughput.toFixed(1)}/s warmed-up capacity. ${budget.potentialAppConnections} potential app connections vs ${budget.availableBudget} available database budget. ${likelyCause} is the simulated pressure lens. A waiting caller has not started database work, and a pool acquisition timeout is distinct from a query timeout.`} tip={budget.exceedsBudget ? `Scaling ${budget.instances} instances with ${poolSize} slots creates ${budget.potentialAppConnections} potential application connections, above the ${budget.availableBudget} selected database budget. Review the budget before increasing the pool.` : holdTimeMs >= 500 ? 'Reduce query or transaction hold time and check disposal before increasing pool size. A long-held connection does not itself prove a leak.' : isAtRisk ? 'Test whether a modest pool increase removes burst waiting without consuming database headroom; do not treat a larger pool as a universal fix.' : 'Keep headroom for operations and other workloads. Test bursts and scale-out before changing a pool setting.'} /></div>
       <p className="capacity-flow">Requests → free connection → database work; waiting requests have not started work.</p>
       <div className="capacity-occupancy">
@@ -259,8 +261,8 @@ export default function ConnectionPoolSimulator() {
           </div>
         </div>
         <div aria-label={`${Math.ceil(sim.maxWaiting)} waiting requests and ${Math.ceil(sim.totalTimedOut)} pool acquisition timeouts`}>
-          <div style={{ font: '800 .7rem Poppins, sans-serif', color: WAIT_COLOR }}>WAITING ○ {Math.ceil(sim.maxWaiting)}</div>
-          <div style={{ font: '800 .7rem Poppins, sans-serif', color: TIMEOUT_COLOR, marginTop: '.35rem' }}>POOL ACQUISITION TIMEOUT × {Math.ceil(sim.totalTimedOut)}</div>
+          <div style={{ font: '800 .7rem Poppins, sans-serif', color: 'var(--k-text)' }}>WAITING ○ {Math.ceil(sim.maxWaiting)}</div>
+          <div style={{ font: '800 .7rem Poppins, sans-serif', color: 'var(--k-text)', marginTop: '.35rem' }}>POOL ACQUISITION TIMEOUT × {Math.ceil(sim.totalTimedOut)}</div>
         </div>
       </div>
 
@@ -353,6 +355,7 @@ export default function ConnectionPoolSimulator() {
         <span><span style={{ display: 'inline-block', width: '10px', height: '10px', background: TIMEOUT_COLOR, backgroundImage: 'repeating-linear-gradient(45deg, rgba(255,255,255,.35) 0 2px, transparent 2px 4px)', borderRadius: '2px', marginRight: '.375rem' }} />Requests timed out (waited too long, dropped)</span>
       </div>
 
+      </>}
       <AdvancedDisclosure summary="Timeouts, connection warm-up & burst traffic">
         <RangeControl
           label="Connection timeout"
@@ -362,12 +365,12 @@ export default function ConnectionPoolSimulator() {
           max={5000}
           step={100}
           formatValue={(v) => `${v}ms`}
-          accent={TIMEOUT_COLOR}
+          accent="#F7933C"
         />
         <InputField
           label="Connection creation time"
           type="number"
-          step="10"
+          step="any" required max="5000" error={creationError}
           min="0"
           suffix="ms"
           value={creationTimeMs}
@@ -397,6 +400,7 @@ export default function ConnectionPoolSimulator() {
         <RangeControl label="Database headroom" value={databaseHeadroom} onChange={(value) => { setDatabaseHeadroom(value); setActiveScenario(null); }} min={0} max={Math.max(0, databaseMaxConnections - 1)} step={5} accent="#DF78A0" />
         <RangeControl label="Alternative pool size" value={alternativePoolSize} onChange={setAlternativePoolSize} min={2} max={50} accent="#6CA6FF" />
       </AdvancedDisclosure>
+      {!creationError && <>
       <AdvancedDisclosure summary="Supporting metrics, database budget & comparison"><div className="capacity-wide">      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '.75rem', marginTop: '1.5rem' }}>
         <Metric
           label="Max connections waiting"
@@ -456,6 +460,7 @@ export default function ConnectionPoolSimulator() {
 
 </div></AdvancedDisclosure>
       <ShareResultFoundation monster="toolooo" contentType="tool" slug="connection-pool-simulator" title="Connection Pool Simulator" result={{ summary: `Educational pool model: ${poolSize} slots, ${sim.utilizationPct.toFixed(0)}% utilization, ${Math.ceil(sim.maxWaiting)} peak waiters, ${Math.ceil(sim.totalTimedOut)} pool acquisition timeouts, ${budget.instances} instance(s), and ${budget.potentialAppConnections} potential database connections.` }} />
+      </>}
     </div>
   );
 }
