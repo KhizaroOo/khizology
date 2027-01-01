@@ -29,8 +29,8 @@ html.dark .explode-label output{background:var(--secondary);color:var(--foregrou
 @media(max-width:767px){
  html[data-site-embed] .identity{display:none}
  html[data-site-embed] .top-actions{left:12px;right:12px;top:12px;display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px}
- html[data-site-embed] .top-actions .ha-guide-launch{width:100%!important;min-width:44px!important;font-size:0!important;padding:8px!important}
- html[data-site-embed] .ha-guide-launch::after{content:'Blood-flow guide';font-size:12px}
+ html[data-site-embed] .top-actions .ha-guide-launch{width:100%!important;min-width:44px!important;font-size:12px!important;padding:8px!important}
+
  html[data-site-embed] .view-controls{top:72px;left:12px;right:12px;display:grid;grid-template-columns:repeat(6,44px);width:max-content;max-width:calc(100% - 24px);gap:2px;margin-inline:auto;transform:none}
  html[data-site-embed] .view-controls i{display:none}
  html[data-site-embed] .detail-sheet,html[data-site-embed] .detail-sheet.is-isolated{top:132px!important;bottom:24px!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important;max-height:none!important;height:auto!important}
@@ -91,3 +91,19 @@ html.dark .detail-actions .ha-guide-controls .ha-guide-progress{color:#74dfc1}
 }
 /* Keep progressive status visible without covering the model. */
 .scene-caption.atlas-progress{display:flex;color:var(--muted-foreground)}
+
+.ha-guide-launch:focus-visible,.ha-learning-heading:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.detail-actions .ha-guide-controls :is([data-action=restart],[data-action=exit]){min-height:44px}
+@media(max-width:767px){
+ html[data-site-embed] .detail-actions .ha-guide-controls{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ html[data-site-embed] .detail-actions .ha-guide-controls button[data-action]{min-height:44px;padding:4px 1px}
+ html[data-site-embed] .detail-actions .ha-guide-controls .ha-guide-progress,.ha-guide-card .ha-role{display:none}
+ .detail-scroll .ha-guide-card{padding:0 2px 10px;border:0;background:transparent}
+ .detail-scroll .ha-guide-card h3{margin:0}
+ .detail-scroll .ha-guide-card p{margin-top:4px}
+ html[data-site-embed] .detail-sheet:has(.ha-guide-card){max-height:62dvh!important}
+}
+
+html:not(.dark) .top-actions button.ha-guide-launch:is(:hover,:focus-visible){background:#285d58!important;color:white!important}
+html[data-site-embed] .ha-guide-card .ha-role{color:var(--muted-foreground)}
+html:not(.dark) .ha-guide-card .ha-role{color:#2c635f}

@@ -18,6 +18,7 @@ export const humanAtlasRelationships: InfoooRelationship[] = [
   { id: 'heart-to-pulmonary-trunk', from: 'heart', type: 'flows-to', to: 'pulmonary-trunk', explanation: 'Blood leaves the right side of the heart toward the lungs.' },
   { id: 'pulmonary-trunk-to-lung', from: 'pulmonary-trunk', type: 'flows-to', to: 'right-lung', explanation: 'This route leads from the heart toward the lungs.' },
   { id: 'lung-to-pulmonary-vein', from: 'right-lung', type: 'flows-to', to: 'pulmonary-vein', explanation: 'Blood returns from the lungs through pulmonary veins.' },
+  { id: 'pulmonary-vein-to-heart', from: 'pulmonary-vein', type: 'flows-to', to: 'heart', explanation: 'Blood reaches the left side of the heart after picking up oxygen in the lungs.' },
   { id: 'heart-to-aorta', from: 'heart', type: 'flows-to', to: 'aorta', explanation: 'Blood leaves the left side of the heart through the aorta toward the body.' },
   { id: 'vena-cava-to-heart', from: 'inferior-vena-cava', type: 'flows-to', to: 'heart', explanation: 'Blood from the body returns to the right side of the heart through large veins.' },
 ];
