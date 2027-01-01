@@ -201,7 +201,9 @@ test('the test post is ready, separate from the plan and sent once', async () =>
   const testPlan = JSON.parse(fs.readFileSync(new URL('./test-post.json', import.meta.url)));
   const [day] = testPlan.days;
   assert.ok(fs.existsSync(new URL(day.image, images)));
-  assert.ok(!plan.days.some((d) => d.date === day.date));
+  // The launch shares its date with a campaign day, so the ids must differ.
+  const planned = new Set(plan.days.flatMap((d) => d.posts.map((post) => post.id)));
+  assert.ok(day.posts.every((post) => !planned.has(post.id)));
   const now = Date.now();
   for (const post of day.posts) post.time = new Date(now).toISOString();
   const sent = [];

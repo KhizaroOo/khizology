@@ -160,6 +160,11 @@ export function createSenders(env, plan, pause = (ms) => new Promise((r) => setT
       mode: 'customScheduled',
       dueAt: new Date(Math.max(Date.parse(post.time), Date.now() + 120_000)).toISOString(),
     };
+    // A launch post goes out at once, so it does not wait for a free place in the campaign queue.
+    if (post.now) {
+      input.mode = 'shareNow';
+      delete input.dueAt;
+    }
     if (post.platform === 'pinterest') {
       const board = channel.metadata?.boards?.find((b) => b.name === post.board);
       if (!board) throw new Error(`Pinterest board "${post.board}" was not found in Buffer`);
@@ -337,7 +342,7 @@ export async function run({ plan, settings, log, senders, save, now = Date.now()
       waiting[platform] = (waiting[platform] ?? 0) + 1;
   }
   for (const { day, post } of pickDue(plan, settings, log, now)) {
-    if (post.platform in BUFFER) {
+    if (post.platform in BUFFER && !post.now) {
       if ((waiting[post.platform] ?? 0) >= QUEUE_MAX) continue;
       waiting[post.platform] = (waiting[post.platform] ?? 0) + 1;
     }
@@ -429,6 +434,9 @@ async function main() {
   if (process.argv.includes('--test')) {
     // Same senders and log as a scheduled run, so it proves the real path and cannot post twice.
     const test = read('test-post.json');
+    if (JSON.stringify(test).includes('[PRODUCT HUNT LINK]')) throw new Error('Put the real Product Hunt link in test-post.json first');
+    // The files are on this branch, not on the website.
+    if (env.GITHUB_SHA) plan.imageBase = `https://raw.githubusercontent.com/${env.GITHUB_REPOSITORY}/${env.GITHUB_SHA}/public/social/`;
     const now = Date.now();
     for (const day of test.days) for (const post of day.posts) post.time = new Date(now).toISOString();
     const settings = { approvedThrough: test.days.at(-1).date, pausedPlatforms: notConnected(env) };
@@ -444,9 +452,9 @@ async function main() {
   if (process.argv.includes('--rehearse')) {
     // Reads the files from this commit on GitHub, so it also works before they are on the website.
     if (env.GITHUB_SHA) plan.imageBase = `https://raw.githubusercontent.com/${env.GITHUB_REPOSITORY}/${env.GITHUB_SHA}/public/social/`;
-    const posts = plan.days.flatMap((day) => day.posts.map((post) => ({ day, post })));
+    const posts = read('test-post.json').days.flatMap((day) => day.posts.map((post) => ({ day, post })));
     for (const platform of META)
-      for (const [name, wanted] of [['carousel', (p) => p.images], ['Reel', (p) => p.video]]) {
+      for (const [name, wanted] of [['launch images', (p) => p.images]]) {
         const found = posts.find(({ post }) => post.platform === platform && wanted(post));
         if (!found) continue;
         try {

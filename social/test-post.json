@@ -1,43 +1,101 @@
 {
   "days": [
     {
-      "date": "2026-12-28",
-      "image": "2026-12-28-test.jpg",
-      "alt": "Card with the headline \"The monsters are moving in\" above four cartoon monsters on a red floor, and khizooology.com.",
+      "date": "2027-01-12",
+      "image": "launch/7-all-simulators.jpg",
+      "alt": "Toolooo page titled 25 free simulators, showing cards such as Retry Storm Simulator and N+1 Query Visualizer.",
       "posts": [
         {
-          "id": "2026-12-28-threads",
-          "platform": "threads",
-          "text": "The monsters are moving in\n\nFrom 1 January, Khizooology shares one small thing a day: a piece of original art, a free browser tool or a small world to explore.\n\nWhich one should go first?\n\nhttps://khizooology.com/",
-          "topic": "Art"
-        },
-        {
-          "id": "2026-12-28-instagram",
-          "platform": "instagram",
-          "text": "The monsters are moving in\n\nFrom 1 January, Khizooology shares one small thing a day: a piece of original art, a free browser tool or a small world to explore.\n\nWhich one should go first?\n\nkhizooology.com\n\n#khizooology #artandcode #originalart"
-        },
-        {
-          "id": "2026-12-28-facebook",
-          "platform": "facebook",
-          "text": "The monsters are moving in\n\nFrom 1 January, Khizooology shares one small thing a day: a piece of original art, a free browser tool or a small world to explore.\n\nWhich one should go first?\n\nhttps://khizooology.com/"
-        },
-        {
-          "id": "2026-12-28-linkedin",
-          "platform": "linkedin",
-          "text": "The monsters are moving in\n\nFrom 1 January, this page shares small, useful things from Khizooology: free developer tools you can open in a browser, and interactive worlds that explain hard topics.\n\nNo sign-up and nothing to install. What topic would you like to see explained?\n\nhttps://khizooology.com/\n\n#khizooology #webdev #softwareengineering"
-        },
-        {
-          "id": "2026-12-28-x",
+          "id": "2027-01-12-x-producthunt",
           "platform": "x",
-          "text": "The monsters are moving in\n\nFrom 1 January, Khizooology shares one small thing a day: a piece of original art, a free browser tool or a small world to explore.\n\nWhich one should go first?\n\nhttps://khizooology.com/"
+          "now": true,
+          "text": "Toolooo is live on Product Hunt: 25 free simulators, from retry storms to slow queries.\n\nStart with Retry Storm. 140 requests a second become 283, and the service can take 260.\n\nChange the retry policy and watch the peak drop:\n[PRODUCT HUNT LINK]",
+          "images": [
+            "launch/1-retry-storm.jpg"
+          ],
+          "alts": [
+            "Retry Storm Simulator: 3,360 requests became about 4,216 attempts. A chart shows retries pushing traffic above capacity for six seconds."
+          ]
         },
         {
-          "id": "2026-12-28-pinterest",
+          "id": "2027-01-12-threads-producthunt",
+          "platform": "threads",
+          "now": true,
+          "text": "Some ideas only make sense when you can see them move.\n\nToolooo has 25 free simulators, from retry storms to slow queries. Trip a circuit breaker. Let a queue grow. Watch one request turn into many database commands. Then change one setting and run it again.\n\nThey're on Product Hunt today. No sign-up, and everything runs in your browser.\n\nWhat should number 26 be?\n\n[PRODUCT HUNT LINK]",
+          "images": [
+            "launch/2-circuit-breaker.jpg",
+            "launch/4-queue-capacity.jpg",
+            "launch/5-n-plus-1.jpg"
+          ],
+          "alts": [
+            "Circuit Breaker Playground: a timeline of 60 requests shows successes, failures and blocked calls.",
+            "Queue Capacity Planner: 20 jobs arrive each second, 15 are processed, and the backlog climbs to 150 in 30 seconds.",
+            "N+1 Query Visualizer: one data request loads 12 parent rows, then runs a separate query for each one."
+          ],
+          "topic": "Software Engineering"
+        },
+        {
+          "id": "2027-01-12-linkedin-producthunt",
+          "platform": "linkedin",
+          "now": true,
+          "text": "Many production problems are easy to describe and hard to picture.\n\nToolooo launched on Product Hunt today: 25 free simulators, from retry storms to slow queries. Most are about software and AI systems. You change a setting and see the effect at once.\n\nThree to try first:\n• Retry Storm Simulator: how retries add load to a service that is already failing\n• Queue Capacity Planner: when a queue absorbs a burst and when it builds a backlog\n• N+1 Query Visualizer: how one request turns into many database commands\n\nEach simulator lists its assumptions and limits. They are for learning and discussion, and they do not replace a load test.\n\nIf you run systems like these, tell us which assumption you would change first.\n\n[PRODUCT HUNT LINK]\n\n#softwareengineering #systemdesign #producthunt",
+          "images": [
+            "launch/1-retry-storm.jpg"
+          ],
+          "alts": [
+            "Retry Storm Simulator: 3,360 requests became about 4,216 attempts. A chart shows retries pushing traffic above capacity for six seconds."
+          ]
+        },
+        {
+          "id": "2027-01-12-facebook-producthunt",
+          "platform": "facebook",
+          "now": true,
+          "text": "Our tool monster had a big day. 🧡\n\nToolooo is on Product Hunt, a website where people discover new products. It brought 25 free simulators, from retry storms to slow queries. Each one is a small page where you change a setting and see what happens.\n\nMost are for people who build software. One is for freelancers. It shows how \"just one more small change\" lowers what you earn per hour.\n\nNo account needed on our site. Try one, then tell us what was confusing.\n\n[PRODUCT HUNT LINK]",
+          "images": [
+            "launch/7-all-simulators.jpg"
+          ],
+          "alts": [
+            "Toolooo page titled 25 free simulators, showing cards such as Retry Storm Simulator and N+1 Query Visualizer."
+          ]
+        },
+        {
+          "id": "2027-01-12-instagram-producthunt",
+          "platform": "instagram",
+          "now": true,
+          "text": "Go on, overload this service. Nobody gets paged.\n\nToolooo is on Product Hunt today: 25 free simulators, from retry storms to slow queries.\n\nTry this one first:\n1. Open Retry Storm Simulator.\n2. Look at the peak: 283 requests a second, with room for 260.\n3. Switch to a safer retry policy.\n4. Watch the peak come down.\n\nFree, in your browser, no sign-up.\n\nProduct Hunt link in bio. Tell me which simulator you tried first.\n\n#khizooology #producthunt #softwareengineering #systemdesign #webdevelopment",
+          "images": [
+            "launch/1-retry-storm.jpg",
+            "launch/2-circuit-breaker.jpg",
+            "launch/3-fan-out-latency.jpg",
+            "launch/4-queue-capacity.jpg",
+            "launch/5-n-plus-1.jpg",
+            "launch/6-rate-limit.jpg",
+            "launch/7-all-simulators.jpg"
+          ],
+          "alts": [
+            "Retry Storm Simulator: 3,360 requests became about 4,216 attempts. A chart shows retries pushing traffic above capacity for six seconds.",
+            "Circuit Breaker Playground: a timeline of 60 requests shows successes, failures and blocked calls.",
+            "Fan-Out Latency Simulator: seven calls finish in about 0.1 seconds, and one slow call takes 600 milliseconds and misses the deadline.",
+            "Queue Capacity Planner: 20 jobs arrive each second, 15 are processed, and the backlog climbs to 150 in 30 seconds.",
+            "N+1 Query Visualizer: one data request loads 12 parent rows, then runs a separate query for each one.",
+            "Rate Limit Playground: a burst of requests goes over the limit, so 500 pass and 160 are refused.",
+            "Toolooo page titled 25 free simulators, showing cards such as Retry Storm Simulator and N+1 Query Visualizer."
+          ]
+        },
+        {
+          "id": "2027-01-12-pinterest-producthunt",
           "platform": "pinterest",
-          "text": "Khizooology is where art meets code: original art, free browser tools and small interactive worlds, each looked after by its own monster. New pins start on 1 January.",
-          "title": "The monsters are moving in",
-          "board": "Original Ink Art",
-          "link": "https://khizooology.com/"
+          "now": true,
+          "text": "Change one setting and see what happens. Toolooo has 25 free simulators, and most are for people who build software. Try retry storms, circuit breakers, queue capacity, rate limits and N+1 queries. They run in your browser with no sign-up. Launched on Product Hunt in January 2027.",
+          "images": [
+            "launch/7-all-simulators.jpg"
+          ],
+          "alts": [
+            "Toolooo page titled 25 free simulators, showing cards such as Retry Storm Simulator and N+1 Query Visualizer."
+          ],
+          "title": "25 free simulators, from retry storms to slow queries",
+          "board": "Interactive Learning",
+          "link": "https://khizooology.com/toolbox/?utm_source=pinterest&utm_medium=social&utm_campaign=producthunt"
         }
       ]
     }
