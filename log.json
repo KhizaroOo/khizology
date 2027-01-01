@@ -240,8 +240,9 @@
   "remoteId": "17950645872090258"
  },
  "2027-01-01-instagram": {
-  "status": "sending",
+  "status": "done",
   "time": "2027-01-01T14:00:00Z",
-  "tries": 1
+  "tries": 1,
+  "remoteId": "18137804242894388"
  }
 }
