@@ -3,11 +3,10 @@ import RangeControl from '../shared/RangeControl';
 import InputField from '../shared/InputField';
 import Metric from '../shared/Metric';
 import Warning from '../shared/Warning';
-import Insight from '../shared/Insight';
 import PresetBar from '../shared/PresetBar';
 import AdvancedDisclosure from '../shared/AdvancedDisclosure';
 import VisualizationContainer from '../shared/VisualizationContainer';
-import { safeNumber, clamp, safeDiv, formatNumber } from '../shared/mathHelpers';
+import { nonnegativeError, safeNumber, clamp, safeDiv, formatNumber } from '../shared/mathHelpers';
 
 const TOTAL_REQUESTS = 400;
 
@@ -125,6 +124,14 @@ export default function CacheValueSimulator() {
     return { hitRate, rps, dbMs, cacheMs, dbAvoidedPerSec, effectiveDbLoad, avgLatency, latencySaved, dailyReduction, memoryKb };
   }, [hitRatePct, requestsPerSec, dbLatencyMs, cacheLatencyMs, itemCount, objectSizeKb]);
 
+  const trafficError = [requestsPerSec, dbLatencyMs, cacheLatencyMs].some(value => nonnegativeError(value))
+    ? 'Traffic estimate paused. Check the marked fields.'
+    : !Number.isSafeInteger(Math.round(direct.dailyReduction)) || Math.max(direct.rps, direct.dbMs, direct.cacheMs) > Number.MAX_SAFE_INTEGER
+      ? 'Traffic estimate paused. Reduce the rate or latency to keep the estimate in range.' : '';
+  const memoryError = nonnegativeError(itemCount, true) || nonnegativeError(objectSizeKb)
+    ? 'Memory estimate paused. Check the memory fields.'
+    : !Number.isSafeInteger(Math.round(direct.memoryKb)) ? 'Reduce the item count or size to estimate memory.' : '';
+
   const curveW = 600;
   const curveH = 160;
   const curveSteps = 40;
@@ -172,11 +179,11 @@ export default function CacheValueSimulator() {
     .join(' ');
 
   return (
-    <div style={{ background: 'var(--k-bg-card)', border: '1px solid var(--k-border)', borderRadius: '1rem', padding: '1.5rem' }}>
+    <div>
       {/* ---- Section 1 ---- */}
       <h2 style={sectionHeadingStyle}>Hit rate → DB load &amp; latency</h2>
       <p style={sectionSubStyle}>
-        Drag hit rate directly and see how it reshapes database pressure and response time — no cache configuration needed.
+        Choose a traffic example or enter all three values. Change the hit rate to see how many requests still reach the database.
       </p>
 
       <PresetBar<HitRatePreset>
@@ -192,7 +199,7 @@ export default function CacheValueSimulator() {
         }}
       />
 
-      <div style={{ background: 'var(--k-bg-elevated)', border: '1.5px solid var(--k-border)', borderRadius: '.875rem', padding: '1.25rem', marginBottom: '1.25rem' }}>
+      <div style={{ marginBlock: '1rem' }}>
         <RangeControl
           label="Hit rate — % of requests served from cache"
           value={hitRatePct}
@@ -206,14 +213,20 @@ export default function CacheValueSimulator() {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '1.25rem', marginBottom: '1.5rem' }}>
-        <InputField label="Requests / sec" value={requestsPerSec} onChange={(v) => { setRequestsPerSec(v); clearPreset(); }} min="0" step="1" />
-        <InputField label="DB latency" value={dbLatencyMs} onChange={(v) => { setDbLatencyMs(v); clearPreset(); }} min="0" step="0.5" suffix="ms" />
-        <InputField label="Cache latency" value={cacheLatencyMs} onChange={(v) => { setCacheLatencyMs(v); clearPreset(); }} min="0" step="0.1" suffix="ms" />
+        <InputField required label="Requests / sec" error={nonnegativeError(requestsPerSec)} value={requestsPerSec} onChange={(v) => { setRequestsPerSec(v); clearPreset(); }} min="0" step="any" />
+        <InputField required label="DB latency" error={nonnegativeError(dbLatencyMs)} value={dbLatencyMs} onChange={(v) => { setDbLatencyMs(v); clearPreset(); }} min="0" step="any" suffix="ms" />
+        <InputField required label="Cache latency" error={nonnegativeError(cacheLatencyMs)} value={cacheLatencyMs} onChange={(v) => { setCacheLatencyMs(v); clearPreset(); }} min="0" step="any" suffix="ms" />
       </div>
 
+      <p role="status" style={{ fontWeight: 700 }}>{trafficError}</p>
+      {!trafficError && <>
+      <p style={{ marginBlock: '1rem', font: '700 1.1rem/1.45 Poppins, sans-serif', color: 'var(--m-toolooo-text)' }}>
+        {direct.rps === 0 ? 'No requests at this rate. Enter a rate above zero to estimate database traffic.' :
+          <>At a {hitRatePct}% hit rate, about {formatNumber(direct.effectiveDbLoad, 1)} of {formatNumber(direct.rps, 1)} requests per second reach the database.</>}
+      </p>
       <VisualizationContainer minHeight={210}>
         <svg
-          viewBox={`0 0 ${curveW} ${curveH + 24}`}
+          viewBox={`-49 -13 ${curveW + 58} ${curveH + 47}`}
           style={{ width: '100%', maxWidth: `${curveW}px`, height: 'auto' }}
           role="img"
           aria-label="Effective DB load and average latency as hit rate ranges from 0% to 100%, with a marker at the current hit rate"
@@ -222,20 +235,20 @@ export default function CacheValueSimulator() {
             <line key={f} x1={0} x2={curveW} y1={curveH * f} y2={curveH * f} stroke="var(--k-border)" strokeDasharray="3 3" strokeWidth={1} />
           ))}
           <polyline points={curve.dbLoadPts} fill="none" stroke="#6CA6FF" strokeWidth={2.5} />
-          <polyline points={curve.latencyPts} fill="none" stroke="#F7933C" strokeWidth={2.5} />
+          <polyline points={curve.latencyPts} fill="none" stroke="#F7933C" strokeWidth={3} strokeDasharray="10 6" />
           <line x1={curve.markerX} x2={curve.markerX} y1={0} y2={curveH} stroke="var(--k-text-muted)" strokeDasharray="4 4" strokeWidth={1} />
           <circle cx={curve.markerX} cy={curve.markerDbLoadY} r={4.5} fill="#6CA6FF" stroke="var(--k-bg)" strokeWidth={1.5} />
           <circle cx={curve.markerX} cy={curve.markerLatencyY} r={4.5} fill="#F7933C" stroke="var(--k-bg)" strokeWidth={1.5} />
-          <text x={4} y={12} fontSize="9" fill="var(--k-text-muted)">High</text>
-          <text x={4} y={curveH - 4} fontSize="9" fill="var(--k-text-muted)">Low</text>
-          <text x={4} y={curveH + 18} fontSize="9" fill="var(--k-text-muted)">0% hit rate</text>
-          <text x={curveW - 4} y={curveH + 18} textAnchor="end" fontSize="9" fill="var(--k-text-muted)">100% hit rate</text>
+          <text x={-9} y={5} textAnchor="end" fontSize="15" fill="var(--k-text-muted)">High</text>
+          <text x={-9} y={curveH} textAnchor="end" fontSize="15" fill="var(--k-text-muted)">Low</text>
+          <text x={4} y={curveH + 22} fontSize="15" fill="var(--k-text-muted)">0% hit rate</text>
+          <text x={curveW - 4} y={curveH + 22} textAnchor="end" fontSize="15" fill="var(--k-text-muted)">100% hit rate</text>
         </svg>
       </VisualizationContainer>
 
       <div style={{ display: 'flex', gap: '1.25rem', marginTop: '.75rem', fontSize: '.78rem', color: 'var(--k-text-muted)', flexWrap: 'wrap' }}>
         <span><span style={{ display: 'inline-block', width: '10px', height: '10px', background: '#6CA6FF', borderRadius: '2px', marginRight: '.375rem', verticalAlign: 'middle' }} />Effective DB load</span>
-        <span><span style={{ display: 'inline-block', width: '10px', height: '10px', background: '#F7933C', borderRadius: '2px', marginRight: '.375rem', verticalAlign: 'middle' }} />Average latency</span>
+        <span><span style={{ display: 'inline-block', width: '10px', height: '10px', background: '#F7933C', borderRadius: '2px', marginRight: '.375rem', verticalAlign: 'middle' }} />Average latency (dashed)</span>
         <span><span style={{ display: 'inline-block', width: '10px', height: '1px', borderTop: '1px dashed var(--k-text-muted)', marginRight: '.375rem', verticalAlign: 'middle' }} />Current hit rate</span>
       </div>
 
@@ -244,46 +257,38 @@ export default function CacheValueSimulator() {
         <Metric label="DB requests avoided" value={`${formatNumber(direct.dbAvoidedPerSec, 1)}/s`} color="#22c55e" />
         <Metric label="Average latency" value={`${formatNumber(direct.avgLatency, 1)}ms`} color="#F7933C" />
         <Metric
-          label="Latency saved vs. no cache"
-          value={`${direct.latencySaved >= 0 ? '' : '-'}${formatNumber(Math.abs(direct.latencySaved), 1)}ms`}
+          label={direct.latencySaved < 0 ? 'Latency added by caching' : 'Latency saved vs. no cache'}
+          value={`${formatNumber(Math.abs(direct.latencySaved), 1)}ms`}
           color={direct.latencySaved >= 0 ? '#22c55e' : '#ef4444'}
         />
         <Metric label="Daily requests avoided" value={formatNumber(direct.dailyReduction, 0)} sublabel="approx., at a steady rate" />
       </div>
 
+      <p style={{ marginBlock: '1rem', lineHeight: 1.6 }}>
+        {direct.latencySaved < 0 ? 'Cache hits are slower here. Check cache network latency before increasing the hit rate.'
+          : direct.latencySaved === 0 ? 'There is no change in average latency at these settings.'
+          : 'Hits skip the database. Compare the lower average latency with the memory needed to store those entries.'}
+      </p>
+      <p style={{ fontSize: '.9rem', color: 'var(--k-text-muted)', marginBottom: '1.25rem', lineHeight: 1.55 }}>
+        Each line uses its own scale. When hits are faster, the lines can overlap. The model averages hit and miss times. A miss counts only database time. It excludes the cache lookup on a miss, queueing and bursts during a cold start.
+      </p>
+      </>}
+
       <AdvancedDisclosure summary="Memory estimate">
-        <InputField label="Item count" value={itemCount} onChange={setItemCount} min="0" step="100" />
-        <InputField label="Avg. object size" value={objectSizeKb} onChange={setObjectSizeKb} min="0" step="0.1" suffix="KB" />
+        <InputField required label="Item count" error={nonnegativeError(itemCount, true)} value={itemCount} onChange={setItemCount} min="0" step="1" />
+        <InputField required label="Avg. object size" error={nonnegativeError(objectSizeKb)} value={objectSizeKb} onChange={setObjectSizeKb} min="0" step="any" suffix="KB" />
       </AdvancedDisclosure>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '.75rem', marginBottom: '1.5rem' }}>
+      <p role="status">{memoryError}</p>
+      {!memoryError && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '.75rem', marginBottom: '1.5rem' }}>
         <Metric label="Estimated cache memory" value={formatMemory(direct.memoryKb)} sublabel="item count × avg. object size" />
-      </div>
-
-      <div style={{ marginBottom: '2rem' }}>
-        <Insight
-          what={
-            <>
-              At a {hitRatePct}% hit rate, average latency is {formatNumber(direct.avgLatency, 1)}ms
-              {direct.latencySaved >= 0
-                ? ` — ${formatNumber(direct.latencySaved, 1)}ms faster than hitting the DB every time`
-                : ` — ${formatNumber(Math.abs(direct.latencySaved), 1)}ms slower than the DB alone (cache is slower here)`}
-              , and the database sees about {formatNumber(direct.effectiveDbLoad, 1)} req/s instead of {formatNumber(direct.rps, 1)} req/s.
-            </>
-          }
-          why="Every cache hit skips the DB round-trip, so average latency and DB load are just a weighted blend of your cache and DB speeds — weighted by how often requests hit."
-          tip="Drag hit rate toward 0% to see the worst case, or try the presets above to compare a cold cache against a well-tuned one."
-        />
-        <p style={{ fontSize: '.72rem', color: 'var(--k-text-muted)', margin: '.75rem 0 0', lineHeight: 1.5 }}>
-          Simplified model: assumes constant per-request latency at any load. Real systems also see queueing delay and cache-stampede effects, especially near very low hit rates.
-        </p>
-      </div>
+      </div>}
 
       {/* ---- Section 2 ---- */}
       <div style={{ borderTop: '1px solid var(--k-border)', paddingTop: '1.5rem' }}>
         <h2 style={sectionHeadingStyle}>Or: simulate hit rate from a cache configuration</h2>
         <p style={sectionSubStyle}>
-          Instead of setting hit rate directly, derive it from TTL, cache size, and how many unique keys get requested — replayed over {TOTAL_REQUESTS} simulated requests.
+          This separate example uses {TOTAL_REQUESTS} simulated requests. Try a longer TTL and compare hit rate with entry age. It does not change the estimates above.
         </p>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '1.25rem', marginBottom: '1.25rem' }}>

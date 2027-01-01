@@ -13,6 +13,7 @@ interface RangeControlProps {
 
 export default function RangeControl({ label, value, onChange, min, max, step = 1, formatValue, accent = '#F7933C' }: RangeControlProps) {
   const id = useId();
+  const formatted = formatValue?.(value);
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '.25rem .5rem', marginBottom: '.375rem' }}>
@@ -30,12 +31,13 @@ export default function RangeControl({ label, value, onChange, min, max, step = 
           {label}
         </label>
         <span style={{ fontFamily: "'Poppins', sans-serif", fontWeight: 700, fontSize: '.85rem', color: `color-mix(in srgb, ${accent} var(--k-identity-text-weight), var(--k-identity-text-base))` }}>
-          {formatValue ? formatValue(value) : value}
+          {formatted ?? value}
         </span>
       </div>
       <input
         id={id}
         type="range"
+        aria-valuetext={formatted}
         min={min}
         max={max}
         step={step}

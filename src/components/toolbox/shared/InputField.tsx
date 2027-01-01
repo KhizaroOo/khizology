@@ -10,65 +10,58 @@ interface InputFieldProps {
   min?: string;
   max?: string;
   suffix?: string;
+  error?: string;
+  required?: boolean;
 }
 
-export default function InputField({ label, type = 'number', value, onChange, placeholder, step, min, max, suffix }: InputFieldProps) {
+export default function InputField({ label, type = 'number', value, onChange, placeholder, step, min, max, suffix, error, required }: InputFieldProps) {
   const id = useId();
   return (
-    <div>
+    <div style={{ minWidth: 0 }}>
       <label
         htmlFor={id}
         style={{
           display: 'block',
           fontSize: '.8rem',
           fontWeight: 700,
-          color: 'var(--k-text-muted)',
+          color: 'var(--k-text)',
           marginBottom: '.375rem',
           fontFamily: "'Poppins', sans-serif",
-          textTransform: 'uppercase',
-          letterSpacing: '.06em',
         }}
       >
-        {label}
+        {label}{suffix && <span style={{ color: 'var(--k-text-muted)' }}> ({suffix})</span>}
       </label>
-      <div style={{ position: 'relative' }}>
-        <input
-          id={id}
-          type={type}
-          value={value}
-          step={step}
-          min={min}
-          max={max}
-          placeholder={placeholder}
-          onChange={(e) => onChange(e.target.value)}
-          style={{
-            width: '100%',
-            padding: suffix ? '.6rem 2.5rem .6rem .875rem' : '.6rem .875rem',
-            borderRadius: '.5rem',
-            border: '1.5px solid var(--k-border)',
-            background: 'var(--k-bg)',
-            color: 'var(--k-text)',
-            fontSize: '.9rem',
-            fontFamily: "'Mulish', sans-serif",
-            boxSizing: 'border-box',
-          }}
-        />
-        {suffix && (
-          <span
-            style={{
-              position: 'absolute',
-              right: '.75rem',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              fontSize: '.8rem',
-              color: 'var(--k-text-muted)',
-              pointerEvents: 'none',
-            }}
-          >
-            {suffix}
-          </span>
-        )}
-      </div>
+      <input
+        id={id}
+        required={required}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? id + '-error' : undefined}
+        type={type}
+        value={value}
+        step={step}
+        min={min}
+        max={max}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+        style={{
+          width: '100%',
+          minHeight: 44,
+          padding: '.625rem .875rem',
+          borderRadius: '.5rem',
+          border: '1.5px solid',
+          borderColor: error ? 'var(--k-field-invalid)' : 'var(--k-field-border)',
+          background: 'var(--k-bg-elevated)',
+          color: 'var(--k-text)',
+          fontSize: '1rem',
+          fontFamily: "'Mulish', sans-serif",
+          boxSizing: 'border-box',
+        }}
+      />
+      {error && (
+        <span id={id + '-error'} style={{ display: 'block', marginTop: '.375rem', fontSize: '.875rem', fontWeight: 600 }}>
+          {error}
+        </span>
+      )}
     </div>
   );
 }

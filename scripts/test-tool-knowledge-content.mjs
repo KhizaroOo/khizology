@@ -124,6 +124,39 @@ for (const field of named(quote.render(), 'InputField')) field.props.onChange('0
 assert.match(insight(quote).what, /No estimated hours/); assert.match(insight(quote).tip, /Enter estimated work/);
 
 const cache = mount(toolFile('CacheValueSimulator'));
+const editNumber = (tool, label, value) => named(tool.render(), 'InputField').find(n => n.props.label === label).props.onChange(value);
+const metric = (tool, label) => named(tool.render(), 'Metric').find(n => n.props.label === label)?.props;
+const cost = mount(toolFile('BuildVsBuy'));
+assert.equal(metric(cost, 'Build — Year 3').value, '$47,600');
+assert.equal(metric(cost, 'Buy — Year 3').value, '$44,500');
+assert.match(text(cost.render()), /Buying costs \$3,100\.00 less/);
+for (const draft of ['', '-1', '1e308']) {
+  editNumber(cost, 'Internal hourly cost', draft);
+  assert.equal(metric(cost, 'Break-even'), undefined);
+  assert.match(text(cost.render()), /comparison paused/);
+}
+editNumber(cost, 'Internal hourly cost', '0');
+assert.match(metric(cost, 'Break-even').sublabel, /Build in-house/);
+named(cost.render(), 'button').find(n => text(n) === 'Reset cost example').props.onClick();
+assert.equal(metric(cost, 'Break-even').value, 'Year 3.4');
+editNumber(cost, 'Build effort', '40');
+editNumber(cost, 'SaaS / license price', '0');
+assert.match(metric(cost, 'Break-even').sublabel, /Buy \/ integrate stays cheaper/);
+
+assert.equal(metric(cache, 'Effective DB load').value, '150.0/s');
+for (const draft of ['', '-1', '1e308']) {
+  editNumber(cache, 'Requests / sec', draft);
+  assert.equal(metric(cache, 'Effective DB load'), undefined);
+  assert.ok(metric(cache, 'Estimated cache memory'));
+}
+editNumber(cache, 'Requests / sec', '0');
+assert.equal(metric(cache, 'Effective DB load').value, '0.0/s');
+editNumber(cache, 'Requests / sec', '500');
+editNumber(cache, 'Item count', '1.5');
+assert.equal(metric(cache, 'Estimated cache memory'), undefined);
+assert.ok(metric(cache, 'Effective DB load'));
+editNumber(cache, 'Cache latency', '45');
+assert.equal(metric(cache, 'Latency added by caching').value, '7.0ms');
 const ttl = value => named(cache.render(), 'RangeControl').find(n => n.props.label === 'Cache TTL').props.onChange(value);
 const entryAge = () => named(cache.render(), 'Metric').find(n => n.props.label === 'Avg. entry age on hit').props;
 ttl(1); assert.equal(parseFloat(entryAge().value), 0);

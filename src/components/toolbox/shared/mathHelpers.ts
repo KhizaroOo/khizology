@@ -22,3 +22,11 @@ export function formatNumber(n: number, decimals = 0): string {
   if (!Number.isFinite(n)) return '—';
   return n.toLocaleString('en-US', { maximumFractionDigits: decimals, minimumFractionDigits: decimals });
 }
+
+/** Keep a blank draft distinct from an intentional zero in live estimates. */
+export function nonnegativeError(value: string, whole = false): string | undefined {
+  const n = Number(value);
+  if (!value.trim() || !Number.isFinite(n) || n < 0 || (whole && !Number.isSafeInteger(n))) {
+    return whole ? 'Enter a whole number of zero or more.' : 'Enter zero or a positive number.';
+  }
+}

@@ -272,7 +272,12 @@ export const tools: Tool[] = [
   {
     id: 'cache-value-simulator',
     name: 'Cache Value Simulator',
-    slug: 'cache-value-simulator', nextToolIds: ["cache-stampede-simulator"], nextToolReasons: {"cache-stampede-simulator":"Test cold-cache and hot-key bursts that an average hit-rate calculation can hide."},
+    slug: 'cache-value-simulator',
+    nextToolIds: ['cache-stampede-simulator', 'connection-pool-simulator'],
+    nextToolReasons: {
+      'cache-stampede-simulator': 'Test cold-cache and hot-key bursts that an average hit-rate calculation can hide.',
+      'connection-pool-simulator': 'Use the remaining database requests per second to check pool pressure if each miss needs one connection.',
+    },
     seoDescription: "Simulate cache hit rate, entry age and evictions as you change TTL, cache capacity and traffic patterns. Compare database load and latency in your browser.",
     shortDescription: 'Simulate cache hit rate and staleness as you change TTL, eviction policy, and traffic pattern.',
     longDescription: 'Adjust TTL, eviction policy, and a simulated traffic pattern, and watch the hit rate and data-staleness tradeoff play out over simulated time — the tradeoff every caching decision actually hinges on.',

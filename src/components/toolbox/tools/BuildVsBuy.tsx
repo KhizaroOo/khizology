@@ -3,7 +3,7 @@ import InputField from '../shared/InputField';
 import Metric from '../shared/Metric';
 import VisualizationContainer from '../shared/VisualizationContainer';
 import DecisionLab from '../shared/DecisionLab';
-import { safeNumber, safeDiv, formatNumber } from '../shared/mathHelpers';
+import { nonnegativeError, safeNumber, safeDiv, formatNumber } from '../shared/mathHelpers';
 
 const BUILD_COLOR = '#6CA6FF';
 const BUY_COLOR = '#F7933C';
@@ -28,14 +28,26 @@ const CHART_H = 200;
 const sectionHeadingStyle = { fontFamily: "'Poppins', sans-serif", fontWeight: 800, fontSize: '1.05rem', color: 'var(--k-text)', margin: '0 0 .35rem' } as const;
 const sectionSubStyle = { fontSize: '.82rem', color: 'var(--k-text-muted)', margin: '0 0 1.25rem', lineHeight: 1.5 } as const;
 
+const costExample = {
+  hourlyCost: '85',
+  buildHours: '320',
+  buySetupHours: '40',
+  buyAnnualPrice: '12000',
+  buildMaintHours: '80',
+  buyMaintHours: '20',
+};
+
 export default function BuildVsBuy() {
   // ---- cost-over-time inputs ----
-  const [hourlyCost, setHourlyCost] = useState('85');
-  const [buildHours, setBuildHours] = useState('320');
-  const [buySetupHours, setBuySetupHours] = useState('40');
-  const [buyAnnualPrice, setBuyAnnualPrice] = useState('12000');
-  const [buildMaintHours, setBuildMaintHours] = useState('80');
-  const [buyMaintHours, setBuyMaintHours] = useState('20');
+  const [hourlyCost, setHourlyCost] = useState(costExample.hourlyCost);
+  const [buildHours, setBuildHours] = useState(costExample.buildHours);
+  const [buySetupHours, setBuySetupHours] = useState(costExample.buySetupHours);
+  const [buyAnnualPrice, setBuyAnnualPrice] = useState(costExample.buyAnnualPrice);
+  const [buildMaintHours, setBuildMaintHours] = useState(costExample.buildMaintHours);
+  const [buyMaintHours, setBuyMaintHours] = useState(costExample.buyMaintHours);
+
+  const invalid = [hourlyCost, buildHours, buySetupHours, buyAnnualPrice, buildMaintHours, buyMaintHours]
+    .some(value => nonnegativeError(value));
 
   const model = useMemo(() => {
     const hourly = Math.max(0, safeNumber(hourlyCost, 0));
@@ -56,7 +68,7 @@ export default function BuildVsBuy() {
 
     const diffStart = buildCostAt(0) - buyCostAt(0);
     const diffEnd = buildCostAt(CHART_YEARS) - buyCostAt(CHART_YEARS);
-    const cheaperAtStart = diffStart <= 0 ? 'Build in-house' : 'Buy / integrate';
+    const cheaperAtStart = (diffStart || diffEnd) < 0 ? 'Build in-house' : 'Buy / integrate';
     const cheaperAtEnd = diffEnd <= 0 ? 'Build in-house' : 'Buy / integrate';
     const roughlyTied = Math.abs(diffStart) < 1 && Math.abs(diffEnd) < 1;
 
@@ -72,33 +84,52 @@ export default function BuildVsBuy() {
     const buildLine = `${xScale(0)},${yScale(model.buildCostAt(0))} ${xScale(CHART_YEARS)},${yScale(model.buildCostAt(CHART_YEARS))}`;
     const buyLine = `${xScale(0)},${yScale(model.buyCostAt(0))} ${xScale(CHART_YEARS)},${yScale(model.buyCostAt(CHART_YEARS))}`;
     const breakEvenX = model.breakEvenYear !== null ? xScale(model.breakEvenYear) : null;
-    const labelX = breakEvenX !== null ? Math.min(Math.max(breakEvenX, 55), CHART_W - 55) : null;
+    const labelX = breakEvenX !== null ? Math.min(Math.max(breakEvenX, 90), CHART_W - 90) : null;
     return { xScale, yScale, buildLine, buyLine, breakEvenX, labelX };
   }, [model]);
 
   const year1 = model.marks.find((m) => m.year === 1)!;
   const year3 = model.marks.find((m) => m.year === 3)!;
 
+  const gap = year3.build - year3.buy;
+  const costError = invalid ? 'Cost comparison paused. Check the marked fields below.'
+    : !Number.isSafeInteger(Math.round(model.maxCost)) ? 'Cost comparison paused. Reduce the amounts or hours to keep totals within a reliable range.'
+    : '';
+
   return (
     <>
-      <div style={{ background: 'var(--k-bg-card)', border: '1px solid var(--k-border)', borderRadius: '1rem', padding: '1.5rem' }}>
+      <section>
         <h2 style={sectionHeadingStyle}>The numbers: cost over time</h2>
         <p style={sectionSubStyle}>
-          One-time setup versus ongoing fees — see when, if ever, one path becomes cheaper than the other.
+          Compare one-time effort and yearly costs in USD. All six fields are required. Use 0 for a cost that does not apply.
         </p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '1.25rem', marginBottom: '1.5rem' }}>
-          <InputField label="Internal hourly cost" value={hourlyCost} onChange={setHourlyCost} min="0" step="5" suffix="$/hr" />
-          <InputField label="Build effort" value={buildHours} onChange={setBuildHours} min="0" step="10" suffix="hrs" />
-          <InputField label="Buy setup / integration effort" value={buySetupHours} onChange={setBuySetupHours} min="0" step="5" suffix="hrs" />
-          <InputField label="SaaS / license price" value={buyAnnualPrice} onChange={setBuyAnnualPrice} min="0" step="500" suffix="$/yr" />
-          <InputField label="Build maintenance" value={buildMaintHours} onChange={setBuildMaintHours} min="0" step="5" suffix="hrs/yr" />
-          <InputField label="Buy maintenance" value={buyMaintHours} onChange={setBuyMaintHours} min="0" step="5" suffix="hrs/yr" />
+        <div role="status" style={{ fontWeight: 700, marginBottom: costError ? '1rem' : 0 }}>{costError}</div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 16rem), 1fr))', gap: '1.25rem', marginBottom: '1.5rem' }}>
+          <InputField required label="Internal hourly cost" error={nonnegativeError(hourlyCost)} value={hourlyCost} onChange={setHourlyCost} min="0" step="any" suffix="$/hr" />
+          <InputField required label="Build effort" error={nonnegativeError(buildHours)} value={buildHours} onChange={setBuildHours} min="0" step="any" suffix="hrs" />
+          <InputField required label="Buy setup / integration effort" error={nonnegativeError(buySetupHours)} value={buySetupHours} onChange={setBuySetupHours} min="0" step="any" suffix="hrs" />
+          <InputField required label="SaaS / license price" error={nonnegativeError(buyAnnualPrice)} value={buyAnnualPrice} onChange={setBuyAnnualPrice} min="0" step="any" suffix="$/yr" />
+          <InputField required label="Build maintenance" error={nonnegativeError(buildMaintHours)} value={buildMaintHours} onChange={setBuildMaintHours} min="0" step="any" suffix="hrs/yr" />
+          <InputField required label="Buy maintenance" error={nonnegativeError(buyMaintHours)} value={buyMaintHours} onChange={setBuyMaintHours} min="0" step="any" suffix="hrs/yr" />
         </div>
 
+        <button type="button" className="k-button k-button--secondary" onClick={() => {
+          setHourlyCost(costExample.hourlyCost);
+          setBuildHours(costExample.buildHours);
+          setBuySetupHours(costExample.buySetupHours);
+          setBuyAnnualPrice(costExample.buyAnnualPrice);
+          setBuildMaintHours(costExample.buildMaintHours);
+          setBuyMaintHours(costExample.buyMaintHours);
+        }}>Reset cost example</button>
+        {!costError && <>
+        <p style={{ marginBlock: '1.5rem 0.75rem', font: '700 1.1rem/1.45 Poppins, sans-serif', color: 'var(--m-toolooo-text)' }}>
+          {Math.abs(gap) < 0.005 ? 'The costs match at year 3.' :
+            (gap < 0 ? 'Building' : 'Buying') + ' costs $' + formatNumber(Math.abs(gap), 2) + ' less over three years.'}
+        </p>
         <VisualizationContainer minHeight={240}>
           <svg
-            viewBox={`0 0 ${CHART_W} ${CHART_H + 26}`}
+            viewBox={`-8 -46 ${CHART_W + 36} ${CHART_H + 78}`}
             style={{ width: '100%', maxWidth: `${CHART_W}px`, height: 'auto' }}
             role="img"
             aria-label="Cumulative cost of building versus buying across 5 years, with a break-even point marked if the lines cross"
@@ -111,35 +142,35 @@ export default function BuildVsBuy() {
             ))}
 
             {chart.breakEvenX !== null && (
-              <line x1={chart.breakEvenX} x2={chart.breakEvenX} y1={0} y2={CHART_H} stroke="var(--k-text-muted)" strokeDasharray="4 4" strokeWidth={1.5} />
+              <line x1={chart.breakEvenX} x2={chart.breakEvenX} y1={0} y2={CHART_H} stroke="var(--k-text-muted)" strokeDasharray="2 4" strokeWidth={1.5} />
             )}
 
             <polyline points={chart.buildLine} fill="none" stroke={BUILD_COLOR} strokeWidth={2.5} />
-            <polyline points={chart.buyLine} fill="none" stroke={BUY_COLOR} strokeWidth={2.5} />
+            <polyline points={chart.buyLine} fill="none" stroke={BUY_COLOR} strokeDasharray="10 5" strokeWidth={3} />
 
             {model.marks.map((m) => (
               <g key={m.year}>
                 <circle cx={chart.xScale(m.year)} cy={chart.yScale(m.build)} r={3.5} fill={BUILD_COLOR} stroke="var(--k-bg)" strokeWidth={1} />
                 <circle cx={chart.xScale(m.year)} cy={chart.yScale(m.buy)} r={3.5} fill={BUY_COLOR} stroke="var(--k-bg)" strokeWidth={1} />
-                <text x={chart.xScale(m.year)} y={CHART_H + 18} textAnchor="middle" fontSize="9" fill="var(--k-text-muted)">Yr {m.year}</text>
+                <text x={chart.xScale(m.year)} y={CHART_H + 23} textAnchor="middle" fontSize="15" fill="var(--k-text-muted)">Yr {m.year}</text>
               </g>
             ))}
 
             {chart.breakEvenX !== null && chart.labelX !== null && (
-              <text x={chart.labelX} y={12} textAnchor="middle" fontSize="9" fontWeight={700} fill="var(--k-text-muted)">
+              <text x={chart.labelX} y={-27} textAnchor="middle" fontSize="14" fontWeight={700} fill="var(--k-text-muted)">
                 Break-even ~Yr {formatNumber(model.breakEvenYear!, 1)}
               </text>
             )}
 
-            <text x={4} y={12} fontSize="9" fill="var(--k-text-muted)">${formatNumber(model.maxCost, 0)}</text>
-            <text x={4} y={CHART_H - 4} fontSize="9" fill="var(--k-text-muted)">$0</text>
+            <text x={0} y={-8} fontSize="14" fill="var(--k-text-muted)">${formatNumber(model.maxCost, 0)}</text>
+            <text x={0} y={CHART_H + 23} fontSize="15" fill="var(--k-text-muted)">$0</text>
           </svg>
         </VisualizationContainer>
 
         <div style={{ display: 'flex', gap: '1.25rem', marginTop: '.75rem', fontSize: '.78rem', color: 'var(--k-text-muted)', flexWrap: 'wrap' }}>
           <span><span style={{ display: 'inline-block', width: '10px', height: '10px', background: BUILD_COLOR, borderRadius: '2px', marginRight: '.375rem', verticalAlign: 'middle' }} />Build in-house</span>
-          <span><span style={{ display: 'inline-block', width: '10px', height: '10px', background: BUY_COLOR, borderRadius: '2px', marginRight: '.375rem', verticalAlign: 'middle' }} />Buy / integrate</span>
-          <span><span style={{ display: 'inline-block', width: '10px', height: '1px', borderTop: '1px dashed var(--k-text-muted)', marginRight: '.375rem', verticalAlign: 'middle' }} />Break-even</span>
+          <span><span style={{ display: 'inline-block', width: '10px', height: '10px', background: BUY_COLOR, borderRadius: '2px', marginRight: '.375rem', verticalAlign: 'middle' }} />Buy / integrate (dashed)</span>
+          <span><span style={{ display: 'inline-block', width: '10px', height: '1px', borderTop: '1px dotted var(--k-text-muted)', marginRight: '.375rem', verticalAlign: 'middle' }} />Break-even</span>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '.75rem', marginTop: '1.5rem' }}>
@@ -149,10 +180,11 @@ export default function BuildVsBuy() {
           <Metric label="Buy — Year 3" value={`$${formatNumber(year3.buy, 0)}`} color={BUY_COLOR} />
           <Metric
             label="Break-even"
-            value={model.breakEvenYear !== null ? `Year ${formatNumber(model.breakEvenYear, 1)}` : `No break-even within ${CHART_YEARS} yrs`}
+            value={model.roughlyTied ? 'About equal' : model.breakEvenYear !== null ? `Year ${formatNumber(model.breakEvenYear, 1)}` : `No break-even within ${CHART_YEARS} yrs`}
             sublabel={
               model.roughlyTied
                 ? `Both paths cost about the same through Year ${CHART_YEARS}`
+                : model.breakEvenYear === CHART_YEARS ? 'Costs meet at the end of year 5.'
                 : model.breakEvenYear !== null
                 ? `${model.cheaperAtEnd} is cheaper after this point`
                 : `${model.cheaperAtStart} stays cheaper through Year ${CHART_YEARS}`
@@ -160,15 +192,16 @@ export default function BuildVsBuy() {
           />
         </div>
 
-        <p style={{ fontSize: '.72rem', color: 'var(--k-text-muted)', margin: '.75rem 0 0', lineHeight: 1.5 }}>
+        <p style={{ fontSize: '.875rem', color: 'var(--k-text-muted)', margin: '.75rem 0 0', lineHeight: 1.5 }}>
           Simplified, linear model — assumes steady maintenance hours and a flat license price over time. Treat the break-even year as a rough signal, not a forecast.
         </p>
-      </div>
+        </>}
+      </section>
 
       <div style={{ marginTop: '1.5rem' }}>
         <h2 style={sectionHeadingStyle}>The priorities: how each path scores</h2>
         <p style={sectionSubStyle}>
-          Cost is only one lens — weigh it against control, speed to ship, and ongoing maintenance overhead below.
+          These scores use your priority weights and illustrative ratings. Changing the dollar amounts above does not change the scores.
         </p>
         <DecisionLab
           dimensions={DIMENSIONS}
