@@ -15,7 +15,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  social-quality:
+    uses: ./.github/workflows/social-quality.yml
+    permissions:
+      contents: read
+
   build:
+    needs: social-quality
     name: Build Astro Site
     runs-on: ubuntu-latest
     steps:

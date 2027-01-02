@@ -54,3 +54,11 @@ A run with a problem fails, so GitHub emails you. The log is `log.json` on the `
   missing, delete that entry from the log to send it again within 12 hours of its time.
 
 Posts more than 12 hours late are skipped. Test with `node --test social/publish.test.mjs`.
+
+## Quality gate
+
+Run `node social/quality.mjs --log <log.json> --live` after every change to `plan.json`. It checks each
+unsent post: first line, claims, native length and hashtags, a working way to the page (`path` and `dest`),
+campaign tags that the website accepts, pictures and alt texts, duplicates, the Facebook limit of 8 link
+posts a month, and the approved dates. An error means the post is not ready. Add `claimSource` with a
+public URL to a post when a strong claim is proven. Test with `node --test social/quality.test.mjs`.

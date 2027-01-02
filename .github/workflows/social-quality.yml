@@ -1,0 +1,48 @@
+name: Social quality
+on:
+  workflow_call:
+  pull_request:
+    paths: ['social/**', 'public/social/**', '.github/workflows/social-quality.yml']
+  push:
+    branches-ignore: [main, social-log]
+    paths: ['social/**', 'public/social/**', '.github/workflows/social-quality.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Limit the deployment gate to social changes
+        id: scope
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '.files[].filename' > "$RUNNER_TEMP/changed"
+          if [ "$(wc -l < "$RUNNER_TEMP/changed")" -lt 300 ] && ! grep -Eq '^((public/)?social/|[.]github/workflows/social-quality[.]yml$)' "$RUNNER_TEMP/changed"; then
+            echo 'skip=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.scope.outputs.skip != 'true'
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            social
+            public/social
+      - uses: actions/setup-node@v4
+        if: steps.scope.outputs.skip != 'true'
+        with:
+          node-version: 22
+      - name: Read the current delivery log
+        if: steps.scope.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/log.json?ref=social-log" > "$RUNNER_TEMP/log.json"
+      - run: node --test social/quality.test.mjs social/publish.test.mjs
+        if: steps.scope.outputs.skip != 'true'
+      - run: node social/quality.mjs --log "$RUNNER_TEMP/log.json"
+        if: steps.scope.outputs.skip != 'true'

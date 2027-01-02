@@ -46,6 +46,10 @@ jobs:
           fi
           git -C "$RUNNER_TEMP/social-log" config user.name "github-actions[bot]"
           git -C "$RUNNER_TEMP/social-log" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Report social quality before publishing
+        if: (inputs.mode || 'publish') == 'publish'
+        continue-on-error: true
+        run: node social/quality.mjs --log "$RUNNER_TEMP/social-log/log.json"
       - name: Run
         env:
           MODE: ${{ inputs.mode || 'publish' }}
