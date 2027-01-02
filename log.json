@@ -366,8 +366,9 @@
   "remoteId": "18000795492025765"
  },
  "2027-01-02-facebook-2": {
-  "status": "sending",
+  "status": "done",
   "time": "2027-01-02T18:30:00Z",
-  "tries": 1
+  "tries": 1,
+  "remoteId": "2744930305959231"
  }
 }
