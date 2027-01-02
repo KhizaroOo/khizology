@@ -378,8 +378,9 @@
   "remoteId": "18388453267215131"
  },
  "2027-01-04-pinterest-3": {
-  "status": "sending",
+  "status": "done",
   "time": "2027-01-04T18:45:00Z",
-  "tries": 1
+  "tries": 1,
+  "remoteId": "6b39456a7dc5efb273f816d8"
  }
 }
