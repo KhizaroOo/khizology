@@ -372,8 +372,9 @@
   "remoteId": "2744930305959231"
  },
  "2027-01-02-threads-3": {
-  "status": "sending",
+  "status": "done",
   "time": "2027-01-02T18:30:00Z",
-  "tries": 1
+  "tries": 1,
+  "remoteId": "18388453267215131"
  }
 }
